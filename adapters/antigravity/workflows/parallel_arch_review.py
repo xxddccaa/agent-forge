@@ -18,13 +18,13 @@ FINDING_SCHEMA = {
 REVIEW_ANGLES = [
     (
         "Architecture & Layout Reviewer",
-        "Inspect `.forge/constitution.md`, `.forge/specs/architecture.md`, and the current "
+        "Inspect `.agent-forge/constitution.md`, `.agent-forge/specs/architecture.md`, and the current "
         "repository layout/diff. Flag module boundary leaks, fragmented files, YAGNI violations, "
         "or unapproved stack deviations.",
     ),
     (
         "Data Model & Reliability Reviewer",
-        "Inspect `.forge/specs/data-model.md`, `.forge/decisions/`, migrations, and write paths. "
+        "Inspect `.agent-forge/specs/data-model.md`, `.agent-forge/decisions/`, migrations, and write paths. "
         "Flag missing constraints/indexes, storage choices that conflict with the recorded scenario "
         "or ADRs, missing idempotency, or unsafe partial failure handling.",
     ),

@@ -8,19 +8,19 @@ from typing import Any
 
 from agent_forge.models import VALID_MODES, ForgeConfig, GateConfig
 
-CONFIG_REL_PATH = Path(".forge") / "config.toml"
+CONFIG_REL_PATH = Path(".agent-forge") / "config.toml"
 
 
 class ConfigError(ValueError):
-    """Raised when an existing .forge/config.toml is malformed."""
+    """Raised when an existing .agent-forge/config.toml is malformed."""
 
 
 def find_project_root(start_dir: Path | str | None = None) -> Path | None:
-    """Locate the governing project root containing .forge/config.toml.
+    """Locate the governing project root containing .agent-forge/config.toml.
 
     Walks upward from `start_dir`. Stops at a `.git` boundary if that repository
-    does NOT contain `.forge/config.toml`, ensuring unmanaged repositories never
-    accidentally inherit a parent directory's `.forge/` governance.
+    does NOT contain `.agent-forge/config.toml`, ensuring unmanaged repositories never
+    accidentally inherit a parent directory's `.agent-forge/` governance.
     """
     current = Path(start_dir).expanduser().resolve() if start_dir else Path.cwd().resolve()
     if current.is_file():
@@ -47,7 +47,7 @@ def _to_str_tuple(raw: Any, default: tuple[str, ...] = ()) -> tuple[str, ...]:
 
 
 def load_config(start_dir: Path | str | None = None) -> ForgeConfig | None:
-    """Load `.forge/config.toml` for the project containing `start_dir`.
+    """Load `.agent-forge/config.toml` for the project containing `start_dir`.
 
     Returns `None` when the workspace is NOT opted into agent-forge.
     """

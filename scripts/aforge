@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Direct executable launcher for `forge` (symlinkable into ~/.local/bin/forge)."""
+"""Direct executable launcher for `aforge` (symlinkable into ~/.local/bin/aforge)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""End-to-end tests for `scripts/forge` CLI and Skill-First `scripts/install.sh`."""
+"""End-to-end tests for `scripts/aforge` CLI and Skill-First `scripts/install.sh`."""
 
 from __future__ import annotations
 
@@ -10,17 +10,17 @@ from pathlib import Path
 
 from agent_forge import repo_root
 
-FORGE_BIN = repo_root() / "scripts" / "forge"
+FORGE_BIN = repo_root() / "scripts" / "aforge"
 INSTALL_SH = repo_root() / "scripts" / "install.sh"
 
 EXPECTED_SKILLS = (
-    "forge-init",
-    "forge-grill",
-    "forge-architect",
-    "forge-build",
-    "forge-change",
-    "forge-review",
-    "forge-release",
+    "aforge-init",
+    "aforge-grill",
+    "aforge-architect",
+    "aforge-build",
+    "aforge-change",
+    "aforge-review",
+    "aforge-release",
 )
 
 
@@ -89,8 +89,8 @@ class TestCliAndInstallE2E(unittest.TestCase):
             slots_out = _run_forge(["slots", "--json"], cwd=repo)
             self.assertEqual(slots_out.returncode, 0)
             slots_data = json.loads(slots_out.stdout)
-            self.assertIn("forge-release", slots_data["skills"]["core"])
-            self.assertEqual(slots_data["slots"]["before_release"], ["forge-release"])
+            self.assertIn("aforge-release", slots_data["skills"]["core"])
+            self.assertEqual(slots_data["slots"]["before_release"], ["aforge-release"])
             self.assertEqual(
                 _run_forge(["check", "pre-commit", "--no-commands"], cwd=repo).returncode, 0
             )
@@ -134,7 +134,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertTrue((fake_home / ".local" / "bin" / "forge").is_symlink())
+            self.assertTrue((fake_home / ".local" / "bin" / "aforge").is_symlink())
             self.assertFalse((fake_home / ".gemini" / "config" / "plugins" / "agent-forge").exists())
             for skill in EXPECTED_SKILLS:
                 self.assertTrue(
@@ -159,8 +159,8 @@ class TestCliAndInstallE2E(unittest.TestCase):
             agy_plugin = fake_home / ".gemini" / "config" / "plugins" / "agent-forge"
             self.assertTrue(agy_plugin.is_symlink())
             self.assertTrue((agy_plugin / "hooks.json").is_file())
-            self.assertTrue((agy_plugin / "skills" / "forge-build" / "SKILL.md").is_file())
-            self.assertFalse((fake_home / ".gemini" / "config" / "skills" / "forge-grill").exists())
+            self.assertTrue((agy_plugin / "skills" / "aforge-build" / "SKILL.md").is_file())
+            self.assertFalse((fake_home / ".gemini" / "config" / "skills" / "aforge-grill").exists())
 
             backups = list(claude_dir.glob("settings.json.agent-forge-bak-*"))
             self.assertEqual(len(backups), 1)
@@ -184,7 +184,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertFalse((fake_home / ".local" / "bin" / "forge").exists())
+            self.assertFalse((fake_home / ".local" / "bin" / "aforge").exists())
             self.assertFalse(agy_plugin.exists())
             for skill in EXPECTED_SKILLS:
                 self.assertFalse((fake_home / ".claude" / "skills" / skill).exists())

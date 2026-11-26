@@ -95,7 +95,7 @@ class TestConfigAndOptIn(unittest.TestCase):
     def test_invalid_mode_raises_config_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
-            forge_dir = tmp_path / ".forge"
+            forge_dir = tmp_path / ".agent-forge"
             forge_dir.mkdir()
             (forge_dir / "config.toml").write_text('mode = "ultra-chaos"\n', encoding="utf-8")
             with self.assertRaises(ConfigError):

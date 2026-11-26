@@ -25,7 +25,7 @@ def _render_template(template_name: str, mapping: dict[str, str]) -> str:
 
 
 def install_git_pre_commit_hook(target_root: Path, force: bool = False) -> Path | None:
-    """Install a thin git pre-commit hook that invokes `forge check pre-commit`."""
+    """Install a thin git pre-commit hook that invokes `aforge check pre-commit`."""
     git_hooks_dir = target_root / ".git" / "hooks"
     if not git_hooks_dir.is_dir():
         return None
@@ -51,7 +51,7 @@ def init_project(
     with_git_hook: bool = False,
     force: bool = False,
 ) -> list[Path]:
-    """Scaffold `.forge/`, `AGENTS.md`, and `CLAUDE.md` inside `target_dir`."""
+    """Scaffold `.agent-forge/`, `AGENTS.md`, and `CLAUDE.md` inside `target_dir`."""
     mode_norm = mode.strip().lower()
     if mode_norm not in VALID_MODES:
         raise ValueError(f"Invalid mode {mode!r}; expected one of {VALID_MODES}")
@@ -61,7 +61,7 @@ def init_project(
     name = (project_name or root.name).strip()
     prof = get_profile(profile)
 
-    forge_dir = root / ".forge"
+    forge_dir = root / ".agent-forge"
     if (forge_dir / "config.toml").exists() and not force:
         raise FileExistsError(
             f"{forge_dir / 'config.toml'} already exists. Pass --force to re-initialize."
@@ -154,7 +154,7 @@ def create_change(
     level: str = "L1",
     summary: str = "",
 ) -> Path:
-    """Create a dated active delta workspace under `.forge/changes/active/`."""
+    """Create a dated active delta workspace under `.agent-forge/changes/active/`."""
     clean_slug = slug.strip().lower()
     if not SLUG_RE.match(clean_slug):
         raise ValueError(
@@ -165,7 +165,7 @@ def create_change(
         raise ValueError(f"Invalid triage level {level!r}; expected one of {VALID_TRIAGE_LEVELS}")
 
     change_id = f"{date.today().isoformat()}-{clean_slug}"
-    change_dir = root / ".forge" / "changes" / "active" / change_id
+    change_dir = root / ".agent-forge" / "changes" / "active" / change_id
     if change_dir.exists():
         raise FileExistsError(f"Active change already exists: {change_dir}")
     change_dir.mkdir(parents=True, exist_ok=False)
@@ -195,8 +195,8 @@ def create_change(
 
 
 def list_changes(root: Path) -> dict[str, list[str]]:
-    active_dir = root / ".forge" / "changes" / "active"
-    archive_dir = root / ".forge" / "changes" / "archive"
+    active_dir = root / ".agent-forge" / "changes" / "active"
+    archive_dir = root / ".agent-forge" / "changes" / "archive"
     active = (
         sorted(p.name for p in active_dir.iterdir() if p.is_dir())
         if active_dir.is_dir()
@@ -211,7 +211,7 @@ def list_changes(root: Path) -> dict[str, list[str]]:
 
 
 def archive_change(root: Path, change_id: str | None = None) -> Path:
-    """Move a completed active change into `.forge/changes/archive/` and clear state pointer."""
+    """Move a completed active change into `.agent-forge/changes/archive/` and clear state pointer."""
     state = load_state(root)
     target_id = change_id or state.active_change
     if not target_id:
@@ -223,11 +223,11 @@ def archive_change(root: Path, change_id: str | None = None) -> Path:
                 "No active change specified or found. Pass the change_id explicitly."
             )
 
-    src = root / ".forge" / "changes" / "active" / target_id
+    src = root / ".agent-forge" / "changes" / "active" / target_id
     if not src.is_dir():
         raise FileNotFoundError(f"Active change not found: {src}")
 
-    archive_root = root / ".forge" / "changes" / "archive"
+    archive_root = root / ".agent-forge" / "changes" / "archive"
     archive_root.mkdir(parents=True, exist_ok=True)
     dst = archive_root / target_id
     if dst.exists():

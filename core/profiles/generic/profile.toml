@@ -18,7 +18,7 @@ allowed_roots = [
   "tests/",
   "docs/",
   "scripts/",
-  ".forge/",
+  ".agent-forge/",
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
@@ -31,8 +31,8 @@ allowed_roots = [
 # this project's ADR locks an explicit stack decision.
 banned_dependencies = []
 protected_paths = [
-  ".forge/config.toml",
-  ".forge/constitution.md",
+  ".agent-forge/config.toml",
+  ".agent-forge/constitution.md",
 ]
 # Fill in your project's real build/lint/test commands once Slice 0 exists:
 stop_verify_commands = []

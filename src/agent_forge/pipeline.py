@@ -33,13 +33,13 @@ def _read_slots_file(path: Path) -> dict[str, list[str]]:
 
 
 def load_pipeline_slots(project_root: Path | None = None) -> dict[str, list[str]]:
-    """Merge global `core/pipeline.toml` with optional project `.forge/pipeline.toml`."""
+    """Merge global `core/pipeline.toml` with optional project `.agent-forge/pipeline.toml`."""
     merged: dict[str, list[str]] = {slot: [] for slot in STANDARD_SLOTS}
     global_slots = _read_slots_file(repo_root() / "core" / "pipeline.toml")
     merged.update(global_slots)
 
     if project_root is not None:
-        project_slots = _read_slots_file(project_root / ".forge" / "pipeline.toml")
+        project_slots = _read_slots_file(project_root / ".agent-forge" / "pipeline.toml")
         merged.update(project_slots)
     return merged
 
@@ -60,7 +60,7 @@ def discover_skills(project_root: Path | None = None) -> dict[str, list[str]]:
     result = {
         "core": _scan_skills_dir(root / "core" / "skills"),
         "custom": _scan_skills_dir(root / "custom" / "skills"),
-        "project": _scan_skills_dir(project_root / ".forge" / "skills")
+        "project": _scan_skills_dir(project_root / ".agent-forge" / "skills")
         if project_root is not None
         else [],
     }

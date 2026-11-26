@@ -18,7 +18,7 @@ allowed_roots = [
   "custom/",
   "adapters/",
   "scripts/",
-  ".forge/",
+  ".agent-forge/",
   "README.md",
   "AGENTS.md",
   "CLAUDE.md",
@@ -30,8 +30,8 @@ banned_dependencies = [
   "requests",
 ]
 protected_paths = [
-  ".forge/config.toml",
-  ".forge/constitution.md",
+  ".agent-forge/config.toml",
+  ".agent-forge/constitution.md",
 ]
 stop_verify_commands = [
   "PYTHONPATH=src python3 -m unittest discover -s tests -v",

@@ -1,4 +1,4 @@
-"""Machine-readable (.forge/state.json) and human-readable (.forge/STATE.md) state management."""
+"""Machine-readable (.agent-forge/state.json) and human-readable (.agent-forge/STATE.md) state management."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from agent_forge.models import VALID_PHASES, VALID_TRIAGE_LEVELS, ForgeConfig, F
 
 
 def state_json_path(root: Path) -> Path:
-    return root / ".forge" / "state.json"
+    return root / ".agent-forge" / "state.json"
 
 
 def state_md_path(root: Path) -> Path:
-    return root / ".forge" / "STATE.md"
+    return root / ".agent-forge" / "STATE.md"
 
 
 def iso_now() -> str:
@@ -54,7 +54,7 @@ def render_state_markdown(state: ForgeState) -> str:
 
 
 def save_state(root: Path, state: ForgeState) -> None:
-    forge_dir = root / ".forge"
+    forge_dir = root / ".agent-forge"
     forge_dir.mkdir(parents=True, exist_ok=True)
     state_json_path(root).write_text(
         json.dumps(state.to_dict(), indent=2, ensure_ascii=False) + "\n",
@@ -91,8 +91,8 @@ def set_phase(
 def lock_spec(root: Path, force: bool = False) -> tuple[ForgeState, list[str]]:
     """Verify key architecture specs exist and lock them so src/ writes are permitted."""
     required_files = [
-        root / ".forge" / "constitution.md",
-        root / ".forge" / "specs" / "architecture.md",
+        root / ".agent-forge" / "constitution.md",
+        root / ".agent-forge" / "specs" / "architecture.md",
     ]
     missing: list[str] = []
     for path in required_files:
@@ -135,7 +135,7 @@ def build_session_context(config: ForgeConfig, state: ForgeState) -> str:
         f"(profile={config.profile}, mode={config.mode}).",
         f"Current state: phase={state.phase}, spec_locked={state.spec_locked}, "
         f"triage={state.triage_level}, active_change={state.active_change or 'None'}.",
-        "Mandatory reads before coding: `.forge/constitution.md` and `.forge/STATE.md`.",
+        "Mandatory reads before coding: `.agent-forge/constitution.md` and `.agent-forge/STATE.md`.",
     ]
     if (
         config.mode in ("strict", "standard")
@@ -144,8 +144,8 @@ def build_session_context(config: ForgeConfig, state: ForgeState) -> str:
         and state.triage_level != "L0"
     ):
         lines.append(
-            "GATE ACTIVE: `src` writes are paused until `.forge/specs/architecture.md` is approved "
-            "and `forge lock-spec` is run (use `forge-grill` -> `forge-architect`)."
+            "GATE ACTIVE: `src` writes are paused until `.agent-forge/specs/architecture.md` is approved "
+            "and `aforge lock-spec` is run (use `aforge-grill` -> `aforge-architect`)."
         )
     if config.gates.banned_dependencies:
         lines.append(

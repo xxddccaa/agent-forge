@@ -1,4 +1,4 @@
-"""Command-line interface for agent-forge (`forge`)."""
+"""Command-line interface for agent-forge (`aforge`)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _require_config(cwd: str | None = None):
     cfg = load_config(cwd)
     if cfg is None:
         raise SystemExit(
-            "No `.forge/config.toml` found in this repository. Run `forge init` first."
+            "No `.agent-forge/config.toml` found in this repository. Run `aforge init` first."
         )
     return cfg
 
@@ -62,7 +62,7 @@ def _cmd_status(args: argparse.Namespace) -> int:
         if args.json:
             print(json.dumps({"managed": False}))
         else:
-            print("Unmanaged workspace (no `.forge/config.toml`). All hooks are silent.")
+            print("Unmanaged workspace (no `.agent-forge/config.toml`). All hooks are silent.")
         return 0
     state = load_state(cfg.root)
     changes = list_changes(cfg.root)
@@ -101,7 +101,7 @@ def _cmd_lock_spec(args: argparse.Namespace) -> int:
         print("Cannot lock specification; required artifacts are missing or stubbed (<40 chars):")
         for item in missing:
             print(f"  - {item}")
-        print("Complete them via `forge-architect`, or re-run with `--force`.")
+        print("Complete them via `aforge-architect`, or re-run with `--force`.")
         return 2
     print(f"Specification LOCKED at {state.spec_locked_at} (phase={state.phase}). `src` writes enabled.")
     return 0
@@ -140,7 +140,7 @@ def _cmd_change_archive(args: argparse.Namespace) -> int:
     cfg = _require_config(args.dir)
     dst = archive_change(cfg.root, change_id=args.change_id)
     print(f"Archived change -> {dst}")
-    print("Reminder: verify `.forge/specs/domains/` and `.forge/specs/data-model.md` reflect this change.")
+    print("Reminder: verify `.agent-forge/specs/domains/` and `.agent-forge/specs/data-model.md` reflect this change.")
     return 0
 
 
@@ -238,7 +238,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         print(f"Workspace config:    INVALID ({exc})")
         return 1
     if cfg is None:
-        print("Workspace config:    Unmanaged (no `.forge/config.toml`)")
+        print("Workspace config:    Unmanaged (no `.agent-forge/config.toml`)")
         return 0
     state = load_state(cfg.root)
     print(f"Workspace root:      {cfg.root}")
@@ -255,14 +255,14 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="forge",
+        prog="aforge",
         description="agent-forge: Cross-agent SDD, adaptive grilling, and deterministic guardrails.",
     )
     parser.add_argument("--version", action="version", version=f"agent-forge {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     # init
-    p_init = sub.add_parser("init", help="Initialize `.forge/` governance in a project directory.")
+    p_init = sub.add_parser("init", help="Initialize `.agent-forge/` governance in a project directory.")
     p_init.add_argument("--dir", default=".", help="Target project directory (default: .)")
     p_init.add_argument("--profile", default="generic", help="Stack profile name")
     p_init.add_argument("--name", default=None, help="Project display name")
@@ -343,7 +343,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cs.add_argument("--json", action="store_true")
     p_cs.set_defaults(func=_cmd_check_stop)
 
-    p_cd = check_sub.add_parser("drift", help="Check repository drift against `.forge/` specs.")
+    p_cd = check_sub.add_parser("drift", help="Check repository drift against `.agent-forge/` specs.")
     p_cd.add_argument("--dir", default=".")
     p_cd.add_argument("--json", action="store_true")
     p_cd.set_defaults(func=_cmd_check_drift)

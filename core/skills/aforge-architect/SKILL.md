@@ -1,10 +1,10 @@
 ---
-name: forge-architect
+name: aforge-architect
 description: >-
   在需求访谈收敛后、正式写业务代码前使用。结合成熟技术栈参考手册和场景选型矩阵，核实当前稳定版本，输出清晰的系统架构文档、目录职责表（防代码零散）、数据模型、架构决策记录以及分步开发路线图，待用户确认后再动工。
 ---
 
-# forge-architect — 基于场景的架构设计与选型蓝图
+# aforge-architect — 基于场景的架构设计与选型蓝图
 
 ## 目标
 在写第一行正式代码之前，像一位经验老道的资深工程师那样把**技术选型、模块边界、目录职责、数据存储和测试方式**一次定清，并把原因落盘成简洁文档，避免开发到一半推倒重来或代码越写越散。
@@ -23,7 +23,7 @@ description: >-
 ### 第 2 步：输出清晰、精简的架构落盘文档
 只创建当前项目真正需要的文档，写在大白话和具体事实层面，不写空洞套话：
 
-1. **系统架构文档（`.forge/specs/architecture.md`）**：
+1. **系统架构文档（`.agent-forge/specs/architecture.md`）**：
    - **场景与边界**：一句话讲清给谁用、并发和部署条件，以及首期明确不做的事项。
    - **组件与数据流图**：用简洁图示标明外部入口、核心模块、存储和外部服务调用关系。
    - **目录职责表（防止目录乱和代码碎片化的核心契约）**：
@@ -36,23 +36,23 @@ description: >-
    - **测试与验收方案**：哪些核心规则写单元测试，哪些边界写集成测试，用哪一条命令完成整体验证。
    - **分步开发路线**：按“先搭最小可运行工程骨架 → 再按功能闭环逐个落地 → 最后发布交付”的顺序排好步骤。
 
-2. **数据模型文档（`.forge/specs/data-model.md`）**（有持久化数据时编写）：
+2. **数据模型文档（`.agent-forge/specs/data-model.md`）**（有持久化数据时编写）：
    - 写清选了什么存储引擎、为什么适合当前场景、核心表/实体字段、主键/唯一约束/索引，以及数据结构升级迁移方式。
 
-3. **架构决策记录（`.forge/decisions/0001-xxx.md`）**：
-   - 凡是重要且容易引起分歧的选型（例如：为什么选 SQLite WAL 而不是 PostgreSQL，或者反过来；Go 路由为什么选原生 `net/http` 而不是 `gin`），都在 `.forge/decisions/` 下写一份决策文档，必须包含 4 栏：
+3. **架构决策记录（`.agent-forge/decisions/0001-xxx.md`）**：
+   - 凡是重要且容易引起分歧的选型（例如：为什么选 SQLite WAL 而不是 PostgreSQL，或者反过来；Go 路由为什么选原生 `net/http` 而不是 `gin`），都在 `.agent-forge/decisions/` 下写一份决策文档，必须包含 4 栏：
      1. **当时的场景前提**
      2. **最终选了什么**
      3. **排除了哪些备选方案以及为什么不选**
      4. **将来出现什么变化时需要重新评估**
 
-4. **分模块功能说明（`.forge/specs/domains/<模块名>.md`）**（多模块项目编写）：
+4. **分模块功能说明（`.agent-forge/specs/domains/<模块名>.md`）**（多模块项目编写）：
    - 每个核心业务模块单独一小份文档，写清核心规则与验收标准，方便后续迭代时只读相关模块。
 
 ### 第 3 步：自查、请用户拍板并检查扩展插槽
 1. 对照 [architecture-review-rubric.md](./references/architecture-review-rubric.md) 逐项自查有没有逻辑漏洞或过度设计。
 2. 向用户展示精简版架构摘要：**核心选型与理由、目录职责表、分步开发路线**，等待用户明确认可。
 3. 用户确认后：
-   - 若项目开启了可选 `forge` 工具的严格门禁，执行 `forge lock-spec`。
-   - 检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_architect` 插槽是否有挂载扩展 Skill。
-   - 顺畅进入 **`forge-build`** 开始落地代码。
+   - 若项目开启了可选 `aforge` 工具的严格门禁，执行 `aforge lock-spec`。
+   - 检查 `.agent-forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_architect` 插槽是否有挂载扩展 Skill。
+   - 顺畅进入 **`aforge-build`** 开始落地代码。

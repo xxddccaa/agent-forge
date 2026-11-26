@@ -74,7 +74,7 @@ class TestClaudeHooks(unittest.TestCase):
             self.assertEqual(deny["hookSpecificOutput"]["permissionDecision"], "deny")
 
             lock_spec(repo, force=True)
-            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path = repo / ".agent-forge" / "config.toml"
             cfg_path.write_text(
                 cfg_path.read_text(encoding="utf-8").replace(
                     "banned_dependencies = []",

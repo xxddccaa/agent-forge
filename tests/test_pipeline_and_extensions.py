@@ -13,18 +13,18 @@ from agent_forge.scaffold import init_project
 class TestPipelineAndExtensions(unittest.TestCase):
     def test_global_slots_and_core_skills_discovery(self) -> None:
         slots = load_pipeline_slots(None)
-        self.assertEqual(slots["after_bugfix"], ["forge-review"])
-        self.assertEqual(slots["before_release"], ["forge-release"])
+        self.assertEqual(slots["after_bugfix"], ["aforge-review"])
+        self.assertEqual(slots["before_release"], ["aforge-release"])
 
         skills = discover_skills(None)
         for expected in (
-            "forge-init",
-            "forge-grill",
-            "forge-architect",
-            "forge-build",
-            "forge-change",
-            "forge-review",
-            "forge-release",
+            "aforge-init",
+            "aforge-grill",
+            "aforge-architect",
+            "aforge-build",
+            "aforge-change",
+            "aforge-review",
+            "aforge-release",
         ):
             self.assertIn(expected, skills["core"])
 
@@ -34,21 +34,21 @@ class TestPipelineAndExtensions(unittest.TestCase):
             init_project(repo, profile="go-service")
 
             # Add a project-local skill and override only `after_bugfix`
-            local_skill = repo / ".forge" / "skills" / "my-cross-review"
+            local_skill = repo / ".agent-forge" / "skills" / "my-cross-review"
             local_skill.mkdir(parents=True)
             (local_skill / "SKILL.md").write_text(
                 "---\nname: my-cross-review\ndescription: Custom review step\n---\n# Review\n",
                 encoding="utf-8",
             )
-            (repo / ".forge" / "pipeline.toml").write_text(
-                '[slots]\nafter_bugfix = ["forge-review", "my-cross-review"]\n',
+            (repo / ".agent-forge" / "pipeline.toml").write_text(
+                '[slots]\nafter_bugfix = ["aforge-review", "my-cross-review"]\n',
                 encoding="utf-8",
             )
 
             slots = load_pipeline_slots(repo)
-            self.assertEqual(slots["after_bugfix"], ["forge-review", "my-cross-review"])
+            self.assertEqual(slots["after_bugfix"], ["aforge-review", "my-cross-review"])
             # Unspecified slots continue inheriting global defaults
-            self.assertEqual(slots["before_release"], ["forge-release"])
+            self.assertEqual(slots["before_release"], ["aforge-release"])
 
             skills = discover_skills(repo)
             self.assertEqual(skills["project"], ["my-cross-review"])

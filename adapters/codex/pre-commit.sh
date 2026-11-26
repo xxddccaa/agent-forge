@@ -3,9 +3,9 @@
 set -eu
 
 AGENT_FORGE_ROOT="{{AGENT_FORGE_ROOT}}"
-if [ ! -f ".forge/config.toml" ]; then
+if [ ! -f ".agent-forge/config.toml" ]; then
   exit 0
 fi
 
 PYTHONPATH="${AGENT_FORGE_ROOT}/src${PYTHONPATH:+:$PYTHONPATH}" \
-  exec python3 -m agent_forge check pre-commit
+  exec python3 -m agent_aforge check pre-commit

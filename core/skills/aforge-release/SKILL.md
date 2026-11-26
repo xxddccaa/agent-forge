@@ -1,10 +1,10 @@
 ---
-name: forge-release
+name: aforge-release
 description: >-
   在项目功能完成、准备对外发布或给自己多台机器长期使用时使用。根据项目类型（Go/Rust 命令行工具、Python/Node 包、Web/后端服务、桌面应用等），配置标准化的自动化编译、GitHub Actions 发版、校验和、一键安装脚本、Homebrew 分发、自升级命令或 Docker 部署检查。
 ---
 
-# forge-release — 自动化构建、发布、一键安装与升级
+# aforge-release — 自动化构建、发布、一键安装与升级
 
 ## 目标
 把“本机能跑的代码”真正变成**随时可一键编译发布、一键安装、平滑升级、出问题能快速回滚**的成品软件，不再停留在“写完代码就结束了”。
@@ -14,7 +14,7 @@ description: >-
 ## 执行步骤（按先后顺序）
 
 ### 第 1 步：确认交付形态与目标平台
-先读取 `.forge/specs/architecture.md` 和 `.forge/decisions/`；如果访谈阶段尚未定死发布方式，用 1 轮清晰选择题确认（推荐项放 `A`）：
+先读取 `.agent-forge/specs/architecture.md` 和 `.agent-forge/decisions/`；如果访谈阶段尚未定死发布方式，用 1 轮清晰选择题确认（推荐项放 `A`）：
 - 目标运行环境（如仅 macOS Apple Silicon，还是 macOS arm64/amd64 + Linux + Windows）？
 - 分发渠道（GitHub Releases 二进制 + 一键安装脚本、Homebrew Tap、PyPI / npm、Docker 镜像、还是云平台自动部署）？
 - 升级体验（是否需要内置 `upgrade` / 自动检测新版本命令，还是交给 Homebrew / 包管理器升级）？
@@ -38,4 +38,4 @@ description: >-
 1. 本地实跑一次全套测试与构建/打包 dry-run（例如 `goreleaser check` / `goreleaser release --snapshot --clean`、`docker build`、或在临时目录测试 `install.sh` 的下载解析与安装逻辑）。
 2. 检查工作流 YAML 语法、权限最小化（`permissions: contents: write` 仅限发版任务）以及没有硬编码密钥。
 3. 在 `README.md` 中补全清晰的**安装、升级、卸载**命令说明。
-4. 检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_release` 插槽，确认是否还有收尾扩展步骤。
+4. 检查 `.agent-forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_release` 插槽，确认是否还有收尾扩展步骤。

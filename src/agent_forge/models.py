@@ -13,7 +13,7 @@ VALID_TRIAGE_LEVELS = ("L0", "L1", "L2")
 
 @dataclass(frozen=True)
 class GateConfig:
-    """Deterministic guardrail thresholds loaded from .forge/config.toml [gates]."""
+    """Deterministic guardrail thresholds loaded from .agent-forge/config.toml [gates]."""
 
     lock_src_until_spec_approved: bool = True
     require_tests_for_src_changes: bool = True
@@ -25,8 +25,8 @@ class GateConfig:
     allowed_roots: tuple[str, ...] = ()
     banned_dependencies: tuple[str, ...] = ()
     protected_paths: tuple[str, ...] = (
-        ".forge/config.toml",
-        ".forge/constitution.md",
+        ".agent-forge/config.toml",
+        ".agent-forge/constitution.md",
     )
     stop_verify_commands: tuple[str, ...] = ()
     spec_watch_prefixes: tuple[str, ...] = ()
@@ -34,7 +34,7 @@ class GateConfig:
 
 @dataclass(frozen=True)
 class ForgeConfig:
-    """Resolved project-local configuration rooted at the repo containing .forge/."""
+    """Resolved project-local configuration rooted at the repo containing .agent-forge/."""
 
     root: Path
     config_path: Path
@@ -46,12 +46,12 @@ class ForgeConfig:
 
     @property
     def forge_dir(self) -> Path:
-        return self.root / ".forge"
+        return self.root / ".agent-forge"
 
 
 @dataclass
 class ForgeState:
-    """Mutable project workflow state persisted to .forge/state.json."""
+    """Mutable project workflow state persisted to .agent-forge/state.json."""
 
     schema_version: int = 1
     phase: str = "INIT"

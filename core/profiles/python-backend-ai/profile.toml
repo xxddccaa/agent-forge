@@ -21,7 +21,7 @@ allowed_roots = [
   "alembic/",
   "scripts/",
   "docs/",
-  ".forge/",
+  ".agent-forge/",
   "pyproject.toml",
   "uv.lock",
   "alembic.ini",
@@ -39,8 +39,8 @@ allowed_roots = [
 # sqlite imports, add e.g. ["sqlite3", "aiosqlite"] here per project.
 banned_dependencies = []
 protected_paths = [
-  ".forge/config.toml",
-  ".forge/constitution.md",
+  ".agent-forge/config.toml",
+  ".agent-forge/constitution.md",
 ]
 # Uncomment once your test/lint commands exist in Slice 0:
 # stop_verify_commands = ["uv run ruff check .", "uv run pytest"]

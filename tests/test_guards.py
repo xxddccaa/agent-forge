@@ -27,7 +27,7 @@ def _git_init(repo: Path) -> None:
 
 
 def _set_project_banned_deps(repo: Path, deps: list[str]) -> None:
-    cfg_path = repo / ".forge" / "config.toml"
+    cfg_path = repo / ".agent-forge" / "config.toml"
     deps_toml = ", ".join(f'"{d}"' for d in deps)
     cfg_path.write_text(
         cfg_path.read_text(encoding="utf-8").replace(
@@ -82,7 +82,7 @@ class TestGuards(unittest.TestCase):
                 cfg,
                 state,
                 FileWriteIntent(
-                    path=str(repo / ".forge" / "specs" / "domains" / "auth.md"), content="# Auth\n"
+                    path=str(repo / ".agent-forge" / "specs" / "domains" / "auth.md"), content="# Auth\n"
                 ),
             )
             self.assertTrue(spec_res.ok)
@@ -112,7 +112,7 @@ class TestGuards(unittest.TestCase):
             res = check_file_write(
                 cfg,
                 state,
-                FileWriteIntent(path=str(repo / ".forge" / "config.toml"), content='mode = "off"\n'),
+                FileWriteIntent(path=str(repo / ".agent-forge" / "config.toml"), content='mode = "off"\n'),
             )
             self.assertFalse(res.ok)
             self.assertTrue(res.requires_ask)
@@ -208,7 +208,7 @@ class TestGuards(unittest.TestCase):
             init_project(repo, profile="generic", mode="strict")
             lock_spec(repo, force=True)
 
-            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path = repo / ".agent-forge" / "config.toml"
             text = cfg_path.read_text(encoding="utf-8").replace(
                 "stop_verify_commands = []",
                 'stop_verify_commands = ["python3 -c \'import sys; sys.exit(1)\'"]',

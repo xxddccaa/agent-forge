@@ -8,7 +8,7 @@ Lifecycle hooks execute synchronously on `PreToolUse`, `PostToolUse`, `SessionSt
 
 ## Decision
 1. Implement `src/agent_forge` using **Python 3.11+ standard library only** (`tomllib`, `json`, `pathlib`, `re`, `subprocess`, `argparse`, `dataclasses`).
-2. Use `.forge/config.toml` for human-edited configuration (comment-friendly, natively parsed by `tomllib`) and `.forge/state.json` for machine-written state (paired with auto-rendered `.forge/STATE.md`).
+2. Use `.agent-forge/config.toml` for human-edited configuration (comment-friendly, natively parsed by `tomllib`) and `.agent-forge/state.json` for machine-written state (paired with auto-rendered `.agent-forge/STATE.md`).
 
 ## Consequences
 - Sub-40ms hook startup with zero runtime install friction.

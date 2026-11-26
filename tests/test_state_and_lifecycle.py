@@ -28,20 +28,20 @@ class TestStateAndLifecycle(unittest.TestCase):
                 self.assertEqual(cfg.project_name, f"demo-{profile}")
                 self.assertTrue((repo / "AGENTS.md").is_file())
                 self.assertEqual((repo / "CLAUDE.md").read_text(encoding="utf-8").strip(), "@AGENTS.md")
-                self.assertTrue((repo / ".forge" / "STATE.md").is_file())
-                self.assertTrue((repo / ".forge" / "constitution.md").is_file())
+                self.assertTrue((repo / ".agent-forge" / "STATE.md").is_file())
+                self.assertTrue((repo / ".agent-forge" / "constitution.md").is_file())
 
     def test_lock_and_unlock_spec_state_transitions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "spec-flow"
             init_project(repo, profile="generic")
 
-            (repo / ".forge" / "specs" / "architecture.md").write_text("# stub", encoding="utf-8")
+            (repo / ".agent-forge" / "specs" / "architecture.md").write_text("# stub", encoding="utf-8")
             state, missing = lock_spec(repo)
             self.assertFalse(state.spec_locked)
-            self.assertIn(".forge/specs/architecture.md", missing)
+            self.assertIn(".agent-forge/specs/architecture.md", missing)
 
-            (repo / ".forge" / "specs" / "architecture.md").write_text(
+            (repo / ".agent-forge" / "specs" / "architecture.md").write_text(
                 "# Real Architecture\n\nComplete service boundaries, PostgreSQL data layer, and slices.\n",
                 encoding="utf-8",
             )
@@ -49,7 +49,7 @@ class TestStateAndLifecycle(unittest.TestCase):
             self.assertTrue(state.spec_locked)
             self.assertEqual(missing, [])
             self.assertEqual(state.phase, "SPEC_LOCKED")
-            self.assertIn("SPEC_LOCKED", (repo / ".forge" / "STATE.md").read_text(encoding="utf-8"))
+            self.assertIn("SPEC_LOCKED", (repo / ".agent-forge" / "STATE.md").read_text(encoding="utf-8"))
 
             unlocked = unlock_spec(repo, reason="Revising tenancy model")
             self.assertFalse(unlocked.spec_locked)

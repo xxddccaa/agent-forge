@@ -84,7 +84,7 @@ class TestAntigravityHooks(unittest.TestCase):
                     "toolCall": {
                         "name": "edit_file",
                         "args": {
-                            "Path": str(repo / ".forge" / "config.toml"),
+                            "Path": str(repo / ".agent-forge" / "config.toml"),
                             "Replacement": 'mode = "off"',
                         },
                     },
@@ -93,7 +93,7 @@ class TestAntigravityHooks(unittest.TestCase):
             self.assertEqual(ask_out["decision"], "ask")
 
             # Project explicitly configures an excluded dependency in its own config.toml
-            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path = repo / ".agent-forge" / "config.toml"
             cfg_path.write_text(
                 cfg_path.read_text(encoding="utf-8").replace(
                     "banned_dependencies = []",
@@ -123,7 +123,7 @@ class TestAntigravityHooks(unittest.TestCase):
             init_project(repo, profile="generic", mode="strict")
             lock_spec(repo, force=True)
 
-            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path = repo / ".agent-forge" / "config.toml"
             cfg_path.write_text(
                 cfg_path.read_text(encoding="utf-8").replace(
                     "stop_verify_commands = []",

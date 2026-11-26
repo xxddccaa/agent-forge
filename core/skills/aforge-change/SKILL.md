@@ -1,10 +1,10 @@
 ---
-name: forge-change
+name: aforge-change
 description: >-
   在项目完成初版上线、进入长期迭代维护时使用。先根据改动大小自动分流（小 Bug 速修、常规增量需求、大架构重构），避免改一行代码也要走繁琐流程，同时确保中大型改动完成后把最新行为同步回项目长期规格文档，防止文档和代码脱节。
 ---
 
-# forge-change — 项目上线后的长期迭代与维护
+# aforge-change — 项目上线后的长期迭代与维护
 
 ## 目标
 让项目在持续演进几个月、几年后依然好维护：**修小 Bug 足够快，做新功能有章法，长期文档始终跟真实代码保持一致。**
@@ -15,27 +15,27 @@ description: >-
 | :--- | :--- | :--- |
 | **L0 — 快速修复 / 微调** | 明确的单点 Bug、文案调整、局部样式微调、补写漏掉的测试；不改数据结构、不改对外接口、不改模块边界 | **直接跳到“L0 快速修复流程”**，不用写需求提案和设计文档。 |
 | **L1 — 常规增量功能 / 局部重构** | 新增接口或命令、修改某业务模块规则、向后兼容的表结构调整、在现有架构内重构代码 | 走下方 **第 2~4 步**（轻量增量设计 → 开发验证 → 同步文档并归档）。 |
-| **L2 — 架构级演进 / 破坏性重构** | 更换存储引擎（如 SQLite 升 PostgreSQL）、破坏性接口升级、新增多租户/鉴权体系、拆分核心模块 | 先走 **`forge-grill`**（重点确认兼容性与数据迁移方案）→ **`forge-architect`**（新增架构决策文档并更新架构图）→ **`forge-build`** → **`forge-review`** → 归档。 |
+| **L2 — 架构级演进 / 破坏性重构** | 更换存储引擎（如 SQLite 升 PostgreSQL）、破坏性接口升级、新增多租户/鉴权体系、拆分核心模块 | 先走 **`aforge-grill`**（重点确认兼容性与数据迁移方案）→ **`aforge-architect`**（新增架构决策文档并更新架构图）→ **`aforge-build`** → **`aforge-review`** → 归档。 |
 
 ## L0 快速修复流程（不搞形式主义）
 1. 先写一条**能稳定复现当前 Bug 的失败测试**，运行确认它确实复现了问题。
 2. 做出最小、最干净的代码修复，跑通复现测试及全量测试套件。
-3. 检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`forge-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
+3. 检查 `.agent-forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`aforge-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
 
 ## 第 2 步：精准读取上下文与轻量增量设计（L1 / L2）
-1. **只读相关上下文**：读取 `.forge/STATE.md`、`.forge/constitution.md`，以及**仅限本次受影响模块**的 `.forge/specs/domains/<模块名>.md`（不要把无关模块和历史归档全塞进上下文）。
-2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容），按 `forge-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
-3. **建立本次改动工作区**（在 `.forge/changes/active/<日期>-<短英文名>/` 下，若装有可选 `forge` 工具可运行 `forge change new <slug> --level <L1|L2>`，否则直接建 Markdown 文件）：
+1. **只读相关上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`（不要把无关模块和历史归档全塞进上下文）。
+2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容），按 `aforge-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
+3. **建立本次改动工作区**（在 `.agent-forge/changes/active/<日期>-<短英文名>/` 下，若装有可选 `aforge` 工具可运行 `aforge change new <slug> --level <L1|L2>`，否则直接建 Markdown 文件）：
    - `proposal.md`：改什么、为什么改、影响哪些模块、明确不改什么。
    - `design.md`：行为变化（新增 / 修改 / 移除）、数据迁移与回滚方式、重点边界情况。
    - `tasks.md`：按顺序排列的验证任务清单与收尾检查项。
 4. L2 改动必须等用户确认方案再写代码；L1 改动如有明显方案权衡先快速对齐。
 
-## 第 3 步：按 `forge-build` 完成开发与测试
+## 第 3 步：按 `aforge-build` 完成开发与测试
 按功能闭环先写关键测试再写实现，最后实跑全量验证并清理 `git diff`。
 
 ## 第 4 步：收尾同步文档与归档（防止文档腐烂）
 改动验证通过后，不要把临时目录一直丢在 `active/` 里：
-1. 把这次改动带来的长期规则变化，同步更新到 `.forge/specs/domains/<模块名>.md`、`.forge/specs/data-model.md` 或 `.forge/specs/architecture.md`。
-2. 如果调整了重要技术选型，在 `.forge/decisions/` 补一份架构决策记录（写清场景、选型、排除了什么、何时重评）。
-3. 将本次改动目录从 `.forge/changes/active/` 移动到 `.forge/changes/archive/`（或运行 `forge change archive`），并更新 `.forge/STATE.md`。
+1. 把这次改动带来的长期规则变化，同步更新到 `.agent-forge/specs/domains/<模块名>.md`、`.agent-forge/specs/data-model.md` 或 `.agent-forge/specs/architecture.md`。
+2. 如果调整了重要技术选型，在 `.agent-forge/decisions/` 补一份架构决策记录（写清场景、选型、排除了什么、何时重评）。
+3. 将本次改动目录从 `.agent-forge/changes/active/` 移动到 `.agent-forge/changes/archive/`（或运行 `aforge change archive`），并更新 `.agent-forge/STATE.md`。

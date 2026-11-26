@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # agent-forge 跨端安装脚本（默认 Skill 优先，零 Hook 侵入；支持自动挂载 core/skills 与 custom/skills）
-# 支持：Antigravity、Claude Code、Codex CLI 及可选的 `forge` 命令行工具。
+# 支持：Antigravity、Claude Code、Codex CLI 及可选的 `aforge` 命令行工具。
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -18,7 +18,7 @@ usage() {
 Usage: ./scripts/install.sh [OPTIONS]
 
 默认只挂载 `core/skills/` 与 `custom/skills/` 下的纯 Skill 到 Antigravity、Claude Code、
-Codex CLI 以及可选的 `forge` 命令，不会注入任何生命周期 Hook（除非显式传入 `--with-hooks`）。
+Codex CLI 以及可选的 `aforge` 命令，不会注入任何生命周期 Hook（除非显式传入 `--with-hooks`）。
 
 Options:
   --target <list>   逗号分隔：all, antigravity, claude, codex, cli（默认: all）
@@ -158,11 +158,11 @@ install_skills_dir() {
 }
 
 install_cli() {
-  local dst="${TARGET_HOME}/.local/bin/forge"
+  local dst="${TARGET_HOME}/.local/bin/aforge"
   if [[ "$UNINSTALL" -eq 1 ]]; then
     unlink_if_ours "$dst"
   else
-    link_item "${REPO_ROOT}/scripts/forge" "$dst"
+    link_item "${REPO_ROOT}/scripts/aforge" "$dst"
   fi
 }
 

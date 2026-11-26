@@ -123,8 +123,8 @@ def find_banned_dependencies_in_content(
     banned = config.gates.banned_dependencies
     if not banned or not content:
         return []
-    # Never flag documentation, .forge metadata, or tests testing the guard itself.
-    if rel_path.endswith(".md") or rel_path.startswith(".forge/"):
+    # Never flag documentation, .agent-forge metadata, or tests testing the guard itself.
+    if rel_path.endswith(".md") or rel_path.startswith(".agent-forge/"):
         return []
     if matches_prefix(rel_path, config.gates.test_prefixes):
         return []
@@ -177,7 +177,7 @@ def check_file_write(
                 rule="protected_path",
                 severity="ask",
                 message=f"Modifying protected governance file `{rel_path}` requires explicit user confirmation.",
-                suggestion="Confirm with the user before weakening or changing `.forge/` rules.",
+                suggestion="Confirm with the user before weakening or changing `.agent-forge/` rules.",
             )
         )
 
@@ -198,8 +198,8 @@ def check_file_write(
                     f"(phase={active_state.phase}, triage={active_state.triage_level})."
                 ),
                 suggestion=(
-                    "Complete `forge-grill` & `forge-architect`, get user sign-off on "
-                    "`.forge/specs/architecture.md`, and run `forge lock-spec` "
+                    "Complete `aforge-grill` & `aforge-architect`, get user sign-off on "
+                    "`.agent-forge/specs/architecture.md`, and run `aforge lock-spec` "
                     "(or set `--triage L0` for micro hotfixes)."
                 ),
             )
@@ -221,7 +221,7 @@ def check_file_write(
                 ),
                 suggestion=(
                     "Place code under an approved root directory, or update `allowed_roots` in "
-                    "`.forge/config.toml` after architecture review."
+                    "`.agent-forge/config.toml` after architecture review."
                 ),
             )
         )
@@ -236,11 +236,11 @@ def check_file_write(
                 severity=severity,
                 message=(
                     f"File `{rel_path}` introduces a dependency excluded by this project's "
-                    f"`.forge/config.toml`: {', '.join(banned_hits)}."
+                    f"`.agent-forge/config.toml`: {', '.join(banned_hits)}."
                 ),
                 suggestion=(
-                    "Confirm against `.forge/decisions/` whether this fits the scenario, "
-                    "or update `.forge/config.toml` with the user."
+                    "Confirm against `.agent-forge/decisions/` whether this fits the scenario, "
+                    "or update `.agent-forge/config.toml` with the user."
                 ),
             )
         )
@@ -292,9 +292,9 @@ def check_shell_command(
                             severity=severity,
                             message=(
                                 f"Command installs dependency `{dep}` excluded by this project's "
-                                "`.forge/config.toml`."
+                                "`.agent-forge/config.toml`."
                             ),
-                            suggestion="Check `.forge/decisions/` or update `.forge/config.toml` with the user.",
+                            suggestion="Check `.agent-forge/decisions/` or update `.agent-forge/config.toml` with the user.",
                         )
                     )
 
@@ -452,7 +452,7 @@ def check_stop_gate(
             p for p in changed if matches_prefix(p, config.gates.spec_watch_prefixes)
         ]
         spec_updated = any(
-            p.startswith(".forge/specs/") or p.startswith(".forge/changes/") for p in changed
+            p.startswith(".agent-forge/specs/") or p.startswith(".agent-forge/changes/") for p in changed
         )
         if watched_changed and not spec_updated:
             result.add_violation(
@@ -460,10 +460,10 @@ def check_stop_gate(
                     rule="possible_spec_drift",
                     severity="warning",
                     message=(
-                        "Spec-watched files changed without updating `.forge/specs/` or "
-                        f"`.forge/changes/`: {', '.join(watched_changed[:5])}."
+                        "Spec-watched files changed without updating `.agent-forge/specs/` or "
+                        f"`.agent-forge/changes/`: {', '.join(watched_changed[:5])}."
                     ),
-                    suggestion="Sync `.forge/specs/` or archive your active change before merging.",
+                    suggestion="Sync `.agent-forge/specs/` or archive your active change before merging.",
                 )
             )
 
@@ -471,7 +471,7 @@ def check_stop_gate(
 
 
 def check_drift(config: ForgeConfig) -> CheckResult:
-    """Inspect repository structure and dirty changes for drift against `.forge/` rules."""
+    """Inspect repository structure and dirty changes for drift against `.agent-forge/` rules."""
     result = CheckResult()
     if config.mode == "off":
         return result
@@ -490,19 +490,19 @@ def check_drift(config: ForgeConfig) -> CheckResult:
                         rule="unexpected_top_level_entry",
                         severity="warning",
                         message=f"Top-level entry `{rel}` is not listed in `allowed_roots`.",
-                        suggestion="Move it into an approved directory or update `.forge/config.toml`.",
+                        suggestion="Move it into an approved directory or update `.agent-forge/config.toml`.",
                     )
                 )
 
     # 2. Check required specs exist.
-    for req in (".forge/constitution.md", ".forge/specs/architecture.md", ".forge/STATE.md"):
+    for req in (".agent-forge/constitution.md", ".agent-forge/specs/architecture.md", ".agent-forge/STATE.md"):
         if not (config.root / req).is_file():
             result.add_violation(
                 GateViolation(
                     rule="missing_governance_artifact",
                     severity="error",
                     message=f"Required governance file `{req}` is missing.",
-                    suggestion="Restore or scaffold it via `forge init` / `forge-architect`.",
+                    suggestion="Restore or scaffold it via `aforge init` / `aforge-architect`.",
                 )
             )
 
@@ -513,7 +513,7 @@ def check_drift(config: ForgeConfig) -> CheckResult:
             p for p in changed if matches_prefix(p, config.gates.spec_watch_prefixes)
         ]
         spec_updated = any(
-            p.startswith(".forge/specs/") or p.startswith(".forge/changes/") for p in changed
+            p.startswith(".agent-forge/specs/") or p.startswith(".agent-forge/changes/") for p in changed
         )
         if watched_changed and not spec_updated:
             result.add_violation(
@@ -524,7 +524,7 @@ def check_drift(config: ForgeConfig) -> CheckResult:
                         "Watched architectural files changed without spec updates: "
                         + ", ".join(watched_changed)
                     ),
-                    suggestion="Review `.forge/specs/` and update affected domain specifications.",
+                    suggestion="Review `.agent-forge/specs/` and update affected domain specifications.",
                 )
             )
 

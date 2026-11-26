@@ -11,5 +11,5 @@
    ```
 2. **挂载到流程插槽（可选）**：
    - 想对所有项目生效：编辑 `core/pipeline.toml`，把技能名填入对应阶段（如 `after_build`、`after_bugfix`、`before_release`）。
-   - 只想对某一个项目生效：把 Skill 放到该项目的 `.forge/skills/<技能名>/SKILL.md`，并编辑该项目的 `.forge/pipeline.toml`。
+   - 只想对某一个项目生效：把 Skill 放到该项目的 `.agent-forge/skills/<技能名>/SKILL.md`，并编辑该项目的 `.agent-forge/pipeline.toml`。
 3. **同步到三端工具**：在仓库根目录运行 `./scripts/install.sh`，会自动把 `core/skills/` 与 `custom/skills/` 下的所有 Skill 同步软链到 Antigravity、Claude Code 和 Codex CLI。

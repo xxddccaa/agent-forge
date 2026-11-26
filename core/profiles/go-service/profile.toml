@@ -22,7 +22,7 @@ allowed_roots = [
   "tests/",
   "scripts/",
   "docs/",
-  ".forge/",
+  ".agent-forge/",
   "go.mod",
   "go.sum",
   "Makefile",
@@ -37,8 +37,8 @@ allowed_roots = [
 # Intentionally empty by default — choose SQLite vs PostgreSQL based on scenario!
 banned_dependencies = []
 protected_paths = [
-  ".forge/config.toml",
-  ".forge/constitution.md",
+  ".agent-forge/config.toml",
+  ".agent-forge/constitution.md",
 ]
 # Uncomment once go.mod is initialized:
 # stop_verify_commands = ["go vet ./...", "go test -race ./..."]

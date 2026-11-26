@@ -1,13 +1,13 @@
 # agent-forge 流程扩展插槽配置（全局默认）
-# 任何项目都可以在自己的 `.forge/pipeline.toml` 里按槽位覆盖。
+# 任何项目都可以在自己的 `.agent-forge/pipeline.toml` 里按槽位覆盖。
 # 将外部或自写的 Skill 放入 `custom/skills/<名称>/SKILL.md`（全局）或
-# `.forge/skills/<名称>/SKILL.md`（仅本项目）后，把技能名填进下方对应阶段即可自动衔接。
+# `.agent-forge/skills/<名称>/SKILL.md`（仅本项目）后，把技能名填进下方对应阶段即可自动衔接。
 
 [slots]
 before_grill = []
 after_grill = []
 after_architect = []
 after_build = []
-after_bugfix = ["forge-review"]
-before_release = ["forge-release"]
+after_bugfix = ["aforge-review"]
+before_release = ["aforge-release"]
 after_release = []

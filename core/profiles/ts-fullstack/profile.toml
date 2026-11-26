@@ -25,7 +25,7 @@ allowed_roots = [
   "tests/",
   "scripts/",
   "docs/",
-  ".forge/",
+  ".agent-forge/",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -46,8 +46,8 @@ allowed_roots = [
 # Populate per-project ONLY if an ADR locks an exclusion for this repo.
 banned_dependencies = []
 protected_paths = [
-  ".forge/config.toml",
-  ".forge/constitution.md",
+  ".agent-forge/config.toml",
+  ".agent-forge/constitution.md",
 ]
 # Uncomment once scripts exist in package.json:
 # stop_verify_commands = ["pnpm typecheck", "pnpm test"]
