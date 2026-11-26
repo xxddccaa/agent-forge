@@ -1405,7 +1405,7 @@
           <p>判断是 0 起步新项目还是已有代码老项目，建立 <code>.agent-forge/</code> 独立文档骨架并在 <code>constitution.md</code> 默认写入 6 条不可绕过底线（含禁写冗余 <code>docs/</code> 与英文 Why 注释约束）。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>当前目录已有文件、是否已存在 <code>.agent-forge/STATE.md</code></span>
-            <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 6 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code></span>
+            <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 6 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code>，并询问是否将 <code>.agent-forge/</code> 写入 <code>.gitignore</code></span>
             <span class="k">下一站</span><span>新项目 → <code>aforge-2-grill</code>；老项目 → <code>aforge-5-change</code> / <code>aforge-6-review</code></span>
           </div>
         </article>
@@ -1619,11 +1619,12 @@
           ],
           actions: [
             "判断目标仓库是“从 0 开始的新项目”还是“已有代码的老项目”",
-            "按需精简建立 .agent-forge/ 纯文本目录，并默认在 constitution.md 写入 6 条不可绕过底线"
+            "按需精简建立 .agent-forge/ 纯文本目录，并默认在 constitution.md 写入 6 条不可绕过底线",
+            "建好后默认提示询问是否将 .agent-forge/ 写入 .gitignore（推荐选 A 仅本地保留）"
           ],
           writes: [
             "新建 .agent-forge/STATE.md 与 .agent-forge/constitution.md（含 6 条底线：含禁写冗余 docs/ 与英文 Why 注释）",
-            "新建精简根目录 AGENTS.md（≤80 行）和 CLAUDE.md（仅写 @AGENTS.md）",
+            "新建精简根目录 AGENTS.md（≤80 行）和 CLAUDE.md（仅写 @AGENTS.md），按用户选择幂等追加 .gitignore",
             "交接下一步：新项目进 /aforge-2-grill；老项目梳理结构后进 /aforge-5-change 或 /aforge-6-review"
           ]
         },

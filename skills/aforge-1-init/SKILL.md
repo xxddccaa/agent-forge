@@ -28,6 +28,10 @@ description: >-
 - `.agent-forge/changes/active/` 与 `.agent-forge/changes/archive/`：存放后续每次增量需求的临时设计文档与历史归档。
 - `.agent-forge/pipeline.toml`：可选的流程插槽配置，用于挂载本项目的自定义 Skill（如发布流程、交叉评审等）。
 - 根目录 `AGENTS.md`（精简入口，不超过 80 行：说明每次开会话先读 `.agent-forge/STATE.md` 和 `architecture.md`，以及 L0/L1/L2 迭代约定）和 `CLAUDE.md`（仅写 `@AGENTS.md`，避免维护两份）。
+- **确认 `.gitignore` 规则**：建好 `.agent-forge/` 后询问用户（推荐默认隔离）：
+  - **A（推荐）**：把 `.agent-forge/` 写入项目 `.gitignore`（仅本地保留，不提交到 GitHub）。
+  - **B**：随项目提交进 Git（适合跨电脑自用私库或团队共用）。
+  确认选 A 时，幂等追加 `.agent-forge/` 到根目录 `.gitignore`（不重复写入）。
 
 ### 第 3 步：衔接到下一阶段
 - **如果是从 0 开始的新项目**：立即进入 **`aforge-2-grill`**，先通过分轮访谈把高返工风险的需求与场景问透。
