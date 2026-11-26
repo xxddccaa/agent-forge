@@ -19,7 +19,7 @@ description: >-
 ### 第 2 步：建立轻量 `.agent-forge/` 目录
 直接创建以下清晰的纯文本/Markdown 文件（按项目实际需要精简，不需要的目录不必空建）：
 - `.agent-forge/STATE.md`：记录当前阶段、架构是否已确认、正在推进的任务和最近一次关键决策。
-- `.agent-forge/constitution.md`：记录**本项目自己约定**的工程原则（只写当前项目真正需要的规则），并默认包含 4 条不可绕过质量底线：禁新增压制注释（`@ts-ignore`、`eslint-disable`、`# noqa`、`# type: ignore`）、禁留空 `catch {}` 或未实现假桩、禁删改/跳过测试换绿灯、禁为让变更过检而改低规则阈值。
+- `.agent-forge/constitution.md`：记录**本项目自己约定**的工程原则（只写当前项目真正需要的规则），并默认包含 6 条不可绕过质量底线：禁新增压制注释（`@ts-ignore`、`eslint-disable`、`# noqa`、`# type: ignore`）、禁留空 `catch {}` 或未实现假桩、禁删改/跳过测试换绿灯、禁为让变更过检而改低规则阈值、禁止向 `docs/` 或根目录溢写未指定的冗余文档、源码注释与 docstring 默认使用英文（只写反直觉 `Why`，禁写 `What` 与修改日志注释）。
 - `.agent-forge/specs/architecture.md`：记录场景目标、系统架构与“目录职责表”。
 - `.agent-forge/specs/data-model.md`：若项目需要持久化数据，记录存储选型理由与数据结构。
 - `.agent-forge/specs/domains/`：按业务模块存放长期功能说明（后续迭代只读受影响模块）。

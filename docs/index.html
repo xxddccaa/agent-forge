@@ -880,7 +880,7 @@
               <g class="svg-node" data-id="aforge-review">
                 <rect class="node-box" x="692" y="196" width="110" height="90" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
                 <text x="747" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">aforge-review</text>
-                <text x="747" y="236" text-anchor="middle" font-size="10.5" fill="#334155">A: 7维+门禁扫描</text>
+                <text x="747" y="236" text-anchor="middle" font-size="10.5" fill="#334155">A: 8维+门禁/注释</text>
                 <text x="747" y="253" text-anchor="middle" font-size="10.5" fill="#334155">B: 跨AI包/CLI互审</text>
                 <text x="747" y="270" text-anchor="middle" font-size="10.5" fill="#334155">C: 核验外部意见</text>
               </g>
@@ -1324,7 +1324,7 @@
             </tr>
             <tr>
               <td><code>.agent-forge/constitution.md</code></td>
-              <td>当前项目工程原则 + 默认 4 条不可绕过质量底线（禁压制注释、禁空 catch/假桩、禁删跳测试、禁改低门槛）；可附带已踩坑记录。</td>
+              <td>当前项目工程原则 + 默认 6 条不可绕过底线（禁压制注释、禁空 catch/假桩、禁删跳测试、禁改低门槛、禁向 <code>docs/</code> 溢写文档、注释默认英文只写 Why）；可附已踩坑记录。</td>
               <td><span class="tag tag-green">aforge-init</span> <span class="tag tag-green">aforge-change(L0踩坑)</span></td>
               <td><span class="tag tag-blue">aforge-grill</span> <span class="tag tag-blue">aforge-change</span> <span class="tag tag-blue">aforge-review</span></td>
             </tr>
@@ -1389,10 +1389,10 @@
             <span class="title">1. /aforge-init — 项目轻量初始化</span>
             <span class="tag tag-blue">起点建档</span>
           </div>
-          <p>判断是 0 起步新项目还是已有代码老项目，建立 <code>.agent-forge/</code> 独立文档骨架并在 <code>constitution.md</code> 默认写入 4 条不可绕过质量底线。</p>
+          <p>判断是 0 起步新项目还是已有代码老项目，建立 <code>.agent-forge/</code> 独立文档骨架并在 <code>constitution.md</code> 默认写入 6 条不可绕过底线（含禁写冗余 <code>docs/</code> 与英文 Why 注释约束）。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>当前目录已有文件、是否已存在 <code>.agent-forge/STATE.md</code></span>
-            <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 4 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code></span>
+            <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 6 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code></span>
             <span class="k">下一站</span><span>新项目 → <code>aforge-grill</code>；老项目 → <code>aforge-change</code> / <code>aforge-review</code></span>
           </div>
         </article>
@@ -1428,7 +1428,7 @@
             <span class="title">4. /aforge-build — 先骨架后闭环落地</span>
             <span class="tag tag-green">编码验证</span>
           </div>
-          <p>开工前先查分支/worktree 隔离；骨架跑通后按闭环先测后写，绿灯后做只化简不改行为的清理并独立原子提交，遇阻绝不私换架构。</p>
+          <p>开工前先查分支/worktree 隔离；骨架跑通后先测后写，写码遵守注释默认英文（只写 Why）与禁乱写 <code>docs/</code>，绿灯后做只化简不改行为的清理并原子提交。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>STATE.md</code>、<code>architecture.md</code> 目录职责表、<code>domains/</code>、<code>red-flags.md</code></span>
             <span class="k">输出落盘</span><span>业务源码、自动化测试、<code>.env.example</code>、原子 commit、<code>STATE.md</code></span>
@@ -1441,7 +1441,7 @@
             <span class="title">5. /aforge-change — 上线后分级迭代</span>
             <span class="tag tag-amber">1→N 维护</span>
           </div>
-          <p>L0 快修带 3 次失败强制熔断并记录踩坑；L1 建 <code>changes/active/</code> 三件套后开发；L2 回归 grill→architect；完结回写 <code>specs/</code> 并归档。</p>
+          <p>L0 快修带 3 次失败熔断并记踩坑；L1 只在 <code>changes/active/</code> 建三件套（禁写 <code>docs/</code> 报告）；L2 回归 grill→architect；完结回写 <code>specs/</code> 并归档。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>STATE.md</code>、<code>constitution.md</code>、<strong>仅受影响模块</strong>的 <code>specs/domains/</code></span>
             <span class="k">输出落盘</span><span><code>changes/active/</code> → 代码修复 → 回写 <code>specs/</code> → 移入 <code>changes/archive/</code></span>
@@ -1454,7 +1454,7 @@
             <span class="title">6. /aforge-review — 体检与跨 AI 互审</span>
             <span class="tag tag-amber">质量兜底</span>
           </div>
-          <p>A 独立子 Agent 查 7 维度（含防门禁篡改扫描）+ Fix-First 分流；B 生成互审包（本机有另一家 CLI 时可选自动调用）；C 先核真伪再改。</p>
+          <p>A 独立子 Agent 查 8 维度（含防门禁篡改 + 冗余 <code>docs/</code> 与不恰当源码注释扫描）+ Fix-First 分流；B 生成互审包（可选 CLI 自动互审）；C 先核真伪再改。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>git status</code>、<code>git diff</code>、真实源码、<code>specs/architecture.md</code>、<code>decisions/</code></span>
             <span class="k">输出落盘</span><span>[AUTO-FIXED] 机械清理 + ASK 清单 / 跨 AI 互审包 / 回归测试修复</span>
@@ -1480,10 +1480,10 @@
             <span class="title">8. /aforge-plain — 去 AI 味表达层</span>
             <span class="tag tag-blue">全局横切</span>
           </div>
-          <p>严守“事实与不确定度不失真、代码块/路径/标题层级原样锁定、工程术语不误杀”3 条底线，支持单次润色或写入三端全局规则永久生效。</p>
+          <p>严守事实不失真、结构不破坏和“对话用中文，代码注释默认英文只写 Why，禁乱建 <code>docs/</code>”底线，支持单次润色或写入三端全局规则永久生效。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>待改写文本或文档、<code>ai-tells-checklist.md</code>、<code>always-on-rule.md</code></span>
-            <span class="k">输出落盘</span><span>干净版文稿，或带起止标记写入全局 <code>AGENTS.md</code> / <code>CLAUDE.md</code></span>
+            <span class="k">输出落盘</span><span>干净版文稿，或带起止标记写入全局 <code>AGENTS.md</code> / <code>CLAUDE.md</code>（含 7 条常驻硬规则）</span>
             <span class="k">撤销方式</span><span>运行 <code>./install.sh --remove-plain-rule</code> 无损删除标记区块</span>
           </div>
         </article>
@@ -1578,21 +1578,21 @@
         "aforge-plain": {
           badge: "横切 Skill",
           badgeClass: "badge-skill",
-          title: "/aforge-plain — 去 AI 味写作与常驻规则",
-          lead: "保证所有说明、回复和架构文档做到结论前置、主语动作明确、无废话且不失真。",
+          title: "/aforge-plain — 去 AI 味与工程克制规则",
+          lead: "保证回复和文档结论前置不失真，同时在常驻规则里卡死“禁乱建 docs/”与“代码注释默认英文、只写 Why”。",
           reads: [
             "待改写的文本、文档或新写的 SKILL.md",
             "skills/aforge-plain/references/ai-tells-checklist.md（AI 腔对照表）",
-            "skills/aforge-plain/references/always-on-rule.md（精简常驻版）"
+            "skills/aforge-plain/references/always-on-rule.md（7 条常驻硬规则）"
           ],
           actions: [
-            "先守 3 条保护底线：保留原文事实与不确定度（可能≠必然）、锁死代码块/路径/标题层级、真工程术语不误杀",
-            "砍掉开头夸赞铺垫和结尾鸡汤升华，把空词还原为“主语 + 动作 + 结果”",
-            "打破假排比，生僻术语括号补白话解释，交稿前逐句做删句测试"
+            "守住 4 条底线：保留事实与不确定度、锁死代码路径结构、真术语不误杀、中文对话规则不传染进源码注释",
+            "砍掉铺垫鸡汤，把空词还原为“主语 + 动作 + 结果”，做删句测试",
+            "常驻第 6~7 条卡死：未经要求禁在 docs/ 新建文档；源码注释默认英文且只写反直觉 Why"
           ],
           writes: [
             "选择 A（本次生效）：直接输出干净版本",
-            "选择 B（永久生效）：带起止标记写入全局规则文件，或直接运行 ./install.sh --with-plain-rule"
+            "选择 B（永久生效）：带起止标记写入全局规则文件，或运行 ./install.sh --with-plain-rule"
           ]
         },
         "aforge-init": {
@@ -1606,10 +1606,10 @@
           ],
           actions: [
             "判断目标仓库是“从 0 开始的新项目”还是“已有代码的老项目”",
-            "按需精简建立 .agent-forge/ 纯文本目录，并默认在 constitution.md 写入 4 条不可绕过质量底线"
+            "按需精简建立 .agent-forge/ 纯文本目录，并默认在 constitution.md 写入 6 条不可绕过底线"
           ],
           writes: [
-            "新建 .agent-forge/STATE.md 与 .agent-forge/constitution.md（含 4 条质量底线）",
+            "新建 .agent-forge/STATE.md 与 .agent-forge/constitution.md（含 6 条底线：含禁写冗余 docs/ 与英文 Why 注释）",
             "新建精简根目录 AGENTS.md（≤80 行）和 CLAUDE.md（仅写 @AGENTS.md）",
             "交接下一步：新项目进 /aforge-grill；老项目梳理结构后进 /aforge-change 或 /aforge-review"
           ]
@@ -1644,7 +1644,7 @@
           ],
           actions: [
             "设计组件数据流、目录职责表（唯一职责/允许依赖/禁止依赖）和分步开发路线",
-            "按 7 项自查清单核对跨文档一致性（清掉 TBD/待定占位词），再等用户明确拍板确认"
+            "严格只落盘到 .agent-forge/specs/ 与 decisions/（禁在 docs/ 生成镜像文档；小项目不建 domains/）；按 7 项自查后再拍板"
           ],
           writes: [
             "写入 .agent-forge/specs/architecture.md（核心契约）、data-model.md、domains/<模块>.md",
@@ -1656,15 +1656,15 @@
           badge: "编码验证",
           badgeClass: "badge-tool",
           title: "/aforge-build — 先搭骨架，再闭环先测后写",
-          lead: "把确认好的架构平稳变成经过真实运行验证的代码，自带只化简 pass 与原子提交。",
+          lead: "把确认好的架构平稳变成经过真实运行验证的代码，严控源码注释与文档边界。",
           reads: [
             ".agent-forge/STATE.md、specs/architecture.md 目录职责表、specs/domains/",
-            "skills/aforge-build/references/red-flags.md（含禁压制注释与禁降级测试红线）"
+            "skills/aforge-build/references/red-flags.md（含禁降级门禁、禁乱写 docs/、禁中文流水账注释红线）"
           ],
           actions: [
             "开工前先查分支/worktree 隔离；第一阶段先搭最小可运行骨架并跑通 1 条真实测试",
-            "第二阶段按闭环先写失败测试再写实现；绿灯后只针对本次 diff 做可读性化简（不加功能）并重跑全量测试",
-            "遇技术阻碍严禁私自换架构，需汇报用户拍板并追加 decisions/"
+            "第二阶段先测后写：源码注释默认英文只写 Why，禁写 What/修改日记注释，禁在 docs/ 新建未要求文档",
+            "绿灯后针对 diff 做只化简不改行为的清理（含清废话/错语言注释）并重跑全量测试；遇阻汇报用户"
           ],
           writes: [
             "写入源码、测试、.env.example；每个闭环全绿后做只含当前文件的原子 commit（禁盲目 git add -A）",
@@ -1675,18 +1675,18 @@
           badge: "质量审查",
           badgeClass: "badge-slot",
           title: "/aforge-review — 独立体检、跨 AI 互审与意见核验",
-          lead: "打破自己给自己批卷子的盲区，防门禁偷偷降级，并核验外部意见真伪。",
+          lead: "打破自己给自己批卷子的盲区，防门禁降级、防 docs/ 泛滥与不恰当源码注释。",
           reads: [
             "真实文件、git status、git diff、自动化测试现状",
             ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/（核对是否偏离约定）"
           ],
           actions: [
-            "模式 A（7 维深度审查）：增加门禁完整性扫描（抓新增 @ts-ignore/# noqa/删跳测试），按 [AUTO-FIXED] 机械清理 vs ASK 清单分流",
+            "模式 A（8 维深度审查）：含门禁完整性扫描（抓压制注释/删跳测试）+ 冗余 docs/ 与不恰当中文/What 注释扫描，按 [AUTO-FIXED] vs ASK 分流",
             "模式 B（跨 AI 互审）：生成可复制提示词；若本机同时登录另一家 CLI（Claude/Codex），询问是否直接只读调用对方跑完互审",
             "模式 C（消化外部意见）：逐条回看真实代码核实真伪，拆成“成立即修 / 误报不改 / 权衡拍板”，修完跑全量测试"
           ],
           writes: [
-            "输出 [AUTO-FIXED] 摘要 + ASK 清单、跨 AI 互审包或 CLI 评审结果",
+            "输出 [AUTO-FIXED] 摘要（含机械清废话/错语言注释）+ ASK 清单、跨 AI 互审包或 CLI 评审结果",
             "模式 C 落地 P0/P1 修复与回归测试，指出需回写 .agent-forge/specs/ 的脱节位置"
           ]
         },
