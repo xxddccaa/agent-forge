@@ -551,12 +551,12 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>agent-forge 链路与数据流向图</h1>
-        <span class="subtitle">8 个核心 Skill · 两套仓库边界 · 零外部依赖</span>
+        <span class="subtitle">9 个核心 Skill（1 总入口 + 8 阶段）· 两套仓库边界 · 零外部依赖</span>
       </div>
       <nav class="nav-pills">
         <a class="nav-pill active" href="#diagrams">交互流程图</a>
         <a class="nav-pill" href="#data-matrix">数据落盘矩阵</a>
-        <a class="nav-pill" href="#skill-cards">8 个 Skill 速查</a>
+        <a class="nav-pill" href="#skill-cards">9 个 Skill 速查</a>
         <a class="nav-pill" href="#repo-boundary">仓库隔离边界</a>
       </nav>
     </div>
@@ -576,14 +576,14 @@
         <p class="d">前一步的输出就是下一步的输入契约，避免没想清就开始写代码或中途偷偷换架构。</p>
       </div>
       <div class="summary-card">
-        <div class="k">3. 上线后 1→N 分流</div>
+        <div class="k">3. 已有代码后 1→N 分流</div>
         <div class="v">L0 快修 / L1 增量 / L2 演进</div>
-        <p class="d">小 Bug 不写文档直接修；常规/大改动先写 <code>changes/active/</code>，收尾回写 <code>specs/</code> 再归档防脱节。</p>
+        <p class="d">不管上没上线，已有代码要改动统一走 <code>aforge-5-change</code>：小 Bug 直接修；常规/大改先写 <code>changes/active/</code>，收尾回写 <code>specs/</code> 再归档。</p>
       </div>
       <div class="summary-card">
         <div class="k">4. 横切控制与扩展</div>
-        <div class="v">aforge-plain + pipeline.toml</div>
-        <p class="d"><code>aforge-plain</code> 管表达风格（可常驻全局）；<code>pipeline.toml</code> 提供 7 个插槽挂载 <code>custom-skills/</code>。</p>
+        <div class="v">aforge-8-plain + pipeline.toml</div>
+        <p class="d"><code>aforge-8-plain</code> 管表达风格（可常驻全局）；<code>pipeline.toml</code> 提供 7 个插槽挂载 <code>custom-skills/</code>。</p>
       </div>
     </section>
 
@@ -641,13 +641,13 @@
               <text x="28" y="345" font-size="12" font-weight="700" fill="#6d28d9">项目内真相区：目标业务仓库的 .agent-forge/ 目录（承上启下，所有 Skill 读写同一份事实）</text>
 
               <rect x="14" y="450" width="952" height="96" rx="10" fill="#fffbeb" stroke="#fcd34d" />
-              <text x="28" y="471" font-size="12" font-weight="700" fill="#b45309">主线 B：上线后 1 → N 长期迭代（用 /aforge-change 自动分流大小改动）</text>
+              <text x="28" y="471" font-size="12" font-weight="700" fill="#b45309">主线 B：已有代码后的 1 → N 迭代（不管是否上线，改需求/加功能/修 Bug 统一叫 /aforge-5-change）</text>
 
               <!-- Layer 0 Nodes -->
               <g class="svg-node" data-id="repo-install">
                 <rect class="node-box" x="28" y="48" width="220" height="64" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
                 <text x="138" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">agent-forge / install.sh</text>
-                <text x="138" y="92" text-anchor="middle" font-size="11.5" fill="#475569">软链 8 个 Skill + custom-skills/</text>
+                <text x="138" y="92" text-anchor="middle" font-size="11.5" fill="#475569">软链 9 个 Skill + custom-skills/</text>
               </g>
 
               <g class="svg-node" data-id="agent-hosts">
@@ -656,9 +656,9 @@
                 <text x="443" y="91" text-anchor="middle" font-size="11.5" fill="#047857">Antigravity · Claude Code · Codex CLI</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-plain">
+              <g class="svg-node" data-id="aforge-8-plain">
                 <rect class="node-box" x="638" y="48" width="312" height="64" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
-                <text x="794" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">/aforge-plain（去 AI 味规则）</text>
+                <text x="794" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">/aforge-8-plain（去 AI 味规则）</text>
                 <text x="794" y="91" text-anchor="middle" font-size="11.5" fill="#475569">按需改写文档 或 写入全局规则永久生效</text>
               </g>
 
@@ -668,44 +668,44 @@
               <text x="609" y="73" text-anchor="middle" font-size="10.5" fill="#475569">约束</text>
 
               <!-- Layer 1: 0->1 Chain -->
-              <g class="svg-node" data-id="aforge-init">
+              <g class="svg-node" data-id="aforge-1-init">
                 <rect class="node-box" x="28" y="184" width="136" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
-                <text x="96" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">1. aforge-init</text>
+                <text x="96" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">aforge-1-init</text>
                 <text x="96" y="229" text-anchor="middle" font-size="11" fill="#334155">扫描现状建目录</text>
                 <text x="96" y="244" text-anchor="middle" font-size="11" fill="#334155">写 AGENTS.md 入口</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-grill">
+              <g class="svg-node" data-id="aforge-2-grill">
                 <rect class="node-box" x="186" y="184" width="136" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
-                <text x="254" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">2. aforge-grill</text>
+                <text x="254" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">aforge-2-grill</text>
                 <text x="254" y="229" text-anchor="middle" font-size="11" fill="#334155">按依赖分轮访谈</text>
                 <text x="254" y="244" text-anchor="middle" font-size="11" fill="#334155">推荐A + 默认账本</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-architect">
+              <g class="svg-node" data-id="aforge-3-architect">
                 <rect class="node-box" x="344" y="184" width="144" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
-                <text x="416" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">3. aforge-architect</text>
+                <text x="416" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">aforge-3-architect</text>
                 <text x="416" y="229" text-anchor="middle" font-size="11" fill="#334155">核实版本与选型</text>
                 <text x="416" y="244" text-anchor="middle" font-size="11" fill="#334155">写架构/表/职责表</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-build">
+              <g class="svg-node" data-id="aforge-4-build">
                 <rect class="node-box" x="510" y="184" width="136" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
-                <text x="578" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">4. aforge-build</text>
+                <text x="578" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">aforge-4-build</text>
                 <text x="578" y="229" text-anchor="middle" font-size="11" fill="#334155">最小骨架跑通后</text>
                 <text x="578" y="244" text-anchor="middle" font-size="11" fill="#334155">闭环先测后写</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-review">
+              <g class="svg-node" data-id="aforge-6-review">
                 <rect class="node-box" x="668" y="184" width="136" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
-                <text x="736" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">5. aforge-review</text>
+                <text x="736" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">aforge-6-review</text>
                 <text x="736" y="229" text-anchor="middle" font-size="11" fill="#334155">独立体检 / 互审包</text>
                 <text x="736" y="244" text-anchor="middle" font-size="11" fill="#334155">核验外部意见再改</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-release">
+              <g class="svg-node" data-id="aforge-7-release">
                 <rect class="node-box" x="826" y="184" width="126" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
-                <text x="889" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">6. aforge-release</text>
+                <text x="889" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">aforge-7-release</text>
                 <text x="889" y="229" text-anchor="middle" font-size="11" fill="#334155">CI 编译/校验和</text>
                 <text x="889" y="244" text-anchor="middle" font-size="11" fill="#334155">安装脚本/Docker</text>
               </g>
@@ -756,9 +756,9 @@
               <path d="M 716 256 L 590 360" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-read)" />
 
               <!-- Layer 3: 1->N Change Chain -->
-              <g class="svg-node" data-id="aforge-change">
+              <g class="svg-node" data-id="aforge-5-change">
                 <rect class="node-box" x="28" y="484" width="210" height="50" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
-                <text x="133" y="505" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">/aforge-change 分级入口</text>
+                <text x="133" y="505" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">/aforge-5-change 分级入口</text>
                 <text x="133" y="523" text-anchor="middle" font-size="11" fill="#475569">先判改动量级：L0 / L1 / L2</text>
               </g>
 
@@ -845,49 +845,49 @@
               </g>
 
               <!-- Lane 2: Execution Stages -->
-              <g class="svg-node" data-id="aforge-init">
+              <g class="svg-node" data-id="aforge-1-init">
                 <rect class="node-box" x="28" y="196" width="132" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
-                <text x="94" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-init</text>
+                <text x="94" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-1-init</text>
                 <text x="94" y="240" text-anchor="middle" font-size="11" fill="#334155">1. 查是否已有目录</text>
                 <text x="94" y="256" text-anchor="middle" font-size="11" fill="#334155">2. 建基础骨架文档</text>
                 <text x="94" y="272" text-anchor="middle" font-size="11" fill="#334155">3. 判新项目/老项目</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-grill">
+              <g class="svg-node" data-id="aforge-2-grill">
                 <rect class="node-box" x="182" y="196" width="146" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
-                <text x="255" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-grill</text>
+                <text x="255" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-2-grill</text>
                 <text x="255" y="236" text-anchor="middle" font-size="10.5" fill="#334155">0轮问切口 / 容许Spike</text>
                 <text x="255" y="253" text-anchor="middle" font-size="10.5" fill="#334155">按前置依赖分轮 A/B/C</text>
                 <text x="255" y="270" text-anchor="middle" font-size="10.5" fill="#2563eb">用户确认 → 交接摘要</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-architect">
+              <g class="svg-node" data-id="aforge-3-architect">
                 <rect class="node-box" x="350" y="196" width="166" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
-                <text x="433" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-architect</text>
+                <text x="433" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-3-architect</text>
                 <text x="433" y="236" text-anchor="middle" font-size="10.5" fill="#334155">核实版本 + 跨文档一致</text>
                 <text x="433" y="253" text-anchor="middle" font-size="10.5" fill="#334155">定目录职责表与数据模型</text>
                 <text x="433" y="270" text-anchor="middle" font-size="10.5" fill="#2563eb">用户拍板 → STATE【已确认】</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-build">
+              <g class="svg-node" data-id="aforge-4-build">
                 <rect class="node-box" x="536" y="196" width="136" height="90" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
-                <text x="604" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-build</text>
+                <text x="604" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-4-build</text>
                 <text x="604" y="236" text-anchor="middle" font-size="10.5" fill="#334155">分支/骨架 → 先测后写</text>
                 <text x="604" y="253" text-anchor="middle" font-size="10.5" fill="#334155">只化简不改行为 + 提交</text>
                 <text x="604" y="270" text-anchor="middle" font-size="10.5" fill="#059669">实跑构建+测试退出码0</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-review">
+              <g class="svg-node" data-id="aforge-6-review">
                 <rect class="node-box" x="692" y="196" width="110" height="90" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
-                <text x="747" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">aforge-review</text>
+                <text x="747" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">aforge-6-review</text>
                 <text x="747" y="236" text-anchor="middle" font-size="10.5" fill="#334155">A: 8维+门禁/注释</text>
                 <text x="747" y="253" text-anchor="middle" font-size="10.5" fill="#334155">B: 跨AI包/CLI互审</text>
                 <text x="747" y="270" text-anchor="middle" font-size="10.5" fill="#334155">C: 核验外部意见</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-release">
+              <g class="svg-node" data-id="aforge-7-release">
                 <rect class="node-box" x="820" y="196" width="132" height="90" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
-                <text x="886" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-release</text>
+                <text x="886" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-7-release</text>
                 <text x="886" y="240" text-anchor="middle" font-size="11" fill="#334155">定交付形态与渠道</text>
                 <text x="886" y="256" text-anchor="middle" font-size="11" fill="#334155">配 CI/打包/安装脚本</text>
                 <text x="886" y="272" text-anchor="middle" font-size="11" fill="#059669">本地 dry-run 实测</text>
@@ -993,9 +993,9 @@
               </defs>
 
               <!-- Entry -->
-              <g class="svg-node" data-id="aforge-change">
+              <g class="svg-node" data-id="aforge-5-change">
                 <rect class="node-box" x="28" y="210" width="176" height="96" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
-                <text x="116" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">/aforge-change</text>
+                <text x="116" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">/aforge-5-change</text>
                 <text x="116" y="258" text-anchor="middle" font-size="11.5" fill="#334155">第 1 步：评估改动级别</text>
                 <text x="116" y="276" text-anchor="middle" font-size="11" fill="#475569">不改架构/接口 → L0</text>
                 <text x="116" y="292" text-anchor="middle" font-size="11" fill="#475569">常规增量 → L1 · 颠覆 → L2</text>
@@ -1020,7 +1020,7 @@
               <g class="svg-node" data-id="slot-after-bugfix">
                 <rect class="node-box" x="714" y="60" width="232" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
                 <text x="830" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">3. pipeline: after_bugfix</text>
-                <text x="830" y="104" text-anchor="middle" font-size="11" fill="#b45309">全局默认 → aforge-review 互审</text>
+                <text x="830" y="104" text-anchor="middle" font-size="11" fill="#b45309">全局默认 → aforge-6-review 互审</text>
               </g>
 
               <path d="M 448 94 L 482 94" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
@@ -1044,9 +1044,9 @@
                 <text x="529" y="254" text-anchor="middle" font-size="10" fill="#334155">proposal / design / tasks.md</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-build">
+              <g class="svg-node" data-id="aforge-4-build">
                 <rect class="node-box" x="632" y="200" width="136" height="74" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
-                <text x="700" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. 按 aforge-build</text>
+                <text x="700" y="223" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">3. 按 aforge-4-build</text>
                 <text x="700" y="241" text-anchor="middle" font-size="10.5" fill="#475569">闭环先测后写</text>
                 <text x="700" y="257" text-anchor="middle" font-size="10.5" fill="#475569">全量跑绿 + 清理diff</text>
               </g>
@@ -1060,7 +1060,7 @@
 
               <rect x="260" y="290" width="686" height="50" rx="8" fill="#ffffff" stroke="#bfdbfe" />
               <text x="274" y="311" font-size="11.5" fill="#1e40af" font-weight="700">数据流关键点：</text>
-              <text x="368" y="311" font-size="11.5" fill="#334155">第 1 步若有高代价未决项（如旧数据迁移/兼容），按 aforge-grill 规范做 1 轮确认；否则直接跳过提问。</text>
+              <text x="368" y="311" font-size="11.5" fill="#334155">第 1 步若有高代价未决项（如旧数据迁移/兼容），按 aforge-2-grill 规范做 1 轮确认；否则直接跳过提问。</text>
               <text x="274" y="329" font-size="11.5" fill="#334155">第 4 步必须把本次改动的长期规则同步进 specs/domains/、data-model.md 或 architecture.md，再更新 STATE.md。</text>
 
               <path d="M 426 237 L 442 237" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
@@ -1073,28 +1073,28 @@
 
               <g class="svg-node" data-id="change-l2">
                 <rect class="node-box" x="260" y="414" width="128" height="82" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5" />
-                <text x="324" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">1. aforge-grill</text>
+                <text x="324" y="440" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9f1239">aforge-2-grill</text>
                 <text x="324" y="459" text-anchor="middle" font-size="10.5" fill="#475569">重点问清兼容性</text>
                 <text x="324" y="475" text-anchor="middle" font-size="10.5" fill="#475569">与旧数据迁移方案</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-architect">
+              <g class="svg-node" data-id="aforge-3-architect">
                 <rect class="node-box" x="408" y="414" width="136" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
-                <text x="476" y="440" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. aforge-architect</text>
+                <text x="476" y="440" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">aforge-3-architect</text>
                 <text x="476" y="459" text-anchor="middle" font-size="10.5" fill="#475569">更新 architecture.md</text>
                 <text x="476" y="475" text-anchor="middle" font-size="10.5" fill="#475569">追加 decisions/*.md</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-build">
+              <g class="svg-node" data-id="aforge-4-build">
                 <rect class="node-box" x="564" y="414" width="124" height="82" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
-                <text x="626" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. aforge-build</text>
+                <text x="626" y="440" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">aforge-4-build</text>
                 <text x="626" y="459" text-anchor="middle" font-size="10.5" fill="#475569">active 建三件套后</text>
                 <text x="626" y="475" text-anchor="middle" font-size="10.5" fill="#475569">确认方案再写代码</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-review">
+              <g class="svg-node" data-id="aforge-6-review">
                 <rect class="node-box" x="708" y="414" width="120" height="82" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
-                <text x="768" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">4. aforge-review</text>
+                <text x="768" y="440" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">aforge-6-review</text>
                 <text x="768" y="459" text-anchor="middle" font-size="10.5" fill="#475569">深度体检 / 跨AI互审</text>
                 <text x="768" y="475" text-anchor="middle" font-size="10.5" fill="#475569">核实 P0/P1 隐患</text>
               </g>
@@ -1111,7 +1111,7 @@
               <path d="M 688 455 L 706 455" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#c-flow)" />
               <path d="M 828 455 L 844 455" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#c-write)" />
 
-              <!-- Branches from aforge-change -->
+              <!-- Branches from aforge-5-change -->
               <path d="M 204 234 C 230 234, 224 94, 258 94" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#c-write)" />
               <path d="M 204 256 L 258 237" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#c-read)" />
               <path d="M 204 282 C 230 282, 224 455, 258 455" stroke="#e11d48" stroke-width="2" fill="none" marker-end="url(#c-flow)" />
@@ -1140,15 +1140,15 @@
               <g class="svg-node" data-id="repo-install">
                 <rect class="node-box" x="28" y="56" width="212" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
                 <text x="134" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">技能源（agent-forge）</text>
-                <text x="134" y="99" text-anchor="middle" font-size="11" fill="#334155">skills/aforge-*/SKILL.md（8个）</text>
+                <text x="134" y="99" text-anchor="middle" font-size="10.5" fill="#334155">skills/aforge*/SKILL.md（9个）</text>
                 <text x="134" y="116" text-anchor="middle" font-size="11" fill="#334155">custom-skills/&lt;名&gt;/SKILL.md</text>
                 <text x="134" y="133" text-anchor="middle" font-size="10.5" fill="#64748b">升级核心时 custom-skills 不冲突</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-plain">
+              <g class="svg-node" data-id="aforge-8-plain">
                 <rect class="node-box" x="28" y="168" width="212" height="96" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
                 <text x="134" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">常驻去 AI 味模板</text>
-                <text x="134" y="210" text-anchor="middle" font-size="10.5" fill="#334155">aforge-plain/references/</text>
+                <text x="134" y="210" text-anchor="middle" font-size="10.5" fill="#334155">aforge-8-plain/references/</text>
                 <text x="134" y="226" text-anchor="middle" font-size="10.5" fill="#334155">always-on-rule.md</text>
                 <text x="134" y="246" text-anchor="middle" font-size="10" fill="#64748b">带起止注释标记，首次写前先备份</text>
               </g>
@@ -1236,13 +1236,13 @@
               <g class="svg-node" data-id="slot-after-bugfix">
                 <rect class="node-box" x="276" y="438" width="208" height="66" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
                 <text x="380" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">after_bugfix（L0 修完触发）</text>
-                <text x="380" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-review"]</text>
+                <text x="380" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-6-review"]</text>
               </g>
 
               <g class="svg-node" data-id="pipeline-slots">
                 <rect class="node-box" x="502" y="438" width="222" height="66" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
                 <text x="613" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">before_release（发布前触发）</text>
-                <text x="613" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-release"]</text>
+                <text x="613" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-7-release"]</text>
               </g>
 
               <g class="svg-node" data-id="pipeline-slots">
@@ -1313,55 +1313,55 @@
             <tr>
               <td><code>AGENTS.md</code> &amp; <code>CLAUDE.md</code></td>
               <td>精简会话入口（≤80 行），约定每次先读 <code>STATE.md</code> + <code>architecture.md</code> 及 L0/L1/L2 规则；<code>CLAUDE.md</code> 仅写 <code>@AGENTS.md</code>。</td>
-              <td><span class="tag tag-green">aforge-init</span></td>
+              <td><span class="tag tag-green">aforge-1-init</span></td>
               <td>每次新开会话的所有 AI 工具</td>
             </tr>
             <tr>
               <td><code>.agent-forge/STATE.md</code></td>
               <td>当前阶段、架构是否标为【已确认】（含确认日期与对应架构摘要，文档改后需重新确认）、进行中任务、最近关键决策。</td>
-              <td><span class="tag tag-green">aforge-init</span> <span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-build</span> <span class="tag tag-green">aforge-change</span></td>
-              <td><span class="tag tag-blue">aforge-init(已有目录时)</span> <span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-change</span></td>
+              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-4-build</span> <span class="tag tag-green">aforge-5-change</span></td>
+              <td><span class="tag tag-blue">aforge-1-init(已有目录时)</span> <span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-5-change</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/constitution.md</code></td>
               <td>当前项目工程原则 + 默认 6 条不可绕过底线（禁压制注释、禁空 catch/假桩、禁删跳测试、禁改低门槛、禁向 <code>docs/</code> 溢写文档、注释默认英文只写 Why）；可附已踩坑记录。</td>
-              <td><span class="tag tag-green">aforge-init</span> <span class="tag tag-green">aforge-change(L0踩坑)</span></td>
-              <td><span class="tag tag-blue">aforge-grill</span> <span class="tag tag-blue">aforge-change</span> <span class="tag tag-blue">aforge-review</span></td>
+              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-5-change(L0踩坑)</span></td>
+              <td><span class="tag tag-blue">aforge-2-grill</span> <span class="tag tag-blue">aforge-5-change</span> <span class="tag tag-blue">aforge-6-review</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/architecture.md</code></td>
               <td>场景边界、组件与数据流图、<strong>目录职责表</strong>（唯一职责/允许依赖/禁止依赖）、错误约定、验证命令与分步路线。</td>
-              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(L1/L2收尾)</span></td>
-              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-review</span> <span class="tag tag-blue">aforge-release</span></td>
+              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(L1/L2收尾)</span></td>
+              <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-6-review</span> <span class="tag tag-blue">aforge-7-release</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/data-model.md</code></td>
               <td>存储引擎选型理由、表/实体字段、主键/唯一约束/索引、数据迁移升级方式（无持久化可不建）。</td>
-              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(L1/L2收尾)</span></td>
-              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-review</span></td>
+              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(L1/L2收尾)</span></td>
+              <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-6-review</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/domains/&lt;模块&gt;.md</code></td>
               <td>按业务模块拆分的长期规则与验收标准，让后续增量只读受影响模块，不撑爆上下文。</td>
-              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(第4步回写)</span></td>
-              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-change(仅读受影响模块)</span></td>
+              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(第4步回写)</span></td>
+              <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-5-change(仅读受影响模块)</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/decisions/0001-*.md</code></td>
               <td>只追加不篡改历史：4 栏记录（当时前提、最终选择、排除项及原因、何时重评）。</td>
-              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-build(遇阻改选)</span> <span class="tag tag-green">aforge-change(第4步)</span></td>
-              <td><span class="tag tag-blue">aforge-review</span> <span class="tag tag-blue">aforge-release</span></td>
+              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-4-build(遇阻改选)</span> <span class="tag tag-green">aforge-5-change(第4步)</span></td>
+              <td><span class="tag tag-blue">aforge-6-review</span> <span class="tag tag-blue">aforge-7-release</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/changes/active/&lt;日期&gt;-&lt;名&gt;/</code></td>
               <td>L1/L2 增量临时工作区：<code>proposal.md</code>（改啥/不改啥）、<code>design.md</code>（行为变化/迁移回滚）、<code>tasks.md</code>（验收清单）。</td>
-              <td><span class="tag tag-green">aforge-change(第2步)</span></td>
-              <td><span class="tag tag-blue">aforge-build</span> → 完成后移入 <code>changes/archive/</code></td>
+              <td><span class="tag tag-green">aforge-5-change(第2步)</span></td>
+              <td><span class="tag tag-blue">aforge-4-build</span> → 完成后移入 <code>changes/archive/</code></td>
             </tr>
             <tr>
               <td><code>.agent-forge/changes/archive/</code></td>
               <td>已完成增量设计的历史归档区，防止临时目录堆积污染现行规格。</td>
-              <td><span class="tag tag-green">aforge-change(第4步归档)</span></td>
+              <td><span class="tag tag-green">aforge-5-change(第4步归档)</span></td>
               <td>平时不读，仅查历史审计时翻阅</td>
             </tr>
             <tr>
@@ -1375,96 +1375,109 @@
       </div>
     </section>
 
-    <!-- 8 Skill Cards -->
+    <!-- 9 Skill Cards -->
     <section class="section" id="skill-cards">
       <div class="section-head">
         <div>
-          <h2>8 个核心 Skill 速查卡片</h2>
-          <p>每个 Skill 在整条流水线里的精确职责、输入材料、输出产物与触发时机。</p>
+          <h2>9 个核心 Skill 速查卡片</h2>
+          <p>不知道叫哪个阶段时直接叫 <code>/aforge &lt;你想做的事&gt;</code>，由它自动看现状并读取下方对应 Skill 接管执行。</p>
         </div>
       </div>
       <div class="skill-grid">
+        <article class="skill-card" style="grid-column: 1 / -1; background: #eff6ff; border-color: #93c5fd;">
+          <div class="skill-card-head">
+            <span class="title">/aforge — 万能总入口（自动看现状并接管执行）</span>
+            <span class="tag tag-blue">智能路由</span>
+          </div>
+          <p>忘了下面 8 个技能怎么选时只记这 1 个：先只读检查当前目录有没有源码和 <code>.agent-forge/STATE.md</code>，用 1 句话交代选定路线后直接从已挂载技能目录读取目标 <code>SKILL.md</code> 开干（不做废话二次推荐）。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span>用户自然语言目标、当前目录文件结构、<code>.agent-forge/STATE.md</code>（如有）</span>
+            <span class="k">路由逻辑</span><span>纯问答/30行小脚本直接办；空白开坑 → <code>init→grill</code>；已有代码改东西（无论是否上线）→ <code>change</code>；查代码/发版/去AI味 → <code>review/release/plain</code></span>
+            <span class="k">交接方式</span><span>1 句话播报路线 → 立即读目标 <code>SKILL.md</code> 从第 1 步开始执行</span>
+          </div>
+        </article>
+
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">1. /aforge-init — 项目轻量初始化</span>
+            <span class="title">/aforge-1-init — 项目轻量初始化</span>
             <span class="tag tag-blue">起点建档</span>
           </div>
           <p>判断是 0 起步新项目还是已有代码老项目，建立 <code>.agent-forge/</code> 独立文档骨架并在 <code>constitution.md</code> 默认写入 6 条不可绕过底线（含禁写冗余 <code>docs/</code> 与英文 Why 注释约束）。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>当前目录已有文件、是否已存在 <code>.agent-forge/STATE.md</code></span>
             <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 6 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code></span>
-            <span class="k">下一站</span><span>新项目 → <code>aforge-grill</code>；老项目 → <code>aforge-change</code> / <code>aforge-review</code></span>
+            <span class="k">下一站</span><span>新项目 → <code>aforge-2-grill</code>；老项目 → <code>aforge-5-change</code> / <code>aforge-6-review</code></span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">2. /aforge-grill — 前置依赖分轮访谈</span>
+            <span class="title">/aforge-2-grill — 前置依赖分轮访谈</span>
             <span class="tag tag-blue">需求收敛</span>
           </div>
           <p>需求模糊时先跑第 0 轮开放问清动机与最小切口（容许 Spike 探路原型）；再分三类按依赖分轮出题，推荐项放 A 并括号解释术语。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>用户输入、<code>constitution.md</code>、<code>README.md</code>、按形态读 <code>checklist-*.md</code></span>
             <span class="k">输出落盘</span><span>收敛后的场景边界 + 关键决策结果 + 默认假设账本（会话态交接）</span>
-            <span class="k">下一站</span><span>检查 <code>after_grill</code> 插槽 → <code>aforge-architect</code></span>
+            <span class="k">下一站</span><span>检查 <code>after_grill</code> 插槽 → <code>aforge-3-architect</code></span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">3. /aforge-architect — 架构与选型蓝图</span>
+            <span class="title">/aforge-3-architect — 架构与选型蓝图</span>
             <span class="tag tag-purple">契约落盘</span>
           </div>
           <p>查阅 10 场景成熟栈与决策矩阵，实测核实版本号；自查包含跨文档一致性与清掉 TBD 占位词，等用户拍板并绑定摘要确认。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>grill</code> 结论、5 份 <code>references/</code> 手册、本机环境/官方版本实测结果</span>
             <span class="k">输出落盘</span><span><code>architecture.md</code>、<code>data-model.md</code>、<code>decisions/</code>、<code>domains/</code>、<code>STATE【已确认】</code></span>
-            <span class="k">下一站</span><span>检查 <code>after_architect</code> 插槽 → <code>aforge-build</code></span>
+            <span class="k">下一站</span><span>检查 <code>after_architect</code> 插槽 → <code>aforge-4-build</code></span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">4. /aforge-build — 先骨架后闭环落地</span>
+            <span class="title">/aforge-4-build — 先骨架后闭环落地</span>
             <span class="tag tag-green">编码验证</span>
           </div>
           <p>开工前先查分支/worktree 隔离；骨架跑通后先测后写，写码遵守注释默认英文（只写 Why）与禁乱写 <code>docs/</code>，绿灯后做只化简不改行为的清理并原子提交。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>STATE.md</code>、<code>architecture.md</code> 目录职责表、<code>domains/</code>、<code>red-flags.md</code></span>
             <span class="k">输出落盘</span><span>业务源码、自动化测试、<code>.env.example</code>、原子 commit、<code>STATE.md</code></span>
-            <span class="k">下一站</span><span>检查 <code>after_build</code> 插槽 → <code>aforge-review</code> / <code>aforge-release</code></span>
+            <span class="k">下一站</span><span>检查 <code>after_build</code> 插槽 → <code>aforge-6-review</code> / <code>aforge-7-release</code></span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">5. /aforge-change — 上线后分级迭代</span>
+            <span class="title">/aforge-5-change — 已有代码后分级迭代</span>
             <span class="tag tag-amber">1→N 维护</span>
           </div>
           <p>L0 快修带 3 次失败熔断并记踩坑；L1 只在 <code>changes/active/</code> 建三件套（禁写 <code>docs/</code> 报告）；L2 回归 grill→architect；完结回写 <code>specs/</code> 并归档。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>STATE.md</code>、<code>constitution.md</code>、<strong>仅受影响模块</strong>的 <code>specs/domains/</code></span>
             <span class="k">输出落盘</span><span><code>changes/active/</code> → 代码修复 → 回写 <code>specs/</code> → 移入 <code>changes/archive/</code></span>
-            <span class="k">下一站</span><span>L0 完结查 <code>after_bugfix</code>（默认触发 <code>aforge-review</code>）</span>
+            <span class="k">下一站</span><span>L0 完结查 <code>after_bugfix</code>（默认触发 <code>aforge-6-review</code>）</span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">6. /aforge-review — 体检与跨 AI 互审</span>
+            <span class="title">/aforge-6-review — 体检与跨 AI 互审</span>
             <span class="tag tag-amber">质量兜底</span>
           </div>
           <p>A 独立子 Agent 查 8 维度（含防门禁篡改 + 冗余 <code>docs/</code> 与不恰当源码注释扫描）+ Fix-First 分流；B 生成互审包（可选 CLI 自动互审）；C 先核真伪再改。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span><code>git status</code>、<code>git diff</code>、真实源码、<code>specs/architecture.md</code>、<code>decisions/</code></span>
             <span class="k">输出落盘</span><span>[AUTO-FIXED] 机械清理 + ASK 清单 / 跨 AI 互审包 / 回归测试修复</span>
-            <span class="k">下一站</span><span>修完 P0/P1 并同步文档后进入 <code>aforge-release</code></span>
+            <span class="k">下一站</span><span>修完 P0/P1 并同步文档后进入 <code>aforge-7-release</code></span>
           </div>
         </article>
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">7. /aforge-release — 构建与交付工程</span>
+            <span class="title">/aforge-7-release — 构建与交付工程</span>
             <span class="tag tag-green">发布上线</span>
           </div>
           <p>按 CLI、Python/Node 包、Web/后端、桌面/插件形态配置版本号注入、GitHub Actions、SHA256 校验和、一键安装脚本、Homebrew、自升级或 Dockerfile，并本地 dry-run 实测。</p>
@@ -1477,7 +1490,7 @@
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">8. /aforge-plain — 去 AI 味表达层</span>
+            <span class="title">/aforge-8-plain — 去 AI 味表达层</span>
             <span class="tag tag-blue">全局横切</span>
           </div>
           <p>严守事实不失真、结构不破坏和“对话用中文，代码注释默认英文只写 Why，禁乱建 <code>docs/</code>”底线，支持单次润色或写入三端全局规则永久生效。</p>
@@ -1511,10 +1524,10 @@
             <tr>
               <td>根目录 <code>AGENTS.md</code> 放什么</td>
               <td>给 AI 的 5 步自动安装与本仓写作规范，供刚克隆本仓的人让 AI 一键挂载。</td>
-              <td>由 <code>/aforge-init</code> 生成（≤80 行），告诉 AI 先读本项目的 <code>STATE.md</code> 和 <code>architecture.md</code>。</td>
+              <td>由 <code>/aforge-1-init</code> 生成（≤80 行），告诉 AI 先读本项目的 <code>STATE.md</code> 和 <code>architecture.md</code>。</td>
             </tr>
             <tr>
-              <td>是否运行 <code>/aforge-init</code></td>
+              <td>是否运行 <code>/aforge-1-init</code></td>
               <td>不建议（除非要大改本仓架构且自己加进 <code>.gitignore</code>），避免污染公共工具仓结构。</td>
               <td>新项目或接入老项目时的第 1 步，生成独立的 <code>.agent-forge/</code> 避免多项目串味。</td>
             </tr>
@@ -1542,9 +1555,9 @@
           title: "agent-forge / install.sh",
           lead: "纯 Bash 零依赖安装器，不改动 settings.json，不注入 Hook。",
           reads: [
-            "skills/aforge-*/SKILL.md（8 个核心技能）",
+            "skills/aforge*/SKILL.md（9 个核心技能：1 个总入口 + 8 个分阶段 Skill）",
             "custom-skills/<名>/SKILL.md（用户自建或第三方扩展技能）",
-            "skills/aforge-plain/references/always-on-rule.md（可选常驻表达规则）"
+            "skills/aforge-8-plain/references/always-on-rule.md（可选常驻表达规则）"
           ],
           actions: [
             "自动探测本机 Antigravity / Claude Code / Codex（或用 --target 指定）",
@@ -1575,15 +1588,15 @@
             "所有项目状态和规格都写入当前工作项目自己的 .agent-forge/，各项目天然隔离"
           ]
         },
-        "aforge-plain": {
+        "aforge-8-plain": {
           badge: "横切 Skill",
           badgeClass: "badge-skill",
-          title: "/aforge-plain — 去 AI 味与工程克制规则",
+          title: "/aforge-8-plain — 去 AI 味与工程克制规则",
           lead: "保证回复和文档结论前置不失真，同时在常驻规则里卡死“禁乱建 docs/”与“代码注释默认英文、只写 Why”。",
           reads: [
             "待改写的文本、文档或新写的 SKILL.md",
-            "skills/aforge-plain/references/ai-tells-checklist.md（AI 腔对照表）",
-            "skills/aforge-plain/references/always-on-rule.md（7 条常驻硬规则）"
+            "skills/aforge-8-plain/references/ai-tells-checklist.md（AI 腔对照表）",
+            "skills/aforge-8-plain/references/always-on-rule.md（7 条常驻硬规则）"
           ],
           actions: [
             "守住 4 条底线：保留事实与不确定度、锁死代码路径结构、真术语不误杀、中文对话规则不传染进源码注释",
@@ -1595,10 +1608,10 @@
             "选择 B（永久生效）：带起止标记写入全局规则文件，或运行 ./install.sh --with-plain-rule"
           ]
         },
-        "aforge-init": {
+        "aforge-1-init": {
           badge: "主线起点",
           badgeClass: "badge-skill",
-          title: "/aforge-init — 项目轻量初始化",
+          title: "/aforge-1-init — 项目轻量初始化",
           lead: "在不破坏现有代码、不绑定技术栈的前提下，在目标项目建起独立真相目录。",
           reads: [
             "检查目标项目是否已存在 .agent-forge/（若有则只读 STATE.md 汇报进度，绝不覆盖）",
@@ -1611,13 +1624,13 @@
           writes: [
             "新建 .agent-forge/STATE.md 与 .agent-forge/constitution.md（含 6 条底线：含禁写冗余 docs/ 与英文 Why 注释）",
             "新建精简根目录 AGENTS.md（≤80 行）和 CLAUDE.md（仅写 @AGENTS.md）",
-            "交接下一步：新项目进 /aforge-grill；老项目梳理结构后进 /aforge-change 或 /aforge-review"
+            "交接下一步：新项目进 /aforge-2-grill；老项目梳理结构后进 /aforge-5-change 或 /aforge-6-review"
           ]
         },
-        "aforge-grill": {
+        "aforge-2-grill": {
           badge: "需求收敛",
           badgeClass: "badge-skill",
-          title: "/aforge-grill — 按前置依赖分轮访谈",
+          title: "/aforge-2-grill — 按前置依赖分轮访谈",
           lead: "先把高返工风险问题想全问透，不拿低成本小事烦人，也不被选项诱导带偏大方向。",
           reads: [
             "用户需求描述、项目 .agent-forge/constitution.md、README.md、已有代码",
@@ -1629,16 +1642,16 @@
           ],
           writes: [
             "产出收敛后的：使用场景、核心范围、明确不做项、关键决策结果、默认假设账本",
-            "检查 pipeline.toml 的 before_grill / after_grill 插槽，顺畅交接给 /aforge-architect"
+            "检查 pipeline.toml 的 before_grill / after_grill 插槽，顺畅交接给 /aforge-3-architect"
           ]
         },
-        "aforge-architect": {
+        "aforge-3-architect": {
           badge: "架构契约",
           badgeClass: "badge-skill",
-          title: "/aforge-architect — 架构设计与选型落盘",
+          title: "/aforge-3-architect — 架构设计与选型落盘",
           lead: "写第一行正式代码前，把技术栈版本、目录职责边界、存储表和决策记录定死并校验一致性。",
           reads: [
-            "aforge-grill 确认结论",
+            "aforge-2-grill 确认结论",
             "proven-stacks.md（10 场景成熟栈）、storage/architecture/testing 三份决策矩阵、review-rubric.md（7 项自查）",
             "强制实测本机环境版本（node -v / go version / python3 --version）或查官方最新稳定版"
           ],
@@ -1649,17 +1662,17 @@
           writes: [
             "写入 .agent-forge/specs/architecture.md（核心契约）、data-model.md、domains/<模块>.md",
             "写入 .agent-forge/decisions/0001-*.md（4 栏决策记录）",
-            "更新 STATE.md 为【已确认】并绑定确认日期与架构摘要（改架构即失效重审），随后进入 /aforge-build"
+            "更新 STATE.md 为【已确认】并绑定确认日期与架构摘要（改架构即失效重审），随后进入 /aforge-4-build"
           ]
         },
-        "aforge-build": {
+        "aforge-4-build": {
           badge: "编码验证",
           badgeClass: "badge-tool",
-          title: "/aforge-build — 先搭骨架，再闭环先测后写",
+          title: "/aforge-4-build — 先搭骨架，再闭环先测后写",
           lead: "把确认好的架构平稳变成经过真实运行验证的代码，严控源码注释与文档边界。",
           reads: [
             ".agent-forge/STATE.md、specs/architecture.md 目录职责表、specs/domains/",
-            "skills/aforge-build/references/red-flags.md（含禁降级门禁、禁乱写 docs/、禁中文流水账注释红线）"
+            "skills/aforge-4-build/references/red-flags.md（含禁降级门禁、禁乱写 docs/、禁中文流水账注释红线）"
           ],
           actions: [
             "开工前先查分支/worktree 隔离；第一阶段先搭最小可运行骨架并跑通 1 条真实测试",
@@ -1668,13 +1681,13 @@
           ],
           writes: [
             "写入源码、测试、.env.example；每个闭环全绿后做只含当前文件的原子 commit（禁盲目 git add -A）",
-            "更新 STATE.md 并实跑全量验证；检查 after_build 插槽提醒进入 /aforge-review 或 /aforge-release"
+            "更新 STATE.md 并实跑全量验证；检查 after_build 插槽提醒进入 /aforge-6-review 或 /aforge-7-release"
           ]
         },
-        "aforge-review": {
+        "aforge-6-review": {
           badge: "质量审查",
           badgeClass: "badge-slot",
-          title: "/aforge-review — 独立体检、跨 AI 互审与意见核验",
+          title: "/aforge-6-review — 独立体检、跨 AI 互审与意见核验",
           lead: "打破自己给自己批卷子的盲区，防门禁降级、防 docs/ 泛滥与不恰当源码注释。",
           reads: [
             "真实文件、git status、git diff、自动化测试现状",
@@ -1690,14 +1703,14 @@
             "模式 C 落地 P0/P1 修复与回归测试，指出需回写 .agent-forge/specs/ 的脱节位置"
           ]
         },
-        "aforge-release": {
+        "aforge-7-release": {
           badge: "发布交付",
           badgeClass: "badge-tool",
-          title: "/aforge-release — 构建、打包、安装脚本与升级",
+          title: "/aforge-7-release — 构建、打包、安装脚本与升级",
           lead: "把本地能跑的代码变成可一键编译、校验、安装、升级和回滚的交付物。",
           reads: [
             ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/",
-            "skills/aforge-release/references/release-patterns.md"
+            "skills/aforge-7-release/references/release-patterns.md"
           ],
           actions: [
             "若未定交付形态，先做 1 轮确认（目标系统架构、分发渠道、是否要自升级命令）",
@@ -1708,10 +1721,10 @@
             "补全 README.md 安装、升级、卸载命令说明，检查 before_release / after_release 插槽"
           ]
         },
-        "aforge-change": {
+        "aforge-5-change": {
           badge: "1→N 迭代入口",
           badgeClass: "badge-slot",
-          title: "/aforge-change — 上线后分级迭代与防文档腐烂",
+          title: "/aforge-5-change — 已有项目分级迭代与防文档腐烂",
           lead: "小修不折腾，大改有章法，改完必须把长期规则回写进 specs/。",
           reads: [
             ".agent-forge/STATE.md、constitution.md",
@@ -1738,7 +1751,7 @@
           actions: [
             "1. 先写能稳定复现当前 Bug 的失败测试，实跑确认失败（先改后补测须验证修复前失败）",
             "2. 做出最小干净修复并跑全量测试；若连续 2~3 次试修仍未解决，强制熔断升级为 L1/L2",
-            "3. 按 after_bugfix 插槽（全局默认 aforge-review）提示做交叉互审"
+            "3. 按 after_bugfix 插槽（全局默认 aforge-6-review）提示做交叉互审"
           ],
           writes: [
             "写入最小修复代码与回归测试（不写 proposal/design，不污染 specs/）",
@@ -1755,7 +1768,7 @@
           ],
           actions: [
             "仅针对真正的高风险未决项（如旧数据兼容）做 1 轮确认，清楚则直接跳过提问",
-            "先在 changes/active/ 建 3 份小文档再按 aforge-build 开发，避免改偏"
+            "先在 changes/active/ 建 3 份小文档再按 aforge-4-build 开发，避免改偏"
           ],
           writes: [
             "写入 changes/active/<日期>-<名>/{proposal,design,tasks}.md",
@@ -1771,7 +1784,7 @@
             "现行 architecture.md、data-model.md、decisions/ 历史记录与受影响模块规格"
           ],
           actions: [
-            "串联完整闭环：aforge-grill（重点问兼容与迁移）→ aforge-architect → changes/active/ 建档 → aforge-build → aforge-review",
+            "串联完整闭环：aforge-2-grill（重点问兼容与迁移）→ aforge-3-architect → changes/active/ 建档 → aforge-4-build → aforge-6-review",
             "必须等待用户确认重构方案后才准写代码"
           ],
           writes: [
@@ -1792,7 +1805,7 @@
             "constitution.md 只保存当前项目自己真正需要的工程原则"
           ],
           writes: [
-            "由 aforge-init 创建；aforge-architect / aforge-build / aforge-change 持续更新 STATE.md"
+            "由 aforge-1-init 创建；aforge-3-architect / aforge-4-build / aforge-5-change 持续更新 STATE.md"
           ]
         },
         "store-specs": {
@@ -1801,16 +1814,16 @@
           title: "specs/（architecture · data-model · domains）",
           lead: "项目唯一长期规格库，核心是防止目录碎片化和文档与代码脱节。",
           reads: [
-            "aforge-build 每次建新文件前必读目录职责表",
-            "aforge-change 只按受影响模块读 domains/<模块>.md",
-            "aforge-review 和 aforge-release 对照核查边界与交付形态"
+            "aforge-4-build 每次建新文件前必读目录职责表",
+            "aforge-5-change 只按受影响模块读 domains/<模块>.md",
+            "aforge-6-review 和 aforge-7-release 对照核查边界与交付形态"
           ],
           actions: [
             "明确每个目录的“唯一职责 / 允许依赖 / 禁止依赖”",
             "把持久化的表结构、约束、迁移策略和各模块规则分开存放"
           ],
           writes: [
-            "由 aforge-architect 初建，后续由 aforge-change 第 4 步同步回写更新"
+            "由 aforge-3-architect 初建，后续由 aforge-5-change 第 4 步同步回写更新"
           ]
         },
         "store-decisions": {
@@ -1819,14 +1832,14 @@
           title: "decisions/0001-*.md（架构决策账本）",
           lead: "只追加不篡改历史，防止几个月后 AI 或人忘记“当初为什么不选另一个方案”。",
           reads: [
-            "aforge-review 审查时核对实现是否违背历史决策",
-            "aforge-release 与 L2 演进时评估前提条件是否发生变化"
+            "aforge-6-review 审查时核对实现是否违背历史决策",
+            "aforge-7-release 与 L2 演进时评估前提条件是否发生变化"
           ],
           actions: [
             "每份决策严格包含 4 栏：当时前提、最终选了什么、排除了什么与理由、将来出现什么变化需要重评"
           ],
           writes: [
-            "由 aforge-architect 初始落盘；aforge-build 遇阻调整技术方案或 aforge-change 换选型时只追加新编号文件"
+            "由 aforge-3-architect 初始落盘；aforge-4-build 遇阻调整技术方案或 aforge-5-change 换选型时只追加新编号文件"
           ]
         },
         "store-changes": {
@@ -1835,22 +1848,22 @@
           title: "changes/active/ → changes/archive/",
           lead: "把“进行中的增量草稿”和“长期规格”隔离，完成后搬进 archive/ 防止 active/ 越堆越乱。",
           reads: [
-            "L1 / L2 开发过程中 aforge-build 按 tasks.md 推进实现与验收"
+            "L1 / L2 开发过程中 aforge-4-build 按 tasks.md 推进实现与验收"
           ],
           actions: [
             "在 changes/active/<日期>-<短英文名>/ 写 proposal.md、design.md、tasks.md",
             "验收通过并回写 specs/ 后，把整个改动文件夹从 active/ 移动到 archive/"
           ],
           writes: [
-            "由 aforge-change 第 2 步创建于 active/，第 4 步移入 archive/"
+            "由 aforge-5-change 第 2 步创建于 active/，第 4 步移入 archive/"
           ]
         },
         "ref-grill": {
           badge: "本仓参考手册",
           badgeClass: "badge-skill",
-          title: "skills/aforge-grill/references/checklist-*.md",
+          title: "skills/aforge-2-grill/references/checklist-*.md",
           lead: "4 份按项目形态拆分的盲区检查清单，避免访谈漏掉高返工风险点。",
-          reads: ["由 aforge-grill 第 2 步按当前项目形态按需读取（可多选，不无关全读）"],
+          reads: ["由 aforge-2-grill 第 2 步按当前项目形态按需读取（可多选，不无关全读）"],
           actions: [
             "checklist-backend.md（后端/数据服务）",
             "checklist-webapp.md（前端 Web / 全栈 SaaS）",
@@ -1862,9 +1875,9 @@
         "ref-arch": {
           badge: "本仓参考手册",
           badgeClass: "badge-skill",
-          title: "skills/aforge-architect/references/（5 份选型手册）",
+          title: "skills/aforge-3-architect/references/（5 份选型手册）",
           lead: "用成熟组合与决策矩阵替代“凭习惯乱选框架”，并附最终架构自查表。",
-          reads: ["由 aforge-architect 第 1 步与第 3 步按需读取"],
+          reads: ["由 aforge-3-architect 第 1 步与第 3 步按需读取"],
           actions: [
             "proven-stacks.md：10 大场景公认成熟栈",
             "decision-matrix-storage / architecture / testing.md：存储、边界与测试取舍",
@@ -1875,9 +1888,9 @@
         "ref-build": {
           badge: "本仓参考手册",
           badgeClass: "badge-skill",
-          title: "skills/aforge-build/references/red-flags.md",
+          title: "skills/aforge-4-build/references/red-flags.md",
           lead: "开发前必看的避坑红线，专治水测试、碎片化拆文件和没验证就报完成。",
-          reads: ["由 aforge-build 动笔写代码前强制读取"],
+          reads: ["由 aforge-4-build 动笔写代码前强制读取"],
           actions: [
             "约束先跑通最小骨架测试、先写失败测试再实现、严禁靠 mock 凑数、禁私自改架构"
           ],
@@ -1886,9 +1899,9 @@
         "ref-release": {
           badge: "本仓参考手册",
           badgeClass: "badge-skill",
-          title: "skills/aforge-release/references/release-patterns.md",
+          title: "skills/aforge-7-release/references/release-patterns.md",
           lead: "跨平台打包、校验和、一键安装脚本、Homebrew、自升级与 Docker 实战模板。",
-          reads: ["由 aforge-release 第 1~2 步读取"],
+          reads: ["由 aforge-7-release 第 1~2 步读取"],
           actions: [
             "对照项目形态生成对应的发布脚本、CI YAML 与最小权限配置"
           ],
@@ -1904,14 +1917,14 @@
             "先由骨架跑出 1 条端到端通过的自动化测试，再逐功能闭环先测后写",
             "每次交付前在最后一次修改后实跑构建、静态检查和全量测试"
           ],
-          writes: ["源码目录、单测/集成/回归测试、.env.example、锁文件（受 aforge-review 持续检查）"]
+          writes: ["源码目录、单测/集成/回归测试、.env.example、锁文件（受 aforge-6-review 持续检查）"]
         },
         "out-release": {
           badge: "目标项目产物",
           badgeClass: "badge-tool",
           title: "CI / 打包 / 安装脚本 / Docker 发布产物",
           lead: "让软件脱离本机开发环境也能一键安装、校验、升级与回滚。",
-          reads: ["由 aforge-release 依据 architecture.md 与 release-patterns.md 生成"],
+          reads: ["由 aforge-7-release 依据 architecture.md 与 release-patterns.md 生成"],
           actions: [
             "包含 GitHub Actions 发版流、SHA256SUMS 校验和、install.sh / Homebrew / Dockerfile",
             "本地必须跑过 dry-run（如 goreleaser check / docker build / 临时目录安装测试）"
@@ -1932,19 +1945,19 @@
             "全局自定义 Skill 放 custom-skills/<名>/SKILL.md；单项目放 .agent-forge/skills/<名>/SKILL.md"
           ],
           writes: [
-            "全局默认已挂载：after_bugfix = [\"aforge-review\"]，before_release = [\"aforge-release\"]"
+            "全局默认已挂载：after_bugfix = [\"aforge-6-review\"]，before_release = [\"aforge-7-release\"]"
           ]
         },
         "slot-after-bugfix": {
           badge: "默认已启用插槽",
           badgeClass: "badge-slot",
-          title: "after_bugfix = [\"aforge-review\"]",
-          lead: "修完 L0 Bug 并跑绿测试后，默认自动提醒用 aforge-review 做一次跨 AI 交叉互审。",
+          title: "after_bugfix = [\"aforge-6-review\"]",
+          lead: "修完 L0 Bug 并跑绿测试后，默认自动提醒用 aforge-6-review 做一次跨 AI 交叉互审。",
           reads: [
-            "由 aforge-change 的 L0 快速修复第 3 步检查（先读项目 pipeline.toml，没有再读全局 pipeline.toml）"
+            "由 aforge-5-change 的 L0 快速修复第 3 步检查（先读项目 pipeline.toml，没有再读全局 pipeline.toml）"
           ],
           actions: [
-            "提示用户可触发 aforge-review 模式 B，生成包含修复原因和 diff 的评审包丢给其他 AI 复查是否引入新副作用"
+            "提示用户可触发 aforge-6-review 模式 B，生成包含修复原因和 diff 的评审包丢给其他 AI 复查是否引入新副作用"
           ],
           writes: [
             "若发现新问题则进入模式 C 核实后再修复，确保修一个 Bug 不砸坏别的功能"

@@ -1,10 +1,11 @@
 ---
-name: aforge-release
+name: aforge-7-release
 description: >-
-  在项目功能完成、准备对外发布或给自己多台机器长期使用时使用。根据项目类型（Go/Rust 命令行工具、Python/Node 包、Web/后端服务、桌面应用等），配置标准化的自动化编译、GitHub Actions 发版、校验和、一键安装脚本、Homebrew 分发、自升级命令或 Docker 部署检查。
+  当用户说“准备发版 / 配 CI 自动发布 / 写安装脚本 / 打 Docker 镜像 / 上 Homebrew”，或在功能完工准备对外交付与多机长期使用时使用。
+  按 CLI、Python/Node 包、Web/后端、桌面/插件形态配置自动化编译、校验和、一键安装、自升级或容器检查并本地实测 dry-run。
 ---
 
-# aforge-release — 自动化构建、发布、一键安装与升级
+# aforge-7-release — 自动化构建、发布、一键安装与升级
 
 ## 目标
 把“本机能跑的代码”真正变成**随时可一键编译发布、一键安装、平滑升级、出问题能快速回滚**的成品软件，不再停留在“写完代码就结束了”。

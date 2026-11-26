@@ -3,10 +3,10 @@ set -euo pipefail
 
 # agent-forge 纯 bash 零依赖安装脚本（不依赖 Python / Node，不修改 settings.json，不注入 Hook）
 # 1. 自动将 skills/ 与 custom-skills/ 下的所有 Skill 软链到本机已安装的 Antigravity / Claude Code / Codex CLI。
-# 2. 支持用户按需选择是否将 aforge-plain（去 AI 味表达规则）无损写入各 Agent 全局规则文件使其永久生效。
+# 2. 支持用户按需选择是否将 aforge-8-plain（去 AI 味表达规则）无损写入各 Agent 全局规则文件使其永久生效。
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLAIN_RULE_FILE="${REPO_ROOT}/skills/aforge-plain/references/always-on-rule.md"
+PLAIN_RULE_FILE="${REPO_ROOT}/skills/aforge-8-plain/references/always-on-rule.md"
 RULE_START="<!-- agent-forge:aforge-plain:start -->"
 RULE_END="<!-- agent-forge:aforge-plain:end -->"
 
@@ -27,7 +27,7 @@ Usage: ./install.sh [OPTIONS]
 
 Options:
   --target <list>      auto（默认：自动探测本机工具）、all、或逗号分隔：antigravity,claude,codex
-  --with-plain-rule    同时将去 AI 味表达规则（aforge-plain）无损写入全局规则文件，使其永久生效
+  --with-plain-rule    同时将去 AI 味表达规则（aforge-8-plain）无损写入全局规则文件，使其永久生效
   --remove-plain-rule  仅移除全局规则文件中的去 AI 味区块（保留已挂载的 Skills 与你的原有规则）
   --dry-run            仅预览将执行的操作，不修改任何文件
   --status             检查当前挂载状态（验证技能软链是否完好 + 常驻表达规则是否已开启）
@@ -194,7 +194,7 @@ sync_skills_to_dir() {
   done
 }
 
-# 无损移除目标全局规则文件中的 aforge-plain 标记区块（保留用户原有内容）
+# 无损移除目标全局规则文件中的 aforge-8-plain 标记区块（保留用户原有内容）
 remove_plain_rule_from_file() {
   local rule_file="$1"
   [[ -f "$rule_file" ]] || return 0
@@ -202,7 +202,7 @@ remove_plain_rule_from_file() {
     return 0
   fi
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[dry-run] 将从 \"$rule_file\" 移除 aforge-plain 常驻表达规则区块"
+    echo "[dry-run] 将从 \"$rule_file\" 移除 aforge-8-plain 常驻表达规则区块"
     return 0
   fi
   local tmp_file
@@ -223,7 +223,7 @@ remove_plain_rule_from_file() {
   fi
 }
 
-# 幂等写入 aforge-plain 标记区块到目标全局规则文件（首次改动前保留备份）
+# 幂等写入 aforge-8-plain 标记区块到目标全局规则文件（首次改动前保留备份）
 install_plain_rule_to_file() {
   local rule_file="$1"
   if [[ ! -f "$PLAIN_RULE_FILE" ]]; then
@@ -231,7 +231,7 @@ install_plain_rule_to_file() {
     return 1
   fi
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[dry-run] 将向 \"$rule_file\" 写入 aforge-plain 永久表达规则区块（不影响已有内容）"
+    echo "[dry-run] 将向 \"$rule_file\" 写入 aforge-8-plain 永久表达规则区块（不影响已有内容）"
     return 0
   fi
   mkdir -p "$(dirname "$rule_file")"
