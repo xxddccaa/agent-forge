@@ -24,7 +24,7 @@ Keep a living codebase fast to maintain over months and years: **zero ceremony f
 1. **Load Narrow Context Only**:
    - Read `.forge/STATE.md`, `.forge/constitution.md`, and **ONLY** the affected domain spec(s) in `.forge/specs/domains/`. Never pull in unrelated domains or archived history.
 2. **Clarify Only Real Delta Risks**:
-   - If the change has hidden One-Way Door risks (backwards compatibility, data migration, edge cases), ask **at most 1 short round (1–3 questions)** + an Assumptions Ledger. If everything is clear, skip questioning and proceed!
+   - If the change has hidden One-Way Door risks (backwards compatibility, data migration, edge cases), ask the unblocked delta questions in a clear round following `forge-grill`'s formatting rules (recommended option `A` first, plain-language jargon explanations, plus an Assumptions Ledger). If everything is clear, skip questioning and proceed!
 3. **Create a Lightweight Change Workspace** (`.forge/changes/active/<YYYY-MM-DD>-<slug>/` — via `forge change new <slug> --level <L1|L2>` if CLI is installed, or plain Markdown files):
    - `proposal.md`: Why, affected domains, In-Scope, explicit Non-Goals.
    - `design.md`: `ADDED / MODIFIED / REMOVED` behavior deltas, migration/rollback notes, failure modes.

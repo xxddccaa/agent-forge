@@ -13,7 +13,7 @@
 | Skill | Stage | What It Makes the AI Better At |
 | :--- | :--- | :--- |
 | **`forge-init`** | Onboarding | Lightweight `.forge/` living workspace setup without disrupting existing code or imposing stack dogmas. |
-| **`forge-grill`** | 0→1 / L2 Clarity | **Adaptive One-Way Door Interview**: skips trivia you already know, scans scenario checklists for hidden traps, asks max 3–5 high-rework questions with trade-offs + an **Assumptions Ledger**. |
+| **`forge-grill`** | 0→1 / L2 Clarity | **Dependency-Frontier Interview**: skips settled trivia, asks *all* currently unblocked One-Way Door questions per round (no artificial cap), defers dependent follow-ups to the next round, puts `A (Recommended)` first, explains technical jargon in plain language, and includes an **Assumptions Ledger**. |
 | **`forge-architect`** | Blueprint | **Scenario Decision Matrices** (`storage`, `architecture & anti-fragmentation`, `high-value testing`), explicit **Directory Ownership Table**, ADRs with revisit triggers, and vertical slice planning. |
 | **`forge-build`** | Slice 0 → N | Walking Skeleton + cohesive vertical slices, **anti-fragmentation discipline**, high-value tests (rejecting mock-slop), no silent architecture swaps, mandatory real verification. |
 | **`forge-change`** | 1→N Evolution | **L0 / L1 / L2 Change Triage** (tiny fixes stay fast; features use delta workspaces under `.forge/changes/` and merge back into `.forge/specs/domains/` to prevent doc rot). |
