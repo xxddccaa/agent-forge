@@ -8,9 +8,9 @@
 
 ## 一句话交给任意 AI 自动安装
 
-直接把本仓库路径（或推送后的 GitHub 链接）发给 **Antigravity / Claude Code / Codex**，说一句：
+直接把本仓库地址（或本地克隆路径）发给 **Antigravity / Claude Code / Codex**，说一句：
 
-> **“帮我安装 `/Users/xd/Developer/agent-forge` 里的 Skills，并检查是否生效。”**
+> **“帮我安装 `https://github.com/xxddccaa/agent-forge` 里的 Skills，并检查是否生效。”**
 
 AI 会自动读取 [AGENTS.md](AGENTS.md)，先询问你是否让**“去 AI 味表达规则”永久在当前 Agent 生效**，再完成自动探测、预览、挂载和体检——**零 Python / Node 依赖，不改你的 `settings.json`，不注入任何 Hook**。
 
@@ -19,7 +19,8 @@ AI 会自动读取 [AGENTS.md](AGENTS.md)，先询问你是否让**“去 AI 味
 ## 手动安装 / 开关常驻表达规则 / 体检 / 卸载（纯 Bash）
 
 ```bash
-cd /Users/xd/Developer/agent-forge
+git clone https://github.com/xxddccaa/agent-forge.git ~/Developer/agent-forge
+cd ~/Developer/agent-forge
 
 # 1. 预览将要执行的操作（自动探测本机已装的 Antigravity / Claude Code / Codex）
 ./install.sh --dry-run
@@ -40,7 +41,7 @@ cd /Users/xd/Developer/agent-forge
 # ./install.sh --uninstall
 ```
 
-> 本仓库采用开放 Agent Skills 标准根目录（`skills/<技能名>/SKILL.md`），推送到 GitHub 后也兼容社区 `npx skills add <你的GitHub>/agent-forge` 直接安装。
+> 本仓库采用开放 Agent Skills 标准根目录（`skills/<技能名>/SKILL.md`），兼容社区 `npx skills add xxddccaa/agent-forge` 直接安装。
 
 ---
 
