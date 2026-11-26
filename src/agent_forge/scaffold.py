@@ -73,6 +73,7 @@ def init_project(
         forge_dir / "decisions",
         forge_dir / "changes" / "active",
         forge_dir / "changes" / "archive",
+        forge_dir / "skills",
     ):
         sub.mkdir(parents=True, exist_ok=True)
         gitkeep = sub / ".gitkeep"
@@ -112,6 +113,7 @@ def init_project(
         (forge_dir / "specs" / "architecture.md", "architecture.md.tmpl"),
         (forge_dir / "specs" / "data-model.md", "data-model.md.tmpl"),
         (forge_dir / "decisions" / "0001-initial-architecture.md", "adr.md.tmpl"),
+        (forge_dir / "pipeline.toml", "pipeline.toml.tmpl"),
     ):
         if not rel_target.exists() or force:
             rel_target.write_text(_render_template(tmpl, mapping), encoding="utf-8")

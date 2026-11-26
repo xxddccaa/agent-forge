@@ -1,28 +1,26 @@
-# Scenario Decision Matrix: Architecture Topology & Anti-Fragmentation
+# 架构形态与防代码碎片化规范
 
-## 1. Choosing the Right Topology (Match Scale, Fight Over-Engineering)
+## 一、按项目真实规模选架构（不过度设计，也不把代码糊成一团）
 
-| Topology | Best Scenario | Anti-Patterns to Avoid |
+| 架构形态 | 最适合的场景 | 最容易踩的坑 |
 | :--- | :--- | :--- |
-| **Cohesive Flat Package** (3–8 files) | Focused CLI tools, small utilities, narrow libraries. | Creating 6 empty layers (`controllers/`, `services/`, `repositories/`, `factories/`, `dtos/`, `interfaces/`) for 300 lines of logic. |
-| **Modular Monolith (Domain-First)** | **Default winner for 90% of Web SaaS, Backend APIs, and AI Apps.** Clear internal domain modules (`billing/`, `auth/`, `orders/`), single deployable unit. | Splitting into microservices on day 1; letting domains import each other's internal DB tables directly instead of module APIs. |
-| **Monolith + Background Worker** | Apps with slow async work (LLM pipelines, webhooks, emails, media processing, scheduled syncs). | Blocking HTTP requests for 30s LLM calls; skipping idempotency keys on retried background jobs. |
-| **Multi-Service / Monorepo** | Truly independent deployment lifecycles, distinct runtimes (e.g., TS frontend + Python AI worker), or multiple teams. | Sharing hidden mutable DB state across services without clear ownership or typed contracts. |
+| **扁平内聚包（3~8 个文件）** | 目标单一的命令行工具、小体量类库、独立脚本工具。 | 一共 300 行代码，却硬拆出 `controllers/`、`services/`、`repositories/`、`dtos/`、`factories/` 六层空壳目录。 |
+| **模块化单体（按业务域分模块）** | **90% 的 Web SaaS、后端 API 和 AI 应用的首选。** 部署只有一个服务，但代码内部按业务域清晰隔离（如 `auth/`、`billing/`、`orders/`）。 | 第一天就硬拆微服务；或者模块之间互相绕过公开接口直接偷查对方的底层表。 |
+| **单体服务 + 后台任务进程** | 含有耗时操作的应用（大模型长链路调用、邮件推送、文件转码、Webhook 回调、定时同步）。 | 在 HTTP 接口里同步干等 30 秒超时；或者后台任务重试时没做防重复（幂等）导致重复执行。 |
+| **多服务 / Monorepo 多包仓库** | 前后端独立部署、或确实需要不同语言运行环境（如 TypeScript 前端 + Python AI 计算服务 + Go 网关）。 | 多服务之间没有统一的类型/接口契约，改一边接口导致另一边静默崩溃。 |
 
-## 2. Anti-Fragmentation Engineering Rules (Preventing AI Code Sprawl)
+## 二、防止 AI 写出碎片化代码的 5 条硬习惯
 
-AI coding agents naturally drift toward two opposite extremes: **fragmented micro-file sprawl** OR **unmaintainable god files**. Enforce these concrete boundaries:
+AI 写代码最容易走两个极端：**把简单逻辑拆成几十个零散小文件**，或者**把所有逻辑塞进一个两千行的大文件**。开发全程遵守以下 5 条规则：
 
-1. **Vertical Cohesion Over Horizontal Explosion**
-   - Group code by **feature / domain** (`domains/billing/`) rather than scattering one feature across 7 thin technical folders unless the codebase is tiny.
-   - Do **not** create a new file for a single 15-line helper used in one place. Keep private helpers next to their sole caller until genuinely reused.
-2. **One-Way Dependency Direction**
-   - `Entrypoints (API/CLI/UI) → Application/Use-Cases → Domain (pure logic & models) ← Infrastructure Adapters (DB/HTTP/LLM)`.
-   - Domain logic MUST stay decoupled from transport frameworks and raw DB drivers so it remains cleanly readable and fast to test.
-3. **Single Source of Truth for Types, Schemas & Constants**
-   - Never duplicate the same enum, validation rule, or payload shape across 3 files. Define once at the contract boundary and import/derive everywhere else.
-4. **Right-Sized Files & Functions**
-   - Split a file when it accumulates **multiple distinct responsibilities** (not arbitrarily at 50 lines, and not waiting until 1,500 lines).
-   - Every abstraction/interface must earn its existence from a real boundary (e.g. external I/O, storage swap, testability) — **ban single-implementation ceremonial wrappers**.
-5. **No Root-Level Clutter**
-   - Keep repository root reserved strictly for standard manifests, docs, and approved top-level folders defined in the Directory Ownership Table.
+1. **按业务内聚组织，不按“花架子分层”乱拆**
+   - 只有一处调用、十几行的短辅助函数，直接写在调用它的文件里，**不要**为了显得“整洁”专门新建一个 `utils/format_xxx.py`。等同一段逻辑真的被 2~3 个模块共用时再提炼。
+2. **依赖方向严格单向，禁止循环引用**
+   - 推荐方向：`入口层（API / CLI / 页面） → 业务编排层 → 核心领域规则与数据模型 ← 基础设施适配层（数据库 / 外部接口 / 大模型客户端）`。
+   - 核心业务规则尽量不直接绑定具体 Web 框架或底层数据库驱动，这样代码最容易读，单元测试也跑得最快。
+3. **类型定义、常量和校验规则只有唯一出处**
+   - 同一个枚举、错误码或数据结构绝不在多个文件里各抄一份。在边界处定义一次，其他模块统一引用。
+4. **每一个抽象层都必须有真实理由**
+   - 不要给“永远只有一种实现”的类套一层毫无意义的 `IXxxInterface` + `XxxImpl`。只有遇到真实边界（如外部网络 I/O、需要离线替换测试替身、明确预留存储切换口）时才建接口抽象。
+5. **根目录保持干净**
+   - 仓库根目录只放标准的构建清单、说明文档和架构文档里约定的顶层目录，绝不随手把测试脚本、临时输出或杂项代码扔在根目录。

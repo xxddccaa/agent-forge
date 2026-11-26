@@ -1,8 +1,8 @@
-## Universal Engineering Principles (Scenario-Driven Baseline)
+## 通用工程原则（按场景权衡，不搞教条）
 
-1. **Scenario Over Dogma**: Choose storage, topology, and libraries based on this project's real concurrency, deployment, and maintenance profile (e.g., SQLite WAL for local/embedded/zero-ops apps vs. PostgreSQL for multi-user concurrent services). Record the rationale and revisit triggers in `.forge/decisions/`.
-2. **Respect Agreed Decisions**: Once this project's architecture & ADRs are agreed upon, never silently swap stacks or cut corners mid-implementation. Surface new constraints and update the ADR with the user first.
-3. **Empathetic, High-Signal Communication**: Never waste time asking about settled preferences or reversible Two-Way Door details; surface only unanswered One-Way Door traps with scenario trade-offs and an Assumptions Ledger.
-4. **Cohesive, Unfragmented Code**: Follow the Directory Ownership Table in `.forge/specs/architecture.md`. Keep related domain logic cohesive, enforce one-way dependencies, and avoid scattered micro-files or ceremonial single-use wrappers.
-5. **High-Value Verification**: Write tests that verify real invariants, boundary contracts, and failure/error paths (no mock-slop). Always run the real build/lint/test commands after the final edit before claiming done.
-6. **Living Specs (1→N)**: Use L0/L1/L2 triage so tiny fixes stay fast while feature changes update `.forge/specs/domains/` before archiving.
+1. **按真实场景选型**：数据库、架构形态和依赖库都根据本项目的真实并发量、部署方式和运维条件决定（例如本地单机/零运维优先 SQLite WAL，多用户并发服务端优先 PostgreSQL）。重要权衡写入 `.forge/decisions/` 架构决策记录，并写明“将来什么情况下重新评估”。
+2. **遵守已拍板的架构，不私自偷换**：一旦架构与选型文档确认生效，写代码遇到困难时绝不悄悄换掉约定的数据库或核心方案；发现实际限制时先和用户对齐并更新决策记录。
+3. **高效沟通、说人话**：不重复问用户已经说清的事和随时可改的小细节；只把高返工风险的未决问题按依赖分轮问全，推荐项放首位 `A`，遇到专业术语随文用大白话解释。
+4. **代码内聚、目录整洁**：新建文件前先核对 `.forge/specs/architecture.md` 里的目录职责表；只有一处调用的短辅助函数直接放在调用文件内，不拆零散小文件，保持模块依赖单向。
+5. **用真实测试和实跑结果验收**：重点测试核心业务规则、真实边界和失败路径（拒绝把核心逻辑全 mock 掉的水测试）；最后一次改完代码后必须实跑构建和测试通过再交付。
+6. **迭代完及时同步文档**：修小 Bug 走快速路径（先补复现测试再修）；做功能迭代收尾时把长期变化合并回 `.forge/specs/domains/` 再归档，防止文档和代码脱节。

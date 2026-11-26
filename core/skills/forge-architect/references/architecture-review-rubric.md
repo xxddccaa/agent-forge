@@ -1,10 +1,10 @@
-# Architecture Self-Review Rubric
+# 架构方案自查清单
 
-Before presenting `.forge/specs/architecture.md` to the user, verify every item:
+在把架构方案交给用户拍板之前，先逐条核对以下 6 项：
 
-1. **Scenario Fit (Zero Dogma)**: Every major choice (storage, framework, topology) is explicitly justified by *this project's* actual concurrency, deployment, and maintenance scenario — with clear revisit triggers recorded in ADRs.
-2. **Anti-Fragmentation Clarity**: The Directory Ownership Table clearly states each folder's single responsibility and one-way dependency rules; no ceremonial over-layering and no dumping ground.
-3. **Contract & Failure Semantics**: Public APIs/CLIs, error shapes, timeouts, idempotency, and partial-failure behavior are concrete.
-4. **Data Integrity**: Schema invariants (PK/FK/unique constraints, indexes, migrations) are designed up front instead of deferred.
-5. **Explicit Non-Goals**: Scope boundaries are named clearly so MVP stays sharp and avoids premature abstractions.
-6. **High-Value Verification Plan**: Every vertical slice ends with concrete, high-ROI automated tests and runnable verification steps.
+1. **选型贴合真实场景**：存储、框架、语言和架构形态都跟当前项目的并发量、部署方式和运维条件相符，重要权衡已经写进 `.forge/decisions/` 并注明“什么条件下重新评估”。
+2. **版本号真实核实过**：没有凭记忆写死可能过期的老版本或冲突依赖。
+3. **目录职责清楚且无过度拆分**：每个目录职责单一、依赖方向单向，既没有把小工具强行拆出六层空壳，也没有把所有代码堆在一个目录里。
+4. **接口与失败处理明确**：对外接口格式、报错结构、超时、重试和防重复规则已写明，没有留给编码阶段临时瞎猜。
+5. **不做清单清晰**：明确列出了首期不做的扩展功能，守住了开发范围。
+6. **每一步都可验收**：分步开发路线从“最小可运行工程骨架”起步，后续每个功能闭环都有明确的可运行验证方式。

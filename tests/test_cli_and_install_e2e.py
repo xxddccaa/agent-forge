@@ -20,6 +20,7 @@ EXPECTED_SKILLS = (
     "forge-build",
     "forge-change",
     "forge-review",
+    "forge-release",
 )
 
 
@@ -85,6 +86,11 @@ class TestCliAndInstallE2E(unittest.TestCase):
             self.assertEqual(len(listed_after["archive"]), 1)
 
             self.assertEqual(_run_forge(["doctor"], cwd=repo).returncode, 0)
+            slots_out = _run_forge(["slots", "--json"], cwd=repo)
+            self.assertEqual(slots_out.returncode, 0)
+            slots_data = json.loads(slots_out.stdout)
+            self.assertIn("forge-release", slots_data["skills"]["core"])
+            self.assertEqual(slots_data["slots"]["before_release"], ["forge-release"])
             self.assertEqual(
                 _run_forge(["check", "pre-commit", "--no-commands"], cwd=repo).returncode, 0
             )

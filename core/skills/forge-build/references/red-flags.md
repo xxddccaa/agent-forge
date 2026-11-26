@@ -1,13 +1,11 @@
-# Engineering Red Flags — AI Failure Modes to Catch & Reject
+# 开发阶段常见坏习惯清单（遇到以下念头立刻刹车）
 
-When you notice any of these impulses during development, pause and take the senior-engineer action instead:
-
-| Bad Impulse (STOP!) | Senior-Engineer Reality |
+| 常见偷懒念头（立刻停止） | 资深工程师的正确做法 |
 | :--- | :--- |
-| "I'll silently switch the database/library we agreed on because setup looks quicker." | **Never swap agreed architecture silently.** If the chosen tech genuinely doesn't fit reality, surface the trade-off and update the ADR with the user. |
-| "Let me create 6 new helper/util files right away so it looks modular." | **Fight fragmentation.** Keep logic cohesive inside domain modules; don't split single-use 15-line helpers into scattered files. |
-| "Let me mock the DB / core logic so this unit test passes quickly." | **Reject mock-slop.** Test real behavior, invariants, edge cases, and real boundary contracts (e.g. temp DB / real HTTP handler / real CLI invocation). |
-| "This edge case wasn't explicitly mentioned; I'll swallow the error and return `None`." | **Never hide failures silently.** Follow the contract's error model, or flag high-impact ambiguity instead of guessing. |
-| "The tests passed before my last 3-line tweak; no need to re-run." | **Always verify after the final edit.** Report real command output, never assumed success. |
-| "I'll just put this scratch script / temp file at the repo root." | **Respect the Directory Ownership Table.** Keep the repository layout clean and intentional. |
-| "I'll update `.forge/specs/` later after the next feature." | **Specs rot the moment they fall behind.** Sync domain specs as part of closing out the change. |
+| “按约定配 PostgreSQL / 某组件有点麻烦，我先偷偷换成别的能跑就行。” | **严禁私自替换已确认的技术选型。** 如果确实不适合，把遇到的客观问题列出来和用户商量，改完架构决策文档后再换。 |
+| “为了看着模块化，我把 15 行的工具函数单独建一个文件放 `utils/` 里。” | **拒绝碎片化。** 只有一处调用的短逻辑就近放在调用文件里，等真正被多处复用再抽离。 |
+| “数据库和核心依赖太麻烦，我全 mock 掉让测试赶紧绿。” | **拒绝水测试。** 重点测真实规则、真实边界（临时库、真实路由、真实子进程）和报错路径。 |
+| “这里需求没写明出错怎么办，我就把异常吞掉返回空值吧。” | **不要静默掩盖错误。** 严格按架构文档的报错约定处理；拿不准且影响大的直接问用户。 |
+| “刚才只改了 2 行小地方，之前测试绿过就不重跑了。” | **最后一次改动后必须重跑验证。** 只汇报真实运行过的结果，不靠猜。 |
+| “顺手在项目根目录放个临时测试脚本，等会儿再删。” | **守住目录职责表。** 临时脚本放系统 `/tmp` 或指定目录，保持仓库根目录整洁。 |
+| “功能写完了，`.forge/specs/` 里的规格文档下次迭代再一起补吧。” | **文档拖一次就会彻底过时。** 收尾时顺手同步受影响的模块规格文档。 |

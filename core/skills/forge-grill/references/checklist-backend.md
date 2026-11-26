@@ -1,21 +1,18 @@
-# One-Way Door Checklist: Backend Service / API
+# 场景盲区检查清单：后端接口与数据服务
 
-Scan for gaps NOT already answered by user prompt or `.forge/constitution.md`:
+排查以下高代价问题——**只把用户没提过、且跟当前项目真正相关的项**纳入提问：
 
-1. **Primary Persistence & Transactions**
-   - Relational schema ownership, ACID transaction boundaries, migration tooling, backup/retention expectations.
-   - Check: Does anything require async queues, caching (Redis), object storage (S3), or full-text/vector search?
-2. **Identity, AuthN & AuthZ**
-   - Single-tenant vs. multi-tenant data isolation (row-level tenant_id vs. schema isolation)?
-   - Auth mechanism (JWT, session cookies, API keys, OAuth/SSO, RBAC vs. ABAC)?
-3. **Concurrency, Idempotency & Failure Modes**
-   - Which write endpoints or webhooks MUST be idempotent?
-   - Handling partial failures across external APIs (outbox pattern, retries with backoff, DLQ, compensating actions)?
-4. **Public Contracts & Versioning**
-   - External API protocol (REST / OpenAPI, gRPC, GraphQL, WebSocket) and backwards-compatibility guarantees.
-   - Standard error envelope and pagination/filtering contract.
-5. **Scale, Latency & Deployment Topology**
-   - Target deployment environment (single VPS Docker, Kubernetes, serverless, private intranet).
-   - Expected peak QPS, payload sizes, rate limiting, and hard budget/infra constraints.
-6. **Observability & Compliance**
-   - PII / sensitive data encryption, audit logs, structured logging, health/readiness probes.
+1. **数据持久化与并发特征**
+   - 是单机低频写入，还是多人/多进程同时高频写入？是否需要强事务保证（例如扣款与记账必须同时成功或同时失败）？
+   - 除了主数据库，是否真的需要缓存、异步任务队列或大文件存储（如图片/附件存对象存储而非塞进数据库）？
+2. **账号、登录与权限边界**
+   - 是单人自用、内部团队共用，还是面向多个互相隔离的客户组织（多租户：不同公司的数据绝对不能互相看到）？
+   - 登录认证方式选什么（账号密码 + Cookie/Session、API Key、还是接入第三方 OAuth/SSO 登录）？
+3. **异常、重试与防重复（可靠性）**
+   - 哪些写操作或回调接口必须保证**幂等性**（同一请求因超时重试发了两次时，结果仍然正确、不会重复创建数据）？
+   - 调用第三方接口失败或超时怎么处理（直接报错给前端、后台重试、还是先落库再异步补偿）？
+4. **对外接口契约与兼容性**
+   - 接口给谁调用（自己配套的前端、公开给外部开发者、还是内部服务间调用）？需不需要考虑老版本兼容与限流？
+5. **运行环境、部署与运维**
+   - 打算部署在哪里（单台云服务器 Docker、云托管平台、内网 Linux 机器、还是仅本机运行）？
+   - 是否有预算上限、数据备份要求、或敏感信息加密/审计日志要求？

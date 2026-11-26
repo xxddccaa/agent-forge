@@ -1,30 +1,31 @@
-# {{project_name}} — Architecture Specification
+# {{project_name}} — 系统架构说明
 
-- **Profile**: `{{profile}}`
-- **Last Updated**: `{{date}}`
+- **参考模板**：`{{profile}}`
+- **最近更新**：`{{date}}`
 
-## 1. Scenario Profile, Goals & Explicit Non-Goals
-- **Scenario** (users, concurrency, deployment target, ops constraints):
-- **Core Goals**:
-- **Explicit Non-Goals (Out of Scope Now)**:
+## 1. 使用场景、目标与明确不做的范围
+- **真实场景**（给谁用、并发量、部署在哪里、运维条件）：
+- **本期核心目标**：
+- **明确不做的事项（防止范围蔓延）**：
 
-## 2. System Context & Data Flow
-<!-- Simple diagram showing entrypoints, domain modules, storage, and external I/O -->
+## 2. 系统组件与数据流
+<!-- 标明外部入口、核心模块、存储引擎和外部接口之间的调用关系 -->
 
-## 3. Directory Ownership Table (Anti-Fragmentation Contract)
-| Path | Single Responsibility | May Depend On | Forbidden Dependencies |
+## 3. 目录职责表（防止目录混乱和代码碎片化）
+| 目录路径 | 唯一职责 | 允许依赖谁 | 禁止依赖谁 |
 | :--- | :--- | :--- | :--- |
 | `src/...` | ... | ... | ... |
-| `tests/` | High-value unit & integration tests | `src/` | — |
+| `tests/` | 核心规则单测与边界集成测试 | `src/` | — |
 
-## 4. Key Interface Contracts & Failure Semantics
-<!-- API/CLI contracts, error envelope, timeouts, retries, idempotency -->
+## 4. 核心接口与异常处理约定
+<!-- 输入输出格式、错误码结构、超时、重试与防重复（幂等）规则 -->
 
-## 5. High-Value Testing Strategy
-- **Unit invariants**:
-- **Real boundary / integration tests**:
-- **Verification command**:
+## 5. 测试策略与验证命令
+- **纯单元测试重点**：
+- **真实边界集成测试重点**：
+- **本地完整验证命令**：
 
-## 6. Vertical Slice Roadmap
-- [ ] Slice 0: Walking Skeleton (build, lint/typecheck, storage/migrations if any, smoke test)
-- [ ] Slice 1: ...
+## 6. 分步开发路线
+- [ ] 第 1 步：搭建最小可运行工程骨架（能编译、能启动、跑通 1 条真实测试）
+- [ ] 第 2 步：核心功能闭环 1（...）
+- [ ] 第 3 步：发布与分发配置（如需要，走 `forge-release`）

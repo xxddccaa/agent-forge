@@ -1,15 +1,15 @@
-# {{project_name}} — Data Model Specification
+# {{project_name}} — 数据存储与模型说明
 
-- **Last Updated**: `{{date}}`
+- **最近更新**：`{{date}}`
 
-## 1. Storage Choice & Scenario Rationale
-- **Engine**: <!-- e.g., SQLite (WAL mode) for local zero-ops OR PostgreSQL 16 for multi-user concurrent writes -->
-- **Why it fits this scenario**:
-- **When to revisit / migrate**:
-- **Migration strategy**:
+## 1. 存储选型与场景理由
+- **选用的存储引擎**：<!-- 例如：本机单用户零运维选 SQLite（开启 WAL 模式）；多用户并发服务选 PostgreSQL 18 -->
+- **为什么适合当前场景**：
+- **将来什么条件下需要重新评估或迁移**：
+- **表结构迁移方式**：
 
-## 2. Core Entities, Keys & Constraints
-<!-- Tables/collections, primary/foreign keys, uniqueness invariants, indexes -->
+## 2. 核心实体、约束与索引
+<!-- 核心表/字段、主键、外键、唯一性约束、查询索引 -->
 
-## 3. State Transitions & Concurrency Rules
-<!-- Valid transitions, idempotency keys, locking/transaction boundaries -->
+## 3. 状态流转与并发一致性规则
+<!-- 合法状态转移、防重复提交键、事务边界 -->

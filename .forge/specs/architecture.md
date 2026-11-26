@@ -4,12 +4,13 @@
 `agent-forge` prioritizes **standalone, scenario-driven engineering Skills** backed by an **optional, zero-dependency Python 3.11+ engine**:
 
 1. **Global SSOT Repository (`agent-forge`)**:
-   - `core/skills/`: 6 standalone Open Agent Skills (`forge-init`, `forge-grill`, `forge-architect`, `forge-build`, `forge-change`, `forge-review`) + scenario decision matrices (`storage`, `architecture/anti-fragmentation`, `high-value testing`), working 100% natively across Antigravity, Claude Code, and Codex CLI without requiring CLI or Hooks.
+   - `core/skills/`: 7 standalone Chinese-authored Open Agent Skills (`forge-init`, `forge-grill`, `forge-architect`, `forge-build`, `forge-change`, `forge-review`, `forge-release`) + 10-scenario proven stacks reference + storage/architecture/testing decision matrices + release patterns.
+   - `core/pipeline.toml` & `custom/skills/`: Composable stage slot configuration and user extension directory (`install.sh` syncs both `core/skills/` and `custom/skills/` across Antigravity, Claude Code, and Codex CLI).
    - `core/profiles/`: Scenario-aware stack craftsmanship presets (`generic`, `python-backend-ai`, `ts-fullstack`, `go-service`) with **empty default `banned_dependencies`**.
-   - `core/templates/`: Lightweight Markdown scaffolding templates.
-   - `src/agent_forge/`: Optional pure stdlib Python 3.11+ CLI & guardrails engine.
+   - `core/templates/`: Lightweight Markdown scaffolding templates (including `.forge/pipeline.toml`).
+   - `src/agent_forge/`: Optional pure stdlib Python 3.11+ CLI & guardrails engine (including `pipeline.py` and `forge slots`).
    - `adapters/`: Thin runtime wrappers (`antigravity/`, `claude/`, `codex/`).
-   - `scripts/install.sh`: Skill-First default installer (symlinks pure Skills + optional `forge` CLI; lifecycle Hooks strictly opt-in via `--with-hooks`).
+   - `scripts/install.sh`: Skill-First default installer (symlinks pure Skills + custom Skills + optional `forge` CLI; lifecycle Hooks strictly opt-in via `--with-hooks`).
 2. **Per-Project Workspace (`<target-repo>/.forge/`)**:
    - `config.toml`: Project-local mode (`assist | standard | strict | light | off`) and optional per-project gate rules.
    - `constitution.md`: Project-specific engineering principles.

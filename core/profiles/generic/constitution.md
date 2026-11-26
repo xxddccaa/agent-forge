@@ -1,5 +1,5 @@
-## Stack Craftsmanship (Generic)
+## 工程习惯（通用项目）
 
-- **Scenario Fit**: Keep the architecture right-sized for actual project scale — a clean 5-file package beats premature 6-layer ceremony; a modular monolith beats speculative microservices.
-- **Configuration**: Externalize environment-specific settings via documented environment variables (`.env.example`); never commit secrets.
-- **Verification**: Establish one fast, reproducible check command (`Makefile` or package script) in Slice 0.
+- **规模匹配**：小工具用 3~8 个清晰文件直接写透，不套无意义的六层空壳目录；中大型业务服务按业务模块划清边界。
+- **配置与密钥**：所有随环境变化的配置通过环境变量读取并在 `.env.example` 中说明，绝不把真实密钥提交进代码仓库。
+- **单一验证入口**：项目起步时就建立一条能在本地一键跑完构建、静态检查和测试的命令（如 `Makefile` 或包脚本）。

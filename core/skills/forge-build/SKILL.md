@@ -1,46 +1,42 @@
 ---
 name: forge-build
 description: >-
-  Execute disciplined 0-to-1 and slice-by-slice software development after
-  architecture alignment. Covers Slice 0 (Walking Skeleton) and vertical
-  feature slices with anti-fragmentation hygiene, high-value TDD, strict
-  no-silent-guessing discipline, and mandatory real verification before
-  claiming completion.
+  架构方案确认后，按顺序完成代码落地：先搭出能编译、能运行、能跑测试的最小工程骨架，再按功能模块逐个闭环开发；每个模块先写关键测试再写代码，新建文件前先核对目录职责防止代码零散，最后必须实跑构建和测试通过才能交付。
 ---
 
-# Forge Build — Cohesive Vertical-Slice Engineering
+# forge-build — 按顺序落地代码与验证
 
-## Goal
-Turn an approved architecture into clean, cohesive, well-tested, runnable code — one vertical slice at a time — without code sprawl, weak tests, or silent architectural drift.
+## 目标
+把确认好的架构文档平稳变成**结构整洁、逻辑内聚、经过真实测试验证**的可运行代码，避免出现“代码写完跑不起来、目录乱塞文件、测试走过场、偷偷改掉约定架构”等问题。
 
-## Pre-Flight Mindset
-Before writing code, internalize [red-flags.md](./references/red-flags.md) and review the testing strategy in `forge-architect/references/decision-matrix-testing.md` (when relevant).
+开始写代码前，先看一遍 [red-flags.md](./references/red-flags.md)，提醒自己避开常见坏习惯。
 
-## Part A: Slice 0 — Walking Skeleton (Do This First on 0→1 Projects)
-Before building business features, make the project **buildable, runnable, lintable, and testable end-to-end**:
-1. Initialize the approved directory layout from `.forge/specs/architecture.md` (only create folders actually needed now — no empty ceremonial folders).
-2. Configure dependency manifest/lockfile, strict type-checking, formatter/linter, and `.env.example` (never hardcode secrets).
-3. Wire local infrastructure needed by the chosen scenario (e.g., SQLite WAL setup OR Docker Compose PostgreSQL + migration runner).
-4. Implement the minimal end-to-end vertical thread (e.g., `/health` route or `--version` CLI) + **one real passing test**.
-5. Run the full build + lint + typecheck + test command and verify exit code `0`.
+## 第一阶段：先搭最小可运行工程骨架（新项目必做）
+在写任何具体业务功能前，先花很短时间把工程底座跑通，保证从第一天起就能编译、能运行、能跑测试：
+1. 按 `.forge/specs/architecture.md` 里的**目录职责表**建好当前需要的顶层目录（用不到的先不建，避免空壳目录）。
+2. 初始化依赖清单、锁文件、代码检查/格式化配置，以及 `.env.example` 环境变量模板（绝不把真实密钥写进代码）。
+3. 按架构选型接好本地基础环境（例如：单机项目配好 SQLite WAL 初始化；服务端项目配好 `docker-compose.yml` 与迁移工具）。
+4. 写一个最简端到端入口（例如后端 `/health` 接口、前端主页面壳子、或 CLI `--version` 命令），再配 **1 条真实跑通的自动化测试**。
+5. 实际执行一次完整的构建、静态检查和测试命令，确认退出码为 `0` 后，再进入业务功能开发。
 
-## Part B: Vertical Feature Slices (Slices 1..N)
-Build by **end-to-end user value** (never "write all backend layers blindly first, wire and test at the very end"):
+## 第二阶段：按功能闭环逐个开发
+不要“先把所有后端代码闷头写完、最后才连调和测试”，而是按用户可见的功能闭环逐个推进，每个闭环走完以下 4 步：
 
-### 1. Scope & Cohesion Check (Before Creating Files)
-- Read `.forge/STATE.md`, `.forge/specs/architecture.md` (Directory Ownership Table), and the target domain spec.
-- Before creating a new file, ask: *"Does this belong inside an existing cohesive module, or is it genuinely a distinct responsibility?"* Prevent scattered micro-files and duplicated types/constants.
+### 1. 动手前先核对目录职责（防止代码碎片化）
+- 读取 `.forge/STATE.md`、`.forge/specs/architecture.md` 的目录职责表和当前模块说明。
+- 每当打算**新建一个文件**时，先问自己：*“这段代码是不是直接放进现有内聚模块里更清楚？真的需要单独拆文件吗？”* 防止把简单逻辑拆得支离破碎。
 
-### 2. High-Value Test-First Loop (Red → Green → Refactor)
-- **RED**: Write concise, high-value tests covering the slice's core invariants, boundary contracts, and failure/error paths (no tautological mock-slop). Run the test suite and verify the new tests fail for the right reason.
-- **GREEN**: Implement the cleanest, minimal code that passes the tests while respecting module boundaries and one-way dependencies.
-- **REFACTOR**: Review your own `git diff` — remove duplication, simplify convoluted branches, verify naming clarity, ensure zero debug leftovers or stray files.
+### 2. 先写高价值失败测试，再写实现代码
+- **写测试**：针对这个功能闭环的核心规则、边界输入和失败场景写自动化测试（避免只测 mock 自己的水测试），先跑一遍确认它因为“功能尚未实现”而失败。
+- **写实现**：写出简洁、可读、符合模块依赖方向的代码，让测试跑绿；不要顺手加用户没要求的功能或过度抽象。
+- **整理代码**：写完跑绿后看一遍 `git diff`，清理重复代码、多余调试打印和别扭命名，改完再重跑测试确认依然全绿。
 
-### 3. No Silent Deviations
-- Never silently swap an agreed storage engine, library, or API contract because you hit a minor friction point.
-- If real implementation reveals an architectural flaw or new trade-off, **stop, explain the concrete issue with options, and update the ADR/spec with the user first**.
+### 3. 严禁偷偷违背已确认的架构
+- 如果开发过程中遇到实际技术阻碍（例如某个库的限制、接口不兼容、性能瓶颈），**不要自己悄悄换掉约定的数据库或架构方案硬凑**。
+- 正确做法：先停下来把遇到的事实和 2~3 个调整选项告诉用户，拍板后同步更新 `.forge/decisions/` 里的架构决策记录再继续。
 
-### 4. Real Verification & State Sync (Mandatory Before Finishing)
-- Execute the full relevant verification suite (`typecheck`, `lint`, `test` — and `forge check stop` if the project uses optional forge CLI).
-- Inspect `git status` and `git diff --stat` to confirm clean layout.
-- Update slice checkboxes in `.forge/STATE.md` / `tasks.md` and report concrete verification results (commands run + pass counts).
+### 4. 真实运行验证与进度同步（交付前必做）
+- 每次准备宣布一个功能闭环完成前，必须**在最后一次改完代码之后**实际运行完整验证命令（编译 / 类型检查 / 代码规范检查 / 自动化测试；如项目启用了可选 `forge` 工具也可跑 `forge check stop`）。
+- 检查 `git status` 和 `git diff --stat`，确认没有残留临时文件或越界改动。
+- 更新 `.forge/STATE.md` 或当前任务清单的完成勾选，并向用户汇报实际运行的命令与结果。
+- 最后检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_build` 插槽，若配置了后续技能（例如 `forge-review` 或 `forge-release`），提醒用户按需执行。

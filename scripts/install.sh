@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# agent-forge cross-platform installer (Skill-First by default; optional Hooks via --with-hooks)
-# Supports: Antigravity, Claude Code, Codex CLI, and optional `forge` CLI wrapper.
+# agent-forge 跨端安装脚本（默认 Skill 优先，零 Hook 侵入；支持自动挂载 core/skills 与 custom/skills）
+# 支持：Antigravity、Claude Code、Codex CLI 及可选的 `forge` 命令行工具。
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -17,17 +17,16 @@ usage() {
   cat <<'EOF'
 Usage: ./scripts/install.sh [OPTIONS]
 
-By default, installs ONLY the shared Skills (`forge-*`) into Antigravity, Claude Code,
-and Codex CLI plus the optional `forge` CLI launcher — zero lifecycle hooks are injected
-unless you explicitly pass `--with-hooks`.
+默认只挂载 `core/skills/` 与 `custom/skills/` 下的纯 Skill 到 Antigravity、Claude Code、
+Codex CLI 以及可选的 `forge` 命令，不会注入任何生命周期 Hook（除非显式传入 `--with-hooks`）。
 
 Options:
-  --target <list>   Comma-separated: all, antigravity, claude, codex, cli (default: all)
-  --home <dir>      Override target HOME directory (useful for isolated testing)
-  --with-hooks      Also mount optional lifecycle hooks (Antigravity plugin + Claude settings.json)
-  --dry-run         Show planned changes without modifying the filesystem
-  --uninstall       Cleanly remove all agent-forge symlinks and hook entries
-  -h, --help        Show this help message
+  --target <list>   逗号分隔：all, antigravity, claude, codex, cli（默认: all）
+  --home <dir>      覆盖目标 HOME 目录（便于隔离测试）
+  --with-hooks      同时挂载可选的生命周期 Hook（Antigravity 插件 + Claude settings.json 自动备份合并）
+  --dry-run         仅预览将执行的软链与配置改动，不实际写入文件
+  --uninstall       干净卸载所有由 agent-forge 创建的软链与 Hook 配置
+  -h, --help        显示帮助信息
 EOF
 }
 
@@ -87,44 +86,75 @@ link_item() {
   echo "Linked: $dst -> $src"
 }
 
+is_our_symlink() {
+  local dst="$1"
+  [[ -L "$dst" ]] || return 1
+  local target
+  target="$(readlink "$dst")"
+  [[ "$target" == "${REPO_ROOT}/"* || "$target" == *"agent-forge"* ]]
+}
+
 unlink_if_ours() {
   local dst="$1"
-  if [[ ! -L "$dst" ]]; then
+  if ! is_our_symlink "$dst"; then
     return 0
   fi
   local target
   target="$(readlink "$dst")"
-  if [[ "$target" == *"agent-forge"* || "$target" == "${REPO_ROOT}"* ]]; then
-    if [[ "$DRY_RUN" -eq 1 ]]; then
-      echo "[dry-run] rm \"$dst\" (was -> $target)"
-    else
-      rm -f "$dst"
-      echo "Removed symlink: $dst"
-    fi
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[dry-run] rm \"$dst\" (was -> $target)"
+  else
+    rm -f "$dst"
+    echo "Removed symlink: $dst"
   fi
+}
+
+# Sync a source skills folder (`core/skills` or `custom/skills`) into target `base_dir`.
+link_skills_from_source() {
+  local src_base="$1"
+  local dst_base="$2"
+  [[ -d "$src_base" ]] || return 0
+  for skill_dir in "${src_base}"/*; do
+    [[ -d "$skill_dir" && -f "${skill_dir}/SKILL.md" ]] || continue
+    local name
+    name="$(basename "$skill_dir")"
+    link_item "$skill_dir" "${dst_base}/${name}"
+  done
+}
+
+# Clean up any symlink under `dst_base` owned by this repo whose source skill no longer exists (or on uninstall).
+cleanup_skills_dir() {
+  local dst_base="$1"
+  local mode="$2" # uninstall | sync_all | sync_custom_only
+  [[ -d "$dst_base" ]] || return 0
+  for existing in "${dst_base}"/*; do
+    is_our_symlink "$existing" || continue
+    local name
+    name="$(basename "$existing")"
+    if [[ "$mode" == "uninstall" ]]; then
+      unlink_if_ours "$existing"
+    elif [[ "$mode" == "sync_custom_only" ]]; then
+      if [[ ! -f "${REPO_ROOT}/custom/skills/${name}/SKILL.md" ]]; then
+        unlink_if_ours "$existing"
+      fi
+    else
+      if [[ ! -f "${REPO_ROOT}/core/skills/${name}/SKILL.md" && ! -f "${REPO_ROOT}/custom/skills/${name}/SKILL.md" ]]; then
+        unlink_if_ours "$existing"
+      fi
+    fi
+  done
 }
 
 install_skills_dir() {
   local base_dir="$1"
   local action="${2:-install}"
-  # Clean up any stale forge-* symlinks from previous versions before linking current skills.
-  if [[ -d "$base_dir" ]]; then
-    for existing in "${base_dir}"/forge-*; do
-      [[ -L "$existing" ]] || continue
-      if [[ "$action" == "uninstall" || ! -d "${REPO_ROOT}/core/skills/$(basename "$existing")" ]]; then
-        unlink_if_ours "$existing"
-      fi
-    done
-  fi
   if [[ "$action" == "uninstall" ]]; then
+    cleanup_skills_dir "$base_dir" "uninstall"
     return 0
   fi
-  for skill_dir in "${REPO_ROOT}"/core/skills/forge-*; do
-    [[ -d "$skill_dir" ]] || continue
-    local name
-    name="$(basename "$skill_dir")"
-    link_item "$skill_dir" "${base_dir}/${name}"
-  done
+  cleanup_skills_dir "$base_dir" "sync_all"
+  link_skills_from_source "${REPO_ROOT}/core/skills" "$base_dir"
+  link_skills_from_source "${REPO_ROOT}/custom/skills" "$base_dir"
 }
 
 install_cli() {
@@ -141,13 +171,13 @@ install_antigravity() {
   local skills_base="${TARGET_HOME}/.gemini/config/skills"
   if [[ "$UNINSTALL" -eq 1 ]]; then
     unlink_if_ours "$plugin_dst"
-    install_skills_dir "$skills_base" "uninstall"
+    cleanup_skills_dir "$skills_base" "uninstall"
   elif [[ "$WITH_HOOKS" -eq 1 ]]; then
-    # Full native plugin bundles skills + rules + hooks; remove standalone skill links to avoid duplicates.
-    install_skills_dir "$skills_base" "uninstall"
+    # 插件本身已软链 core/skills；这里移除独立 core 软链避免重复，同时保留 custom/skills 挂载。
+    cleanup_skills_dir "$skills_base" "sync_custom_only"
+    link_skills_from_source "${REPO_ROOT}/custom/skills" "$skills_base"
     link_item "${REPO_ROOT}/adapters/antigravity" "$plugin_dst"
   else
-    # Skill-first default: mount pure skills only, without injecting hooks.json.
     unlink_if_ours "$plugin_dst"
     install_skills_dir "$skills_base" "install"
   fi

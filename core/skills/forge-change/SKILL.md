@@ -1,41 +1,41 @@
 ---
 name: forge-change
 description: >-
-  Guide ongoing 1-to-N project evolution after initial 0-to-1 launch without
-  bureaucracy on tiny fixes or documentation rot on big features. Triages work
-  into L0 (quick bugfix), L1 (incremental feature/refactor), or L2 (breaking
-  architecture evolution) and keeps living domain specs synchronized.
+  在项目完成初版上线、进入长期迭代维护时使用。先根据改动大小自动分流（小 Bug 速修、常规增量需求、大架构重构），避免改一行代码也要走繁琐流程，同时确保中大型改动完成后把最新行为同步回项目长期规格文档，防止文档和代码脱节。
 ---
 
-# Forge Change — 1→N Long-Term Evolution
+# forge-change — 项目上线后的长期迭代与维护
 
-## Goal
-Keep a living codebase fast to maintain over months and years: **zero ceremony for small fixes, structured delta specs for real features, and living docs that never rot.**
+## 目标
+让项目在持续演进几个月、几年后依然好维护：**修小 Bug 足够快，做新功能有章法，长期文档始终跟真实代码保持一致。**
 
-## Step 1: Triage the Change (Pick the Lightest Safe Track)
+## 第 1 步：先给本次改动定级（选最轻且安全的路径）
 
-| Track | When to Use | Workflow |
+| 改动级别 | 适用情况 | 对应执行路径 |
 | :--- | :--- | :--- |
-| **L0 — Quick Fix / Micro Edit** | Obvious single-point bug, typo, small UI tweak, adding missing tests; zero schema/API/architecture changes | **Skip proposal docs completely.** Write a failing regression test reproducing the bug → apply minimal clean fix → run verification suite → done. |
-| **L1 — Incremental Feature / Refactor** | New endpoint/command, domain behavior change, backward-compatible migration, module refactor within current architecture | Follow **Steps 2–4** below (at most 1 concise clarification round + lightweight delta notes + `forge-build` + spec sync). |
-| **L2 — Architectural / Breaking Evolution** | Changing storage engine (e.g. SQLite → PostgreSQL), breaking API/schema redesign, adding auth/multi-tenancy, splitting major modules | Run **`forge-grill`** (focused on migration & compatibility) → **`forge-architect`** (new ADR + updated specs) → **`forge-build`** → **`forge-review`** → archive. |
+| **L0 — 快速修复 / 微调** | 明确的单点 Bug、文案调整、局部样式微调、补写漏掉的测试；不改数据结构、不改对外接口、不改模块边界 | **直接跳到“L0 快速修复流程”**，不用写需求提案和设计文档。 |
+| **L1 — 常规增量功能 / 局部重构** | 新增接口或命令、修改某业务模块规则、向后兼容的表结构调整、在现有架构内重构代码 | 走下方 **第 2~4 步**（轻量增量设计 → 开发验证 → 同步文档并归档）。 |
+| **L2 — 架构级演进 / 破坏性重构** | 更换存储引擎（如 SQLite 升 PostgreSQL）、破坏性接口升级、新增多租户/鉴权体系、拆分核心模块 | 先走 **`forge-grill`**（重点确认兼容性与数据迁移方案）→ **`forge-architect`**（新增架构决策文档并更新架构图）→ **`forge-build`** → **`forge-review`** → 归档。 |
 
-## Step 2: Narrow-Context Delta Design (L1 / L2)
-1. **Load Narrow Context Only**:
-   - Read `.forge/STATE.md`, `.forge/constitution.md`, and **ONLY** the affected domain spec(s) in `.forge/specs/domains/`. Never pull in unrelated domains or archived history.
-2. **Clarify Only Real Delta Risks**:
-   - If the change has hidden One-Way Door risks (backwards compatibility, data migration, edge cases), ask the unblocked delta questions in a clear round following `forge-grill`'s formatting rules (recommended option `A` first, plain-language jargon explanations, plus an Assumptions Ledger). If everything is clear, skip questioning and proceed!
-3. **Create a Lightweight Change Workspace** (`.forge/changes/active/<YYYY-MM-DD>-<slug>/` — via `forge change new <slug> --level <L1|L2>` if CLI is installed, or plain Markdown files):
-   - `proposal.md`: Why, affected domains, In-Scope, explicit Non-Goals.
-   - `design.md`: `ADDED / MODIFIED / REMOVED` behavior deltas, migration/rollback notes, failure modes.
-   - `tasks.md`: Ordered verifiable slices + close-out checklist.
-4. Confirm delta design with the user (mandatory for L2; quick check for L1 when trade-offs exist).
+## L0 快速修复流程（不搞形式主义）
+1. 先写一条**能稳定复现当前 Bug 的失败测试**，运行确认它确实复现了问题。
+2. 做出最小、最干净的代码修复，跑通复现测试及全量测试套件。
+3. 检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`forge-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
 
-## Step 3: Build via `forge-build`
-Execute slices cleanly with high-value tests and full verification.
+## 第 2 步：精准读取上下文与轻量增量设计（L1 / L2）
+1. **只读相关上下文**：读取 `.forge/STATE.md`、`.forge/constitution.md`，以及**仅限本次受影响模块**的 `.forge/specs/domains/<模块名>.md`（不要把无关模块和历史归档全塞进上下文）。
+2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容），按 `forge-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
+3. **建立本次改动工作区**（在 `.forge/changes/active/<日期>-<短英文名>/` 下，若装有可选 `forge` 工具可运行 `forge change new <slug> --level <L1|L2>`，否则直接建 Markdown 文件）：
+   - `proposal.md`：改什么、为什么改、影响哪些模块、明确不改什么。
+   - `design.md`：行为变化（新增 / 修改 / 移除）、数据迁移与回滚方式、重点边界情况。
+   - `tasks.md`：按顺序排列的验证任务清单与收尾检查项。
+4. L2 改动必须等用户确认方案再写代码；L1 改动如有明显方案权衡先快速对齐。
 
-## Step 4: Close-Out & Living Spec Sync (Anti-Drift)
-Before wrapping up an L1 or L2 change:
-1. Merge durable behavior updates into `.forge/specs/domains/<domain>.md`, `.forge/specs/data-model.md`, and `.forge/specs/architecture.md` (if boundaries changed).
-2. Add an ADR under `.forge/decisions/` if an architectural decision changed.
-3. Move the completed folder from `.forge/changes/active/` to `.forge/changes/archive/` (or run `forge change archive`) and update `.forge/STATE.md`.
+## 第 3 步：按 `forge-build` 完成开发与测试
+按功能闭环先写关键测试再写实现，最后实跑全量验证并清理 `git diff`。
+
+## 第 4 步：收尾同步文档与归档（防止文档腐烂）
+改动验证通过后，不要把临时目录一直丢在 `active/` 里：
+1. 把这次改动带来的长期规则变化，同步更新到 `.forge/specs/domains/<模块名>.md`、`.forge/specs/data-model.md` 或 `.forge/specs/architecture.md`。
+2. 如果调整了重要技术选型，在 `.forge/decisions/` 补一份架构决策记录（写清场景、选型、排除了什么、何时重评）。
+3. 将本次改动目录从 `.forge/changes/active/` 移动到 `.forge/changes/archive/`（或运行 `forge change archive`），并更新 `.forge/STATE.md`。

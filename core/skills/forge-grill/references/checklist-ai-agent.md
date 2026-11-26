@@ -1,17 +1,17 @@
-# One-Way Door Checklist: AI / LLM / Agent Application
+# 场景盲区检查清单：AI / 大模型 / Agent 应用
 
-Scan for gaps NOT already answered by user prompt or `.forge/constitution.md`:
+排查以下高代价问题——**只把用户没提过、且跟当前项目真正相关的项**纳入提问：
 
-1. **Model Strategy & Provider Lock-In**
-   - Single provider vs. multi-provider abstraction; structured JSON outputs, streaming UX, fallback models, token/cost caps?
-2. **State, Memory & Retrieval (RAG)**
-   - Session persistence (Postgres/pgvector vs. dedicated vector DB), document ingestion/chunking pipeline, citation/grounding requirements?
-3. **Tool Execution & Safety Boundaries**
-   - Which tools are read-only vs. side-effecting? Which actions require Human-in-the-Loop (HITL) approval?
-   - Sandboxing, prompt-injection boundaries, secret isolation, max step/loop budgets?
-4. **Latency, Async & Long-Running Jobs**
-   - Synchronous streaming response vs. background job queue with progress updates and cancellation?
-5. **Evaluation & Deterministic Testing**
-   - How do we test without burning live API tokens in CI (recorded fixtures/mocks, deterministic schema checks, golden eval datasets)?
-6. **Observability & Cost Governance**
-   - Tracing prompts/tool calls/token usage per request/user; redacting PII from traces.
+1. **模型接入与多厂商兼容**
+   - 只接单一模型接口，还是需要抽象一层方便随时切换不同厂商模型（OpenAI / Claude / Gemini / 本地 Ollama）？
+   - 输出是纯文本流式展示，还是必须稳定产出结构化 JSON 供下游代码调用？
+2. **上下文、记忆与知识检索**
+   - 对话历史和用户记忆存在哪里？是否需要文档检索（**RAG**：把私有文档切片入库，提问时先检索相关段落再喂给模型，减少胡编）？
+   - 是否要求回答附带原始出处引用？
+3. **工具调用与安全边界**
+   - AI 能调用哪些外部工具？哪些只是“只读查询”，哪些会修改真实数据或花钱（高风险操作是否必须弹窗由人确认）？
+   - 需要设置单次任务的步数上限、超时时间和 Token 费用上限，防止死循环烧钱。
+4. **耗时任务与交互形态**
+   - 单个任务几秒就能返回（适合直接流式输出），还是会跑几分钟（必须改成后台异步任务 + 进度查询/取消机制）？
+5. **不花钱的离线测试方案**
+   - 开发和自动化测试时，怎么保证不每次都调真实付费接口（通常通过录制固定响应样本做离线测试，专门验证提示词拼接、结构化解析和异常重试逻辑）？

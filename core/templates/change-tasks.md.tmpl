@@ -1,12 +1,12 @@
-# Execution Tasks: {{change_id}}
+# 实施与验收清单：{{change_id}}
 
-## Vertical Slices
-- [ ] Slice 1: Write high-value failing tests for core behavior & edge cases
-- [ ] Slice 2: Implement cohesive solution respecting Directory Ownership Table
-- [ ] Slice 3: Refactor diff for clarity & run full verification suite
+## 开发步骤
+- [ ] 第 1 步：编写覆盖核心规则与异常分支的失败测试
+- [ ] 第 2 步：对照目录职责表编写简洁内聚的实现代码，使测试通过
+- [ ] 第 3 步：审阅 `git diff` 清理重复与碎片代码，实跑完整验证命令
 
-## Close-Out Checklist
-- [ ] All real build/lint/typecheck/test commands pass after final edit
-- [ ] Behavioral deltas merged back into `.forge/specs/domains/` and `.forge/specs/data-model.md`
-- [ ] Any architectural shift recorded in `.forge/decisions/`
-- [ ] Move folder to `.forge/changes/archive/` (or run `forge change archive {{change_id}}`)
+## 收尾同步（归档前逐项核对）
+- [ ] 所有构建、静态检查和测试在最后一次修改后实跑通过
+- [ ] 长期生效的规则变化已合并回 `.forge/specs/domains/` 和 `.forge/specs/data-model.md`
+- [ ] 如有架构选型调整，已在 `.forge/decisions/` 补写架构决策记录
+- [ ] 将本目录移至 `.forge/changes/archive/`（或运行 `forge change archive {{change_id}}`）

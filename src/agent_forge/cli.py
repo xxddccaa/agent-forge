@@ -26,6 +26,7 @@ from agent_forge.models import (
     FileWriteIntent,
     ShellCommandIntent,
 )
+from agent_forge.pipeline import discover_skills, load_pipeline_slots
 from agent_forge.profiles_loader import list_profiles
 from agent_forge.scaffold import archive_change, create_change, init_project, list_changes
 from agent_forge.state import load_state, lock_spec, set_phase, unlock_spec
@@ -207,6 +208,25 @@ def _cmd_profile_list(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_slots(args: argparse.Namespace) -> int:
+    cfg = load_config(args.dir)
+    root = cfg.root if cfg else None
+    slots = load_pipeline_slots(root)
+    skills = discover_skills(root)
+    if args.json:
+        print(json.dumps({"slots": slots, "skills": skills}, indent=2, ensure_ascii=False))
+        return 0
+    print("Pipeline Slots:")
+    for slot, items in slots.items():
+        val = ", ".join(items) if items else "(none)"
+        print(f"  {slot:16s} -> {val}")
+    print("Discovered Skills:")
+    for tier in ("core", "custom", "project"):
+        val = ", ".join(skills[tier]) if skills[tier] else "(none)"
+        print(f"  {tier:16s}: {val}")
+    return 0
+
+
 def _cmd_doctor(args: argparse.Namespace) -> int:
     print(f"agent-forge version: {__version__}")
     print(f"Python version:      {platform.python_version()}")
@@ -345,6 +365,12 @@ def build_parser() -> argparse.ArgumentParser:
     prof_sub = p_prof.add_subparsers(dest="prof_cmd", required=True)
     p_prof_list = prof_sub.add_parser("list", help="List built-in profiles.")
     p_prof_list.set_defaults(func=_cmd_profile_list)
+
+    # slots
+    p_slots = sub.add_parser("slots", help="Inspect effective pipeline extension slots and skills.")
+    p_slots.add_argument("--dir", default=".")
+    p_slots.add_argument("--json", action="store_true")
+    p_slots.set_defaults(func=_cmd_slots)
 
     # doctor
     p_doc = sub.add_parser("doctor", help="Diagnose engine & workspace governance health.")

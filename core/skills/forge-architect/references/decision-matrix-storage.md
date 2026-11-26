@@ -1,17 +1,16 @@
-# Scenario Decision Matrix: Storage & Persistence
+# 存储与数据持久化选型矩阵
 
-**Core Rule**: Never pick storage by habit or dogma. Match storage to the **actual concurrency, deployment, operational budget, and query profile** of the project.
+**核心原则**：没有“永远更好”的数据库，只有**最匹配当前场景**的存储。选型必须基于真实的并发写入量、部署方式、运维成本和查询复杂度，不要凭习惯或教条一刀切。
 
-| Storage Option | Choose When (Positive Signals) | Avoid When (Red Flags) | Engineering Notes & Evolution Path |
+| 存储方案 | 优先选择这些场景 | 出现这些信号时不要选 | 实战要点与演进路径 |
 | :--- | :--- | :--- | :--- |
-| **SQLite (with WAL mode)** | Local-first apps, CLI tools, desktop apps, developer tools, embedded single-node services, zero-ops deployments, read-heavy/single-writer workloads, local caches/indexes. | Multi-instance horizontal scaling, high concurrent multi-writer traffic, multiple independent services sharing one DB, heavy analytical joins or native `JSONB`/full-text/pgvector needs. | Enable `PRAGMA journal_mode=WAL`, `PRAGMA foreign_keys=ON`, `busy_timeout`. Keep SQL/repository layer cleanly behind an interface if future migration to PostgreSQL is plausible. |
-| **PostgreSQL** | Multi-user web SaaS, backend APIs, concurrent writes, strict relational/ACID integrity, complex queries/indexes, row-level multi-tenancy, vector (`pgvector`) or `JSONB` + relational hybrid, long-lived team services. | Pure offline desktop/CLI tool where requiring users to run a DB server ruins UX; tiny throwaway scripts. | Provide `docker-compose.yml` for one-command local dev + explicit versioned migrations from Slice 0. |
-| **Redis / Valkey** | Ephemeral cache, distributed rate limiting, short-lived sessions, lightweight pub/sub or job queues alongside a primary durable DB. | Primary system of record where data loss or lack of relational joins hurts. | Never treat cache as source of truth; define TTLs and cache-miss/outage fallback behavior. |
-| **Object Storage (S3 / R2 / Local FS)** | User uploads, media, large blobs, artifacts, backups. | Small structured relational records requiring transactional updates. | Store metadata + object keys in DB, binary payload in object storage; prefer signed URLs for large uploads. |
-| **Plain Files (TOML / JSON / Markdown)** | Git-versioned configs, human-editable specs/rules, small deterministic state files (< a few MB), single-process tools. | Concurrent writers without locking, high-frequency updates, relational queries. | Use atomic write-then-rename for crash safety; validate schema strictly on load. |
+| **SQLite（开启 WAL 模式）** | 本机命令行工具、桌面软件、单人/小团队自托管工具、嵌入式应用、零运维单节点服务、读多写少或单进程写入的本地缓存与索引。 | 需要多台机器水平扩展、多个独立服务同时读写同一个库、高并发多线程持续写入、或强依赖 `JSONB` / 向量检索 / 行级权限隔离。 | 启动时默认开启 `PRAGMA journal_mode=WAL`（提升读写并发）、`PRAGMA foreign_keys=ON`（强制外键校验）和 `busy_timeout`。若未来有可能升云端多用户，把数据读写封装在独立仓储层内即可平滑迁移。 |
+| **PostgreSQL** | 多用户 Web SaaS、多人并发写入的后端服务、强事务一致性的业务系统、复杂关联查询与索引、需要多租户隔离或 `JSONB` / `pgvector` 向量混合查询的长期服务端项目。 | 纯本地离线桌面工具或命令行小工具（让用户为了跑一个小工具去装数据库服务会毁掉体验）。 | 截至 2026-11 最新稳定大版本为 **19**，云托管（RDS / Neon / Supabase 等）最稳生产常用 **17 / 18**（落盘前先核对目标云平台支持版本）。本地开发配一份 `docker-compose.yml` 一键拉起，从第一天起使用版本化迁移脚本管理表结构。 |
+| **Redis / Valkey** | 热点缓存、分布式限流、短期会话、轻量级消息队列或配合主库做异步任务调度。 | 当作唯一主数据库存重要业务数据（容易丢数据且不擅长关联查询）。 | 必须为缓存设过期时间（TTL），并写清楚 Redis 不可用或缓存穿透时的降级逻辑。 |
+| **对象存储（S3 / R2 / 本地目录）** | 用户上传的图片、视频、文档、压缩包、日志归档等大文件。 | 频繁更新的小型结构化业务记录。 | 数据库只存文件元数据和对象路径，二进制内容放对象存储；Web 端大文件优先用服务端签发的直传链接。 |
+| **纯文本配置文件（TOML / JSON / Markdown）** | 需要放进 Git 做版本管理的项目配置、规则模板、人类可直接编辑的规格文档、体积很小且单进程读写的轻量状态文件。 | 多进程并发写入、高频更新、需要条件查询和关联统计的数据。 | 写入时采用“先写临时文件再原子重命名”防止写到一半断电损坏，读取时严格校验字段合法性。 |
 
-## Mandatory Sanity Check Before Choosing
-Ask yourself:
-1. **Who deploys and operates this?** (End-user laptop → SQLite/Files often wins; managed server/VPS/cloud → PostgreSQL shines.)
-2. **What is the write concurrency?** (Single local process → SQLite is fast and simple; concurrent multi-user API / multiple workers → PostgreSQL avoids write-lock pain.)
-3. **What happens in 6 months if this succeeds?** Record the exact trigger condition in an ADR (e.g., *"Start with SQLite WAL for single-node local use; migrate to PostgreSQL if we add multi-user cloud sync"*).
+## 拍板前必问自己 3 句话
+1. **谁来部署和运维？**（发给终端用户在本机双击或命令行直接跑 → SQLite / 文件往往最优；跑在自己或云端的服务器上 → PostgreSQL 更稳。）
+2. **写入并发有多高？**（单进程顺序写 → SQLite 又快又稳；多用户同时请求 API 或多 Worker 并行写 → PostgreSQL 省去锁竞争麻烦。）
+3. **将来业务变大怎么办？** 把切换条件直接写进 `.forge/decisions/` 的架构决策文档里（例如：“当前为单机工具先用 SQLite WAL；若未来升级为多人云端协同版，再通过已隔离的仓储接口切到 PostgreSQL”）。

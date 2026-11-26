@@ -1,43 +1,56 @@
 ---
 name: forge-review
 description: >-
-  Conduct an independent, skeptical engineering review of code, architecture,
-  code cohesion, test substance, security, and spec drift. Use after finishing
-  a milestone, before merging significant changes, or periodically to fight
-  fragmentation and documentation drift.
+  在里程碑完工、修复重要 Bug 后、合入大改动前、或定期排查代码健康度时使用。支持 3 种实用模式：（1）自己或启动独立只读子 Agent 做深度体检；（2）一键整理结构化上下文，方便你发给其他 AI（如 Claude / Codex / Antigravity 互审）做跨模型交叉评审；（3）收到外部 AI 或人工的评审意见后，逐条核验代码事实再修改，避免盲从误报。
 ---
 
-# Forge Review — Independent Quality, Cohesion & Drift Audit
+# forge-review — 独立体检、跨 AI 交叉评审与意见消化
 
-## Goal
-Counteract single-session confirmation bias ("athlete grading their own exam") by reviewing the codebase like a sharp Staff Engineer who did NOT write the code.
+## 目标
+打破“写代码的人自己给自己批卷子”的盲区，发现隐藏 Bug、代码碎片化、水测试和文档脱节；同时无缝支持**多 AI 交叉互审**这一真实高频工作流。
 
-## Step 1: Isolate Perspective (When Available)
-- Prefer spawning a **fresh read-only subagent** (or Antigravity `run_workflow` scripts in `adapters/antigravity/workflows/`) so the reviewer evaluates the real `git diff`, files, and specs with fresh eyes.
-- If the optional `forge` CLI is available, run `forge doctor` and `forge check drift` first for deterministic baseline signals.
+根据用户意图选择对应模式：
 
-## Step 2: Review Across 5 Concrete Engineering Dimensions
-Inspect actual code and tests — never review from memory:
+---
 
-1. **Scenario & Architecture Fit**:
-   - Do technology, storage, and module boundaries still fit the actual scenario and `.forge/specs/architecture.md` / ADRs?
-   - Are there silent workarounds or leaky abstractions contradicting recorded decisions?
-2. **Code Cohesion & Anti-Fragmentation**:
-   - Are files cohesive and placed in the right directories (no scattered micro-files, no duplicated types/constants, no bloated god functions, no unused dead code)?
-3. **Correctness, Edge Cases & Reliability**:
-   - Check null/empty handling, error propagation (no swallowed exceptions), timeouts, retries, idempotency, concurrency races, and resource cleanup.
-4. **Security & Secrets**:
-   - Check authN/authZ on every protected path, input validation at boundaries, SQL/shell/XSS injection vectors, secret handling, and safe defaults.
-5. **Test Substance (Catching Weak Tests)**:
-   - Do tests verify real behavior, invariants, and failure paths? Flag mock-heavy tautologies, missing error-path tests, or untested high-risk branches.
-6. **Living Spec Sync (Drift Check)**:
-   - Compare real directory layout, schema/migrations, and public contracts against `.forge/specs/`. Flag any stale or misleading docs.
+## 模式 A：独立深度审查（本机自审 / 独立子 Agent 审查）
 
-## Step 3: Actionable Output Format
-Report strictly grouped by impact, citing exact file paths and lines:
-- **P0 — Must Fix (Bugs, security flaws, broken contracts, data loss risks)**
-- **P1 — Should Fix (Fragmentation/cohesion issues, missing high-value tests, architecture leaks)**
-- **P2 — Polish / Tech Debt (Optional cleanups)**
-- **Spec Drift** (Concrete doc updates needed to keep `.forge/specs/` truthful)
+### 执行步骤
+1. **尽量隔离视角**：如果当前工具支持启动全新只读子 Agent（或 Antigravity 的 `adapters/antigravity/workflows/` 审计脚本），优先派发独立只读视角审查真实文件和 `git diff`；如果项目装有可选 `forge` 工具，可先跑 `forge doctor` 与 `forge check drift`。
+2. **逐项对照真实代码审查 6 个维度**（绝不凭聊天记忆点评）：
+   - **场景与架构匹配度**：当前实现有没有悄悄偏离 `.forge/specs/architecture.md` 和 `.forge/decisions/` 里的约定？有没有选错场景的方案？
+   - **代码内聚与防碎片化**：目录摆放是否符合目录职责表？有没有零散的十几行单次调用小文件、重复抄写的类型/常量、过长难读的大函数或死代码？
+   - **正确性与边界异常**：空值、越界、并发竞争、超时、重试、资源未释放、以及把异常吞掉静默失败的隐患。
+   - **安全性与敏感信息**：每个需要权限的接口是否都在服务端做了校验？有没有注入风险、硬编码密钥或不安全的命令拼接？
+   - **测试含金量**：测试是否真的测到了核心规则和失败分支？指出那些“全靠 mock 凑数、改坏核心代码依然全绿”的水测试。
+   - **文档同步度**：实际目录结构、表结构、对外接口和 `.forge/specs/` 之间有没有脱节？
+3. **按严重程度输出结论**（每条必须附带精确文件路径、行号和具体改法）：
+   - **P0（必须修）**：确凿 Bug、数据丢失/安全漏洞、破坏契约的问题。
+   - **P1（建议修）**：代码零散/重复、架构边界泄漏、缺少高价值测试。
+   - **P2（顺手优化）**：可读性或轻量重构建议。
+   - **文档同步项**：需要补回 `.forge/specs/` 的具体位置。
 
-Always include a brief **"What Looks Solid"** note so reviews stay constructive and calibrated.
+---
+
+## 模式 B：生成“跨 AI 交叉评审包”（方便丢给另一个 AI 互审）
+
+当你修完 Bug 或做完重要功能、打算交给另一个 AI（例如用 Claude 审 Codex 写的代码，或用 Codex 审 Antigravity 写的代码）时，执行以下 3 步：
+1. 读取本次改动的 `git status`、`git diff --stat`、核心代码 diff，以及相关的架构约束或 Bug 现象描述。
+2. 输出一段**可直接整段复制发给其他 AI 的结构化评审提示词**，包含：
+   - 本次改动的背景目标（或修复的原 Bug 现象与根因）；
+   - 必须遵守的项目前提（语言版本、存储与架构约束，防止另一个 AI 脱离背景瞎建议）；
+   - 涉及改动的文件清单与核心代码片段/diff；
+   - 明确要求对方扮演挑刺的资深工程师，重点检查：**逻辑漏洞、边界漏判、是否引入新副作用、代码是否零散重复、回归测试是否扎实**，并按 P0/P1/P2 附行号输出。
+
+---
+
+## 模式 C：消化外部 AI 或人工的评审意见（先核验、再动手）
+
+当用户把另一个 AI（或同事）的 Code Review 意见贴回来让你改代码时，**严禁不加思考全盘照改**，严格按以下 4 步处理：
+1. **逐条回看真实代码核实**：外部 AI 往往没看全仓库上下文，容易产生误报。逐条打开对应文件和调用链核对事实。
+2. **给每条意见分类并简要反馈给用户**：
+   - **确认成立，立即修复**：确实存在问题，说明准备怎么改。
+   - **上下文误报，建议不改**：拿出真实代码证据说明为什么不会出问题（例如外层调用已校验或架构明确如此）。
+   - **权衡项，需用户拍板**：两种写法各有取舍，按 `A（推荐）/ B` 给出简洁选择。
+3. **落地修复与补测试**：修复所有成立的 P0/P1 问题，并为新暴露的逻辑漏洞补上回归测试。
+4. **实跑验证**：跑通完整测试与静态检查，汇报每一条意见的最终处理状态。

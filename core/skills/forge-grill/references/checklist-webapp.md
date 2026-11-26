@@ -1,18 +1,18 @@
-# One-Way Door Checklist: Fullstack Web / SaaS
+# 场景盲区检查清单：前端 Web 与全栈应用
 
-Scan for gaps NOT already answered by user prompt or `.forge/constitution.md`:
+排查以下高代价问题——**只把用户没提过、且跟当前项目真正相关的项**纳入提问：
 
-1. **User Roles & Workspace Tenancy**
-   - Personal accounts vs. organizations/teams with member roles and invitations?
-   - Public vs. authenticated routes; SSR/SEO needs vs. pure SPA dashboard?
-2. **State & Data Ownership**
-   - Source of truth (PostgreSQL via server actions / REST / tRPC) vs. optimistic client state vs. real-time sync (SSE/WebSocket)?
-3. **Billing, Quotas & External Integrations**
-   - Payment provider, subscription tiers, usage metering, webhook reconciliation?
-   - Email/notification provider, file uploads (direct-to-object-storage signed URLs vs. server proxy)?
-4. **Security & Browser Boundaries**
-   - Session storage (HTTP-only cookies vs. tokens), CSRF protection, CORS policy, RBAC enforcement strictly server-side.
-5. **Deployment & Asset Hosting**
-   - Self-hosted Docker vs. Vercel/Cloudflare/Fly; environment separation (dev/staging/prod).
-6. **Non-Goals for v1**
-   - Mobile native app, offline-first sync, i18n, white-label theming, custom enterprise SSO — explicitly defer unless required now.
+1. **产品形态与访问方式**
+   - 是偏内部工具/管理后台（重交互、不需要搜索引擎收录），还是对外公开网站/内容型 SaaS（需要 SEO 搜索引擎收录和首屏直出）？
+   - 需要兼容移动端浏览器吗，还是以桌面浏览器为主？
+2. **用户角色与权限范围**
+   - 哪些页面允许未登录访问，哪些必须登录？有没有区分普通成员与管理员权限？
+   - 需不需要“团队/工作空间”切换，还是单账号个人使用就够了？
+3. **实时性与交互体验**
+   - 数据刷新是普通请求-响应就够，还是需要实时推送（例如 **SSE 单向服务端推送**，适合 AI 流式输出和进度条；**WebSocket 双向长连接**，适合聊天室和多人协同）？
+4. **文件上传、通知与支付等外部依赖**
+   - 是否有大文件/图片上传、发邮件/短信、在线支付订阅等需求？这些会直接影响前后端架构和安全校验设计。
+5. **首期明确不做的范围**
+   - 国际化多语言、自定义主题换肤、离线使用、配套原生手机 App 等——如果首期不需要，明确写进“不做清单”避免过度设计。
+6. **部署与发布方式**
+   - 是自建服务器 Docker 部署，还是托管到 Vercel / Cloudflare / 云平台？是否需要自动化的 CI 测试与发布流程？

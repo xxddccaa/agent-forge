@@ -1,53 +1,58 @@
 ---
 name: forge-architect
 description: >-
-  Design a cohesive, scenario-driven software architecture before writing
-  production code. Uses explicit trade-off matrices (storage, architecture
-  topology, testing strategy) to make sound engineering choices, defines a
-  strict Directory Ownership Table to prevent fragmented code, records ADRs,
-  and plans verifiable vertical slices.
+  在需求访谈收敛后、正式写业务代码前使用。结合成熟技术栈参考手册和场景选型矩阵，核实当前稳定版本，输出清晰的系统架构文档、目录职责表（防代码零散）、数据模型、架构决策记录以及分步开发路线图，待用户确认后再动工。
 ---
 
-# Forge Architect — Scenario-Driven Design & Anti-Fragmentation Blueprint
+# forge-architect — 基于场景的架构设计与选型蓝图
 
-## Goal
-Make the right architectural calls **for this exact scenario** before code starts sprawling, and capture them in concise, living documents that keep future sessions coherent.
+## 目标
+在写第一行正式代码之前，像一位经验老道的资深工程师那样把**技术选型、模块边界、目录职责、数据存储和测试方式**一次定清，并把原因落盘成简洁文档，避免开发到一半推倒重来或代码越写越散。
 
-## Step 1: Consult Scenario Decision Matrices (On-Demand)
-Read the relevant matrix in `./references/` to pressure-test your instincts and avoid lazy or dogmatic defaults:
-- Storage & state trade-offs (SQLite vs PostgreSQL vs Redis vs Files vs Object Storage) → [decision-matrix-storage.md](./references/decision-matrix-storage.md)
-- Topology, modularity & anti-fragmentation rules → [decision-matrix-architecture.md](./references/decision-matrix-architecture.md)
-- High-value testing strategy → [decision-matrix-testing.md](./references/decision-matrix-testing.md)
-- Self-review quality checklist → [architecture-review-rubric.md](./references/architecture-review-rubric.md)
+## 执行步骤（按先后顺序）
 
-## Step 2: Produce Concise, High-Leverage Architecture Artifacts
-Write (or update) only the artifacts that earn their keep for this project under `.forge/` (or the repo's existing `docs/` convention):
+### 第 1 步：参考成熟技术栈与选型矩阵，并核实最新稳定版本
+按需要查阅 `./references/` 中的对应手册（不要凭习惯乱选，也不要照搬不合场景的方案）：
+1. **成熟技术栈参考**：[proven-stacks.md](./references/proven-stacks.md) — 覆盖前端 SPA、全栈 Web、Go 后端、Python 后端、CLI 工具、AI 应用、桌面端、浏览器插件、移动端、数据与爬虫 10 大场景的公认成熟组合。
+2. **存储选型对比**：[decision-matrix-storage.md](./references/decision-matrix-storage.md) — 按并发、部署和运维成本客观选择 SQLite、PostgreSQL、Redis、对象存储或配置文件。
+3. **架构形态与防代码碎片化规则**：[decision-matrix-architecture.md](./references/decision-matrix-architecture.md) — 确定模块边界与依赖方向。
+4. **高价值测试策略**：[decision-matrix-testing.md](./references/decision-matrix-testing.md) — 明确哪些必须测、哪些是凑数的无效测试。
 
-1. **Architecture Blueprint (`.forge/specs/architecture.md`)**:
-   - **Scenario Summary & Explicit Non-Goals**: Why this architecture fits *this* scale, user model, and deployment target.
-   - **Component & Data Flow Diagram**: Simple ASCII/Mermaid view of boundaries and external I/O.
-   - **Directory Ownership Table (Anti-Fragmentation Contract)**:
-     | Path | Single Responsibility | May Depend On | Forbidden Dependencies |
+> **版本核实硬要求**：落盘具体版本号之前，必须先核对本机环境版本（如 `node -v`、`go version`、`python3 --version`）或在联网条件下核查官方文档的最新稳定大版本与目标托管平台支持范围，**禁止凭脑中过时记忆随便填一个旧版本号**。
+
+### 第 2 步：输出清晰、精简的架构落盘文档
+只创建当前项目真正需要的文档，写在大白话和具体事实层面，不写空洞套话：
+
+1. **系统架构文档（`.forge/specs/architecture.md`）**：
+   - **场景与边界**：一句话讲清给谁用、并发和部署条件，以及首期明确不做的事项。
+   - **组件与数据流图**：用简洁图示标明外部入口、核心模块、存储和外部服务调用关系。
+   - **目录职责表（防止目录乱和代码碎片化的核心契约）**：
+     | 目录路径 | 唯一职责 | 允许依赖谁 | 禁止依赖谁 |
      | :--- | :--- | :--- | :--- |
-     | e.g. `src/domain/` | Pure business rules & models | stdlib / types only | DB drivers, HTTP, UI |
-     | e.g. `src/infra/` | Storage & external API adapters | `domain/` | UI / CLI handlers |
-     | e.g. `src/app/` | Entrypoints, routes, wiring | `domain/`, `infra/` | — |
-   - **Key Contracts & Failure Semantics**: Public API/CLI contracts, error shapes, timeouts, idempotency/retry rules.
-   - **Testing Strategy**: Which invariants get unit tests, which boundaries get integration tests, and how local runs stay fast.
-   - **Vertical Slice Roadmap**: Ordered end-to-end slices starting with **Slice 0 (Walking Skeleton)**.
+     | 例如 `src/domain/` | 纯业务规则与数据结构 | 仅标准库和类型定义 | 数据库驱动、HTTP 框架、界面层 |
+     | 例如 `src/infra/` | 数据库与外部接口适配 | `domain/` | 入口路由或界面层 |
+     | 例如 `src/app/` | 命令行/接口入口与组装 | `domain/`、`infra/` | — |
+   - **核心接口与错误处理约定**：输入输出格式、错误码/报错结构、超时与重试规则。
+   - **测试与验收方案**：哪些核心规则写单元测试，哪些边界写集成测试，用哪一条命令完成整体验证。
+   - **分步开发路线**：按“先搭最小可运行工程骨架 → 再按功能闭环逐个落地 → 最后发布交付”的顺序排好步骤。
 
-2. **Data Model (`.forge/specs/data-model.md`)** *(if stateful)*:
-   - Chosen storage engine + **scenario rationale**, entities/tables, uniqueness/foreign-key invariants, indexes, migration plan.
+2. **数据模型文档（`.forge/specs/data-model.md`）**（有持久化数据时编写）：
+   - 写清选了什么存储引擎、为什么适合当前场景、核心表/实体字段、主键/唯一约束/索引，以及数据结构升级迁移方式。
 
-3. **Architecture Decision Records (`.forge/decisions/0001-*.md`)**:
-   - Capture every non-obvious trade-off (e.g., *Why SQLite with WAL mode here* OR *Why PostgreSQL here*; *Why Modular Monolith*; *Why specific auth model*) + rejected alternatives + **when to revisit this decision**.
+3. **架构决策记录（`.forge/decisions/0001-xxx.md`）**：
+   - 凡是重要且容易引起分歧的选型（例如：为什么选 SQLite WAL 而不是 PostgreSQL，或者反过来；Go 路由为什么选原生 `net/http` 而不是 `gin`），都在 `.forge/decisions/` 下写一份决策文档，必须包含 4 栏：
+     1. **当时的场景前提**
+     2. **最终选了什么**
+     3. **排除了哪些备选方案以及为什么不选**
+     4. **将来出现什么变化时需要重新评估**
 
-4. **Domain Specs (`.forge/specs/domains/<domain>.md`)** *(for multi-domain projects)*:
-   - Short behavioral specs per core domain so later 1→N work only loads the affected domain.
+4. **分模块功能说明（`.forge/specs/domains/<模块名>.md`）**（多模块项目编写）：
+   - 每个核心业务模块单独一小份文档，写清核心规则与验收标准，方便后续迭代时只读相关模块。
 
-## Step 3: Self-Critique & User Sign-Off
-1. Run through [architecture-review-rubric.md](./references/architecture-review-rubric.md) before presenting.
-2. Present a crisp executive summary (Architecture choices + why they fit the scenario + Directory Ownership Table + Vertical Slice Plan).
-3. Wait for user confirmation. Once approved:
-   - If the project uses the optional `forge` CLI with strict spec-lock enabled, run `forge lock-spec`.
-   - Transition smoothly into **`forge-build`** starting with **Slice 0 (Walking Skeleton)**.
+### 第 3 步：自查、请用户拍板并检查扩展插槽
+1. 对照 [architecture-review-rubric.md](./references/architecture-review-rubric.md) 逐项自查有没有逻辑漏洞或过度设计。
+2. 向用户展示精简版架构摘要：**核心选型与理由、目录职责表、分步开发路线**，等待用户明确认可。
+3. 用户确认后：
+   - 若项目开启了可选 `forge` 工具的严格门禁，执行 `forge lock-spec`。
+   - 检查 `.forge/pipeline.toml`（或全局 `core/pipeline.toml`）的 `after_architect` 插槽是否有挂载扩展 Skill。
+   - 顺畅进入 **`forge-build`** 开始落地代码。

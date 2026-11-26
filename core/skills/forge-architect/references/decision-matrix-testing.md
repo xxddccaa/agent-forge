@@ -1,19 +1,18 @@
-# Scenario Decision Matrix: High-Value Testing Strategy
+# 高价值测试策略指南
 
-**Core Rule**: Good tests catch real bugs and enable fearless refactoring. Bad tests pad coverage by mirroring implementation details and mocking away everything meaningful.
+**核心原则**：写测试的目的是**真能拦住 Bug、让你敢放心重构**，而不是为了刷覆盖率数字去写一堆“把核心逻辑全 mock 掉、只测自己编的假数据”的水测试。
 
-## 1. Where to Spend Test Effort (High ROI vs. Waste)
+## 一、该把测试精力花在哪里
 
-| Test Layer | High-ROI Targets (MUST Test) | Low-ROI Waste (DO NOT Write) |
+| 测试类型 | 必须重点测的高价值对象 | 浪费时间的低价值测试（不要写） |
 | :--- | :--- | :--- |
-| **Unit Tests (Pure, Fast, Zero I/O)** | Domain invariants, state machines, parsers, pricing/billing math, permission checks, edge cases (empty/null/boundary/malformed inputs), error handling branches. | Testing trivial getters/setters, language built-ins, or asserting that a mock returned the exact value you just hardcoded into the mock. |
-| **Contract & Integration Tests (Real Boundaries)** | Real DB queries & migrations (SQLite temp DB or test Postgres container), HTTP API route validation + status codes + auth rejection, CLI subprocess stdin/stdout/exit codes, serialization round-trips. | Mocking the entire database layer when testing a SQL query or ORM mapping (that tests nothing!). |
-| **Regression Tests (Bugfixes / L0)** | **Every bugfix MUST start with a failing test reproducing the exact bug**, then prove the fix turns it green. | Fixing a bug "by inspection" without locking down a reproduction test. |
-| **AI / LLM & External API Tests** | Deterministic tests using recorded fixtures/fake transport for prompt assembly, structured JSON output parsing, retry/timeout/fallback paths, tool-call validation. | Making live flaky paid LLM API calls in normal unit test runs. |
+| **纯单元测试（无外部 I/O，毫秒级运行）** | 核心业务规则、状态机流转、计费/权限判断、解析器、边界输入（空值、非法格式、超大值、并发冲突）和报错分支。 | 测简单的字段读取/赋值、测语言内置语法、或者把被测函数依赖全 mock 后去断言“mock 确实返回了刚才写死的假值”。 |
+| **边界集成测试（测真实接缝）** | 真实的数据库读写与迁移（用临时 SQLite 文件或本地测试 PostgreSQL）、真实 HTTP 路由校验与鉴权拦截、真实 CLI 子进程命令行入参/输出/退出码。 | 写数据库查询测试时把数据库执行层整个 mock 掉（这种测试哪怕 SQL 写错也能绿）。 |
+| **Bug 回归测试（修 Bug 铁律）** | **每修一个 Bug，先写一条能稳定复现这个 Bug 的失败测试**，改完代码看它变绿，防止以后再犯。 | 肉眼改完 Bug 觉得没问题就直接提交，不留回归测试。 |
+| **AI / 外部接口测试** | 用录制好的本地固定样本（fixture）或假 HTTP 传输层，离线验证提示词组装、JSON 结构化解析、超时重试和兜底降级分支。 | 在常规单测里频繁调真实付费外部接口，导致测试又慢又随机失败。 |
 
-## 2. Anti-Mock-Slop Checklist
-Before finishing any test file, ask:
-1. *If I intentionally break a critical branch in production code, will at least one test actually fail?*
-2. *Are we testing observable **behavior & contracts** rather than private helper call counts?*
-3. *Did we test **failure/rejection paths** (unauthorized access, invalid input, missing resource, duplicate idempotency key, timeout), not just the happy path?*
-4. *Do all tests run deterministically offline in seconds with a single command?*
+## 二、提交测试前自查 4 句话
+1. 如果我故意把业务代码里最关键的一个 `if` 判断改反，现在这套测试会不会立刻报错？
+2. 测试断言的是**外部可见的结果和契约**，而不是死盯某个内部私有函数被调用了几次？
+3. 除了“一切正常”的流程，有没有测**失败路径**（没权限、参数错、数据不存在、重复提交、超时）？
+4. 所有核心测试能不能用**一条命令在本地离线稳定跑完**？

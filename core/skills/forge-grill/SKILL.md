@@ -1,73 +1,65 @@
 ---
 name: forge-grill
 description: >-
-  Run an adaptive, dependency-frontier engineering interview before designing or
-  coding a 0-to-1 project or major redesign. Asks all currently unblocked
-  One-Way Door questions per round (no artificial cap) grouped by topic, defers
-  dependent follow-ups to the next round, always puts the recommended option
-  first, explains technical jargon in plain language, and records minor defaults
-  in an Assumptions Ledger.
+  在从 0 到 1 启动新项目、或做大架构重构之前使用。先过滤用户已经说清的内容和低成本细节，再对照场景清单找出高返工风险的未决问题；按“前后依赖关系”分轮提问（单轮不限制题数），每题把最合适的推荐方案放在 A 项，所有专业术语随文用大白话解释，并把常规默认项放进假设账本，帮用户快速拍板且不漏坑。
 ---
 
-# Forge Grill — Dependency-Frontier & Human-Friendly Interview
+# forge-grill — 分轮次、说人话的需求与架构访谈
 
-## Core Philosophy
-Think like a **Principal Engineer partnering with a human builder**:
-- **Zero blind spots, zero filler**: Never drop an important high-rework question just to fit an artificial quota, AND never waste time asking about settled preferences or trivial reversible details.
-- **Dependency-driven rounds (not arbitrary batches)**: Split across rounds *strictly* because Round `N+1` depends on the user's choices in Round `N`.
-- **Radical clarity (说人话)**: Frame decisions around concrete user scenarios and real-world consequences. Every technical term or acronym MUST carry a plain-language explanation.
-- **No stack dogma**: SQLite vs. PostgreSQL, monolith vs. workers, SSR vs. SPA — evaluate objectively against *this project's* actual scenario.
+## 核心目标
+在动笔写架构和代码之前，像一位经验丰富的技术负责人那样帮用户把**选错后返工代价高的问题**提前想全、问透；同时做到**不拿用户早懂的小事烦人、不堆专业黑话让人费解**。
 
-## Step 1: Calibrate Context & Classify Decisions
-Inspect the user's prompt plus any existing repo files (`.forge/constitution.md`, `README.md`, manifests, existing code). Classify every decision point into 3 buckets:
+## 执行步骤（严格按先后顺序）
 
-1. **Settled** (explicitly stated by user or already fixed by existing repo) → **DO NOT ASK.**
-2. **Two-Way Door** (cheap to change later: naming, minor UI details, internal helper style) → **DO NOT ASK; record sensible defaults in the Assumptions Ledger.**
-3. **One-Way Door** (high rework cost / scenario-defining: storage & concurrency fit, data ownership, core workflows, auth/tenancy isolation, external contracts, failure/consistency semantics, deployment constraints, explicit Non-Goals) → **Place into the Dependency Frontier tree.**
+### 第 1 步：先消化已有信息，把决策分三类
+动嘴提问前，先完整阅读用户的输入以及仓库里已有文件（如 `.forge/constitution.md`、`README.md`、已有代码）。把每个涉及的设计点分到下面三类：
+1. **已明确项**（用户已经说清，或仓库现状已经固定）：**绝不重复提问**。
+2. **低代价可逆项**（以后随时能改、改造成本很低，如变量命名、局部样式、普通辅助函数写法）：**不要占提问名额**，直接给出合理默认方案，写进末尾的《默认假设账本》。
+3. **高代价关键决策**（以后推倒重来代价很大，例如：使用形态与并发量、存储选型、核心业务边界、权限与隔离方式、外部接口契约、交付分发与升级方式、明确不做的范围）：**进入下一步的依赖分层提问**。
 
-## Step 2: Scenario Blind-Spot Scan
-Load ONLY the relevant checklist(s) in `./references/` to catch hidden One-Way Door traps:
-- Backend / API / Data Service → [checklist-backend.md](./references/checklist-backend.md)
-- Fullstack Web / SaaS → [checklist-webapp.md](./references/checklist-webapp.md)
-- AI / LLM / Agent App → [checklist-ai-agent.md](./references/checklist-ai-agent.md)
-- CLI / Desktop / Local System Tool → [checklist-cli-system.md](./references/checklist-cli-system.md)
+### 第 2 步：对照场景清单查漏补缺
+根据当前项目形态，只读取 `./references/` 下对应的盲区检查清单（可多选），对照找出“高风险但用户还没提”的问题：
+- 后端接口 / 数据服务 → [checklist-backend.md](./references/checklist-backend.md)
+- 前端 Web / 全栈 SaaS → [checklist-webapp.md](./references/checklist-webapp.md)
+- AI / 大模型 / Agent 应用 → [checklist-ai-agent.md](./references/checklist-ai-agent.md)
+- 命令行工具 / 桌面端 / 本机系统工具 → [checklist-cli-system.md](./references/checklist-cli-system.md)
 
-## Step 3: Build Rounds by Dependency Frontier (No Artificial Per-Round Cap)
-- **Current Round (The Frontier)**: Include **ALL** unanswered One-Way Door questions whose prerequisites are ALREADY known right now — whether that is 2 questions for a tiny utility or 10+ questions for a full product.
-- **Withhold Dependent Follow-Ups**: NEVER ask a downstream question whose options depend on an unsettled upstream question (e.g., do NOT ask about PostgreSQL multi-tenant isolation or offline sync conflict resolution until Round 1 settles whether this is a local single-user app or a multi-user cloud service).
-- **Group When Many**: If a round has 5+ questions, organize them under 2–4 clean topic headings (e.g., `产品与边界` / `数据与存储` / `安全与部署`) using continuous numbering (`1, 2, 3...`).
-- **Iterate Only If Needed**: After the user replies, check whether their choices unlocked new downstream One-Way Doors. If yes, run Round `N+1` containing only the newly unlocked frontier questions; if no, converge immediately.
+### 第 3 步：按“前置依赖”分轮提问（单轮不限题数）
+- **当前轮（本层所有无前置阻塞的问题）**：把所有**前提条件已经满足**的高代价问题一次性全部问出，**不要为了凑“3~5 题”人为删减关键问题，也不要把互相独立的问题硬拖成好几轮**。
+- **留到下一轮的问题**：如果某个问题的前提还没定，**绝对不要提前问**（例如：第 1 轮还没确定是“单机本地工具”还是“多人云端服务”，就不要在第 1 轮问“多租户数据怎么隔离”或“云端部署在哪”）。等用户回复第 1 轮后，第 2 轮只追问刚刚解锁的下游问题。
+- **题多时自动分组**：如果本轮问题达到 5 个及以上，按 2~4 个清晰主题分组（例如 `使用形态与范围`、`数据与存储`、`发布与升级`），但题号保持连续（`1, 2, 3...`），方便用户扫一眼就能批量回答。
 
-## Step 4: Mandatory Question Formatting & Plain-Language Rules
-Every question MUST follow these 4 rules:
-1. **Recommended Option ALWAYS First (`A (推荐)`)**: Place the single best-fit option for *this scenario* at position `A` so the user can accept defaults effortlessly.
-2. **Explain Why It Matters (1 line)**: State the concrete risk or rework cost if chosen poorly.
-3. **Explain Technical Jargon Inline**: Whenever a technical term appears (e.g., `WAL 模式`, `幂等性`, `多租户隔离`, `乐观锁`, `RBAC`, `SSE vs WebSocket`, `软删除`, `Outbox`), immediately add a short plain-language explanation or concrete analogy so the user never has to guess what a term means.
-4. **Concrete Trade-Offs Per Option**: Each option briefly states *what it is in plain words + when it fits + main trade-off*.
+### 第 4 步：强制提问规范（好理解、好选择）
+每一道题都必须同时满足这 4 条要求：
+1. **推荐方案永远放第一位 `A（推荐）`**：结合当前场景，把最稳妥、最合适的选择放在 `A`。
+2. **用大白话说明影响**：用 1 句话讲清楚“为什么现在必须定下来、如果选错后面会多麻烦”。
+3. **遇到专业术语必须随文解释**：只要出现技术术语或英文缩写（如 `WAL 模式`、`幂等性`、`多租户隔离`、`乐观锁`、`RBAC`、`SSE / WebSocket`、`软删除`、`Homebrew Tap`、`交叉编译`），必须立刻用括号给出通俗解释或具体例子，绝不甩术语墙。
+4. **每个选项写清“是什么 + 适合什么情况 + 代价”**：让用户看完选项就能做决定，不用反过来查资料。
 
-### Output Template
+#### 标准输出格式
 ```markdown
-## Round N — 需拍板的关键决策（按依赖分层）
+## 第 N 轮确认 — 需要你拍板的关键决策
 
-### [主题分类，如：使用形态与数据存储]
-**1. [用通俗语言描述决策点]**
-- *为什么现在要定*：[一句话说明选错后的返工代价；如含术语，直接括号解释，如：幂等性（同一请求因网络抖动重复发两次时，不会重复扣款或建重复数据）]
-- **A（推荐）**：[推荐方案人话描述] — [最适合当前场景的理由；主要局限]
-- **B**：[备选方案人话描述] — [适合什么情况；代价]
-- **C**：[其他可行方案] — [适合什么情况；代价]
+### [主题名，例如：数据存储与运行方式]
+**1. [用大白话直接描述要定的问题]**
+- *为什么现在要定*：[1 句话说清后果；如含术语直接括号解释，例如：幂等性（网络卡顿导致同一个提交请求发了两次时，系统能识别出来，不会重复扣费或写出两条重复数据）]
+- **A（推荐）**：[推荐方案通俗说明] — 最贴合当前场景的理由；主要局限
+- **B**：[备选方案通俗说明] — 适合什么情况；主要代价
+- **C**：[其他方案] — 适合什么情况；主要代价
 
 **2. ...**
 
 ---
 
-## 默认假设账本（无异议无需回复，直接生效）
-- [假设 1：例如首期 Non-Goals、常规工程默认项]
-- [假设 2：...]
+## 默认假设账本（你没意见就无需回复，直接按这些默认项执行）
+- [默认项 1：例如首期明确不做的范围]
+- [默认项 2：例如常规工程默认习惯]
 
-> **快答提示**：全部采纳推荐请直接回复 `全A`；只需改个别项可回复如 `2B 5改用本地SQLite，其余A`；有疑问随时追问任意项。
+> **快捷回复**：如果都赞同推荐项，直接回 `全A`；只改其中几项可回如 `2B 6改用本地SQLite，其余A`；任何问题觉得没讲明白随时追问。
 ```
 
-## Step 5: Convergence & Handoff
-Stop grilling as soon as the dependency frontier is empty (all One-Way Doors settled):
-1. Summarize the aligned **Scenario Profile**, **Core Scope**, **Explicit Non-Goals**, **Locked Decisions**, and **Accepted Assumptions**.
-2. Proceed directly into **`forge-architect`** to produce the concrete architecture blueprint, Directory Ownership Table, and ADRs.
+### 第 5 步：收敛交接与检查扩展插槽
+当所有依赖层级的高代价问题都敲定后，停止追问：
+1. 用简洁清单汇总已确认的：**真实使用场景、核心功能范围、明确不做的事项、关键决策结果、已生效的默认假设**。
+2. 查看项目 `.forge/pipeline.toml`（若无则查看全局 `core/pipeline.toml`）的 `after_grill` 插槽，若挂载了扩展 Skill 则提示用户按需执行。
+3. 顺畅进入下一阶段 **`forge-architect`**，开始输出具体架构方案与技术选型。

@@ -1,14 +1,17 @@
-# One-Way Door Checklist: CLI / Developer / System Tool
+# 场景盲区检查清单：命令行工具、桌面端与本机系统工具
 
-Scan for gaps NOT already answered by user prompt or `.forge/constitution.md`:
+排查以下高代价问题——**只把用户没提过、且跟当前项目真正相关的项**纳入提问：
 
-1. **Distribution & Runtime Footprint**
-   - Target OSes (macOS, Linux, Windows), packaging (pip/uv, npm, single Go binary, Homebrew), startup latency target?
-2. **Command Surface & Machine Readability**
-   - Subcommand grammar, exit codes, `--json` output mode, stdin/stdout piping, interactive TTY vs. non-interactive CI mode?
-3. **Config & State Persistence**
-   - Config hierarchy (CLI flags > env vars > project config > `~/.config/`), file locking, atomic writes, opt-in boundaries?
-4. **Safety, Dry-Run & Idempotency**
-   - Destructive operations require `--dry-run`, backups, or explicit `--force`; repeated runs must be idempotent.
-5. **Extensibility & Integration**
-   - Plugin/hook points, shell completion, error diagnostics (`doctor` subcommand).
+1. **运行平台与分发方式（极容易被漏问！）**
+   - 需要支持哪些系统（仅 macOS Apple Silicon、还是同时支持 macOS Intel / Linux / Windows）？
+   - 开发完打算怎么让别人（或自己的其他机器）安装？
+     - 例如：**GitHub Actions 自动跨平台编译发 Release** + **一键安装脚本（`curl | sh`）** / **Homebrew 安装** / `uv tool` / 桌面端安装包。
+2. **版本升级体验**
+   - 需不需要内置升级能力（例如运行 `<tool> upgrade` 自动检查 GitHub 最新版本并原地更新，或由 Homebrew 统一管理升级）？
+3. **本机数据与配置文件位置**
+   - 配置文件、缓存和本地数据放哪里（遵循系统规范如 `~/.config/<tool>/`，避免把文件乱塞在当前工作目录）？
+   - 本地数据是极简配置文件（TOML/JSON），还是需要查询检索（SQLite 开启 WAL 模式即可零运维运行）？
+4. **交互模式与脚本集成**
+   - 主要是人手动在终端敲命令，还是会被其他脚本/AI 调用？如果会被脚本调用，必须规划好稳定的退出码、`--json` 机器可读输出、以及不卡死的非交互参数。
+5. **高风险操作保护**
+   - 如果工具会修改或删除用户本地文件/配置，是否需要标配 `--dry-run`（预演模式，只打印打算改什么而不真改）和自动备份机制？
