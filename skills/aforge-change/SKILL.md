@@ -18,9 +18,10 @@ description: >-
 | **L2 — 架构级演进 / 破坏性重构** | 更换存储引擎（如 SQLite 升 PostgreSQL）、破坏性接口升级、新增多租户/鉴权体系、拆分核心模块 | 先走 **`aforge-grill`**（重点确认兼容性与数据迁移方案）→ **`aforge-architect`**（新增架构决策文档并更新架构图）→ **`aforge-build`** → **`aforge-review`** → 归档。 |
 
 ## L0 快速修复流程（不搞形式主义）
-1. 先写一条**能稳定复现当前 Bug 的失败测试**，运行确认它确实复现了问题。
+1. 先写一条**能稳定复现当前 Bug 的失败测试**，运行确认它确实复现了问题（若是先写修复后补测，必须确认在无修复时该测试确实失败）。
 2. 做出最小、最干净的代码修复，跑通复现测试及全量测试套件。
-3. 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`aforge-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
+3. **3 次试修熔断与踩坑备忘**：如果同一个 Bug 连续试修 2~3 次仍无法解决，或每次修改都在别处冒出新问题，**立刻停手不要试第 4 个补丁**——这通常是底层架构或共享状态耦合的问题，直接升级为 L1/L2 与用户重新梳理方案。若修完的是一次隐蔽根因 Bug，可顺手在 `.agent-forge/constitution.md` 末尾（或 `.agent-forge/pitfalls.md`）记 1~2 行踩坑原因，防止新会话重复踩坑。
+4. 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`aforge-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
 
 ## 第 2 步：精准读取上下文与轻量增量设计（L1 / L2）
 1. **只读相关上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`（不要把无关模块和历史归档全塞进上下文）。

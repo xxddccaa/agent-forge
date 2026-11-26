@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agent-forge 开发链路与数据流向全景图</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #93c5fd;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #6ee7b7;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fda4af;
+
+      --slate: #475569;
+      --slate-bg: #f1f5f9;
+      --slate-border: #cbd5e1;
+
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .nav-pill.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card .k {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .v {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .d {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 24px;
+      height: 0;
+      border-top: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .legend-line.write { border-color: var(--green); }
+    .legend-line.read { border-color: var(--blue); border-top-style: dashed; }
+    .legend-line.slot { border-color: var(--amber); border-top-style: dotted; border-top-width: 2.5px; }
+    .legend-line.flow { border-color: var(--slate); }
+
+    /* Interactive Workspace (Diagram + Inspector) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      min-height: 520px;
+    }
+
+    .diagram-area {
+      padding: 16px;
+      background:
+        radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 18px 18px;
+      background-color: #fcfdff;
+      overflow-x: auto;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .diagram-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-left: auto;
+      align-self: center;
+    }
+
+    .svg-panel {
+      display: none;
+    }
+
+    .svg-panel.active {
+      display: block;
+    }
+
+    svg.flow-svg {
+      width: 100%;
+      min-width: 860px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Interactive SVG Node States */
+    .svg-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .svg-node:hover rect.node-box,
+    .svg-node.selected rect.node-box {
+      stroke-width: 2.5px;
+      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.18));
+    }
+
+    .svg-node.selected rect.node-box {
+      stroke: #0f172a !important;
+    }
+
+    .svg-dimmed {
+      opacity: 0.25;
+    }
+
+    /* Inspector Sidebar */
+    .inspector {
+      padding: 18px 20px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .badge-skill { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .badge-store { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+    .badge-slot  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge-tool  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+
+    .inspector h3 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .inspector .lead {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .io-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfd;
+    }
+
+    .io-block h4 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .io-block ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .io-block li + li {
+      margin-top: 4px;
+    }
+
+    .reset-btn {
+      margin-top: auto;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    /* Data Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-muted);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin: 1px 2px 1px 0;
+    }
+
+    .tag-blue   { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+    .tag-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+    .tag-green  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .tag-amber  { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+
+    /* Skill Reference Cards */
+    .skill-grid {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .skill-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fcfdff;
+    }
+
+    .skill-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .skill-card-head .title {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .skill-card p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .skill-kv {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 4px 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .skill-kv .k {
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 8px 0 24px;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .diagram-area {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .summary-grid,
+      .skill-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>agent-forge 链路与数据流向图</h1>
+        <span class="subtitle">8 个核心 Skill · 两套仓库边界 · 零外部依赖</span>
+      </div>
+      <nav class="nav-pills">
+        <a class="nav-pill active" href="#diagrams">交互流程图</a>
+        <a class="nav-pill" href="#data-matrix">数据落盘矩阵</a>
+        <a class="nav-pill" href="#skill-cards">8 个 Skill 速查</a>
+        <a class="nav-pill" href="#repo-boundary">仓库隔离边界</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4 Key Facts -->
+    <section class="summary-grid" aria-label="核心结构">
+      <div class="summary-card">
+        <div class="k">1. 工具仓与项目仓分离</div>
+        <div class="v">全局装 Skill · 项目存状态</div>
+        <p class="d"><code>agent-forge</code> 只放指令和安装脚本；每个业务项目自己的 <code>.agent-forge/</code> 独立存架构、决策和进度。</p>
+      </div>
+      <div class="summary-card">
+        <div class="k">2. 从 0 到 1 主线</div>
+        <div class="v">建档 → 访谈 → 架构 → 开发 → 评审 → 发布</div>
+        <p class="d">前一步的输出就是下一步的输入契约，避免没想清就开始写代码或中途偷偷换架构。</p>
+      </div>
+      <div class="summary-card">
+        <div class="k">3. 上线后 1→N 分流</div>
+        <div class="v">L0 快修 / L1 增量 / L2 演进</div>
+        <p class="d">小 Bug 不写文档直接修；常规/大改动先写 <code>changes/active/</code>，收尾回写 <code>specs/</code> 再归档防脱节。</p>
+      </div>
+      <div class="summary-card">
+        <div class="k">4. 横切控制与扩展</div>
+        <div class="v">aforge-plain + pipeline.toml</div>
+        <p class="d"><code>aforge-plain</code> 管表达风格（可常驻全局）；<code>pipeline.toml</code> 提供 7 个插槽挂载 <code>custom-skills/</code>。</p>
+      </div>
+    </section>
+
+    <!-- Interactive Diagrams Section -->
+    <section class="section" id="diagrams">
+      <div class="section-head">
+        <div>
+          <h2>开发链路与数据流交互图</h2>
+          <p>切换下方 4 张视图查看不同粒度；点击图中任意节点，右侧面板会显示它读什么、做什么、把数据写到哪里。</p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="legend-line flow"></i>阶段流转</span>
+          <span class="legend-item"><i class="legend-line write"></i>写入/更新文件</span>
+          <span class="legend-item"><i class="legend-line read"></i>读取参考/真相</span>
+          <span class="legend-item"><i class="legend-line slot"></i>pipeline.toml 插槽</span>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="diagram-area">
+          <div class="diagram-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="overview">1. 全局全景图（安装 + 双主线）</button>
+            <button class="tab-btn" data-tab="zero-to-one">2. 0→1 新建与文件数据流</button>
+            <button class="tab-btn" data-tab="change-flow">3. 1→N 迭代分流与归档闭环</button>
+            <button class="tab-btn" data-tab="install-slots">4. 三端挂载与插槽扩展</button>
+            <span class="diagram-hint">提示：点击任意方框查看读写明细</span>
+          </div>
+
+          <!-- TAB 1: Overview -->
+          <div class="svg-panel active" id="panel-overview">
+            <svg class="flow-svg" viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="arr-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+                <marker id="arr-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+                <marker id="arr-slot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+              </defs>
+
+              <!-- Zone Backgrounds -->
+              <rect x="14" y="14" width="952" height="114" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="5 4" />
+              <text x="28" y="34" font-size="12" font-weight="700" fill="#475569">第 0 层：工具仓库安装与全局横切（一次挂载，跨项目复用）</text>
+
+              <rect x="14" y="142" width="952" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="28" y="164" font-size="12" font-weight="700" fill="#0f172a">主线 A：从 0 到 1 启动新项目（严格按依赖顺序收敛）</text>
+
+              <rect x="14" y="324" width="952" height="112" rx="10" fill="#f5f3ff" stroke="#c4b5fd" />
+              <text x="28" y="345" font-size="12" font-weight="700" fill="#6d28d9">项目内真相区：目标业务仓库的 .agent-forge/ 目录（承上启下，所有 Skill 读写同一份事实）</text>
+
+              <rect x="14" y="450" width="952" height="96" rx="10" fill="#fffbeb" stroke="#fcd34d" />
+              <text x="28" y="471" font-size="12" font-weight="700" fill="#b45309">主线 B：上线后 1 → N 长期迭代（用 /aforge-change 自动分流大小改动）</text>
+
+              <!-- Layer 0 Nodes -->
+              <g class="svg-node" data-id="repo-install">
+                <rect class="node-box" x="28" y="48" width="220" height="64" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+                <text x="138" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">agent-forge / install.sh</text>
+                <text x="138" y="92" text-anchor="middle" font-size="11.5" fill="#475569">软链 8 个 Skill + custom-skills/</text>
+              </g>
+
+              <g class="svg-node" data-id="agent-hosts">
+                <rect class="node-box" x="308" y="48" width="270" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+                <text x="443" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">三端 AI 运行环境</text>
+                <text x="443" y="91" text-anchor="middle" font-size="11.5" fill="#047857">Antigravity · Claude Code · Codex CLI</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-plain">
+                <rect class="node-box" x="638" y="48" width="312" height="64" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
+                <text x="794" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">/aforge-plain（去 AI 味规则）</text>
+                <text x="794" y="91" text-anchor="middle" font-size="11.5" fill="#475569">按需改写文档 或 写入全局规则永久生效</text>
+              </g>
+
+              <path d="M 248 80 L 306 80" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#arr-write)" />
+              <text x="277" y="73" text-anchor="middle" font-size="10.5" fill="#059669">软链</text>
+              <path d="M 638 80 L 580 80" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-flow)" />
+              <text x="609" y="73" text-anchor="middle" font-size="10.5" fill="#475569">约束</text>
+
+              <!-- Layer 1: 0->1 Chain -->
+              <g class="svg-node" data-id="aforge-init">
+                <rect class="node-box" x="28" y="184" width="136" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
+                <text x="96" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">1. aforge-init</text>
+                <text x="96" y="229" text-anchor="middle" font-size="11" fill="#334155">扫描现状建目录</text>
+                <text x="96" y="244" text-anchor="middle" font-size="11" fill="#334155">写 AGENTS.md 入口</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-grill">
+                <rect class="node-box" x="186" y="184" width="136" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
+                <text x="254" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">2. aforge-grill</text>
+                <text x="254" y="229" text-anchor="middle" font-size="11" fill="#334155">按依赖分轮访谈</text>
+                <text x="254" y="244" text-anchor="middle" font-size="11" fill="#334155">推荐A + 默认账本</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-architect">
+                <rect class="node-box" x="344" y="184" width="144" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
+                <text x="416" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">3. aforge-architect</text>
+                <text x="416" y="229" text-anchor="middle" font-size="11" fill="#334155">核实版本与选型</text>
+                <text x="416" y="244" text-anchor="middle" font-size="11" fill="#334155">写架构/表/职责表</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-build">
+                <rect class="node-box" x="510" y="184" width="136" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+                <text x="578" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">4. aforge-build</text>
+                <text x="578" y="229" text-anchor="middle" font-size="11" fill="#334155">最小骨架跑通后</text>
+                <text x="578" y="244" text-anchor="middle" font-size="11" fill="#334155">闭环先测后写</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-review">
+                <rect class="node-box" x="668" y="184" width="136" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
+                <text x="736" y="210" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">5. aforge-review</text>
+                <text x="736" y="229" text-anchor="middle" font-size="11" fill="#334155">独立体检 / 互审包</text>
+                <text x="736" y="244" text-anchor="middle" font-size="11" fill="#334155">核验外部意见再改</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-release">
+                <rect class="node-box" x="826" y="184" width="126" height="72" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+                <text x="889" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">6. aforge-release</text>
+                <text x="889" y="229" text-anchor="middle" font-size="11" fill="#334155">CI 编译/校验和</text>
+                <text x="889" y="244" text-anchor="middle" font-size="11" fill="#334155">安装脚本/Docker</text>
+              </g>
+
+              <!-- 0->1 Horizontal Arrows -->
+              <path d="M 164 220 L 184 220" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 322 220 L 342 220" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 488 220 L 508 220" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 646 220 L 666 220" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 804 220 L 824 220" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arr-flow)" />
+
+              <!-- Pipeline Slot Callouts between nodes -->
+              <text x="254" y="274" text-anchor="middle" font-size="10.5" fill="#d97706">插槽: before_grill / after_grill</text>
+              <text x="416" y="274" text-anchor="middle" font-size="10.5" fill="#d97706">插槽: after_architect</text>
+              <text x="578" y="274" text-anchor="middle" font-size="10.5" fill="#d97706">插槽: after_build</text>
+              <text x="889" y="274" text-anchor="middle" font-size="10.5" fill="#d97706">before_release / after_release</text>
+
+              <!-- Layer 2: .agent-forge Truth Store -->
+              <g class="svg-node" data-id="store-state">
+                <rect class="node-box" x="28" y="362" width="166" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="111" y="385" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">STATE.md + constitution</text>
+                <text x="111" y="404" text-anchor="middle" font-size="10.5" fill="#475569">阶段进度 · 原则 · AGENTS</text>
+              </g>
+
+              <g class="svg-node" data-id="store-specs">
+                <rect class="node-box" x="218" y="362" width="236" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="336" y="385" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">specs/（架构 · 数据 · 模块）</text>
+                <text x="336" y="404" text-anchor="middle" font-size="10.5" fill="#475569">目录职责表 · 表结构 · 模块长期规则</text>
+              </g>
+
+              <g class="svg-node" data-id="store-decisions">
+                <rect class="node-box" x="478" y="362" width="176" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="566" y="385" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">decisions/0001-*.md</text>
+                <text x="566" y="404" text-anchor="middle" font-size="10.5" fill="#475569">只追加：前提/选型/排除项/重评</text>
+              </g>
+
+              <g class="svg-node" data-id="store-changes">
+                <rect class="node-box" x="678" y="362" width="272" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="814" y="385" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">changes/active/ → changes/archive/</text>
+                <text x="814" y="404" text-anchor="middle" font-size="10.5" fill="#475569">增量设计三件套 · 验证完归档并回写 specs/</text>
+              </g>
+
+              <!-- Data arrows between 0->1 and Truth Store -->
+              <path d="M 96 256 L 96 360" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-write)" />
+              <path d="M 380 256 L 340 360" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-write)" />
+              <path d="M 444 256 L 540 360" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-write)" />
+              <path d="M 556 256 L 420 360" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-read)" />
+              <path d="M 716 256 L 590 360" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-read)" />
+
+              <!-- Layer 3: 1->N Change Chain -->
+              <g class="svg-node" data-id="aforge-change">
+                <rect class="node-box" x="28" y="484" width="210" height="50" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.6" />
+                <text x="133" y="505" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">/aforge-change 分级入口</text>
+                <text x="133" y="523" text-anchor="middle" font-size="11" fill="#475569">先判改动量级：L0 / L1 / L2</text>
+              </g>
+
+              <g class="svg-node" data-id="change-l0">
+                <rect class="node-box" x="274" y="484" width="206" height="50" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="377" y="505" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">L0 快速修复</text>
+                <text x="377" y="523" text-anchor="middle" font-size="10.5" fill="#475569">复现测试→修复→after_bugfix</text>
+              </g>
+
+              <g class="svg-node" data-id="change-l1">
+                <rect class="node-box" x="504" y="484" width="218" height="50" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="613" y="505" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">L1 常规增量 / 局部重构</text>
+                <text x="613" y="523" text-anchor="middle" font-size="10.5" fill="#475569">active 写三件套→build→回写并归档</text>
+              </g>
+
+              <g class="svg-node" data-id="change-l2">
+                <rect class="node-box" x="746" y="484" width="204" height="50" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5" />
+                <text x="848" y="505" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">L2 架构级演进</text>
+                <text x="848" y="523" text-anchor="middle" font-size="9.5" fill="#475569">grill→architect→build→review→归档</text>
+              </g>
+
+              <path d="M 238 509 L 272 509" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 238 500 Q 380 464 502 500" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#arr-flow)" />
+              <path d="M 238 492 Q 520 452 744 495" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-flow)" />
+
+              <!-- Change <-> Truth Store arrows -->
+              <path d="M 613 484 L 740 422" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arr-write)" />
+              <path d="M 848 484 L 848 422" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arr-write)" />
+            </svg>
+          </div>
+
+          <!-- TAB 2: 0->1 Data Flow -->
+          <div class="svg-panel" id="panel-zero-to-one">
+            <svg class="flow-svg" viewBox="0 0 980 570" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="z-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="z-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+                <marker id="z-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+              </defs>
+
+              <!-- 3 Swimlanes -->
+              <rect x="14" y="14" width="952" height="128" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="28" y="34" font-size="12" font-weight="700" fill="#475569">泳道 1：本仓技能与参考手册（只读知识源：skills/aforge-*/references/）</text>
+
+              <rect x="14" y="156" width="952" height="154" rx="10" fill="#eff6ff" stroke="#93c5fd" />
+              <text x="28" y="176" font-size="12" font-weight="700" fill="#1e40af">泳道 2：AI 执行阶段（按依赖顺次流转，每步都有“人拍板”卡点）</text>
+
+              <rect x="14" y="324" width="952" height="232" rx="10" fill="#ecfdf5" stroke="#6ee7b7" />
+              <text x="28" y="345" font-size="12" font-weight="700" fill="#065f46">泳道 3：数据落盘去向（目标项目内的 .agent-forge/、业务代码与交付产物）</text>
+
+              <!-- Lane 1: References -->
+              <g class="svg-node" data-id="ref-grill">
+                <rect class="node-box" x="180" y="48" width="150" height="76" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+                <text x="255" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">4 份场景盲区清单</text>
+                <text x="255" y="88" text-anchor="middle" font-size="10.5" fill="#475569">backend / webapp</text>
+                <text x="255" y="103" text-anchor="middle" font-size="10.5" fill="#475569">ai-agent / cli-system</text>
+              </g>
+
+              <g class="svg-node" data-id="ref-arch">
+                <rect class="node-box" x="350" y="48" width="166" height="76" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+                <text x="433" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">5 份选型与自查手册</text>
+                <text x="433" y="88" text-anchor="middle" font-size="10.5" fill="#475569">proven-stacks (10 场景)</text>
+                <text x="433" y="103" text-anchor="middle" font-size="10.5" fill="#475569">存储/架构/测试矩阵 + 自查</text>
+              </g>
+
+              <g class="svg-node" data-id="ref-build">
+                <rect class="node-box" x="536" y="48" width="136" height="76" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+                <text x="604" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">red-flags.md</text>
+                <text x="604" y="90" text-anchor="middle" font-size="10.5" fill="#475569">避坑红线清单</text>
+                <text x="604" y="105" text-anchor="middle" font-size="10.5" fill="#475569">防伪造测试/改架构</text>
+              </g>
+
+              <g class="svg-node" data-id="ref-release">
+                <rect class="node-box" x="816" y="48" width="136" height="76" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+                <text x="884" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">release-patterns.md</text>
+                <text x="884" y="90" text-anchor="middle" font-size="10.5" fill="#475569">GoReleaser / Docker</text>
+                <text x="884" y="105" text-anchor="middle" font-size="10.5" fill="#475569">Homebrew / 自升级</text>
+              </g>
+
+              <!-- Lane 2: Execution Stages -->
+              <g class="svg-node" data-id="aforge-init">
+                <rect class="node-box" x="28" y="196" width="132" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+                <text x="94" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-init</text>
+                <text x="94" y="240" text-anchor="middle" font-size="11" fill="#334155">1. 查是否已有目录</text>
+                <text x="94" y="256" text-anchor="middle" font-size="11" fill="#334155">2. 建基础骨架文档</text>
+                <text x="94" y="272" text-anchor="middle" font-size="11" fill="#334155">3. 判新项目/老项目</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-grill">
+                <rect class="node-box" x="182" y="196" width="146" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+                <text x="255" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-grill</text>
+                <text x="255" y="236" text-anchor="middle" font-size="10.5" fill="#334155">0轮问切口 / 容许Spike</text>
+                <text x="255" y="253" text-anchor="middle" font-size="10.5" fill="#334155">按前置依赖分轮 A/B/C</text>
+                <text x="255" y="270" text-anchor="middle" font-size="10.5" fill="#2563eb">用户确认 → 交接摘要</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-architect">
+                <rect class="node-box" x="350" y="196" width="166" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+                <text x="433" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">aforge-architect</text>
+                <text x="433" y="236" text-anchor="middle" font-size="10.5" fill="#334155">核实版本 + 跨文档一致</text>
+                <text x="433" y="253" text-anchor="middle" font-size="10.5" fill="#334155">定目录职责表与数据模型</text>
+                <text x="433" y="270" text-anchor="middle" font-size="10.5" fill="#2563eb">用户拍板 → STATE【已确认】</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-build">
+                <rect class="node-box" x="536" y="196" width="136" height="90" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+                <text x="604" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-build</text>
+                <text x="604" y="236" text-anchor="middle" font-size="10.5" fill="#334155">分支/骨架 → 先测后写</text>
+                <text x="604" y="253" text-anchor="middle" font-size="10.5" fill="#334155">只化简不改行为 + 提交</text>
+                <text x="604" y="270" text-anchor="middle" font-size="10.5" fill="#059669">实跑构建+测试退出码0</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-review">
+                <rect class="node-box" x="692" y="196" width="110" height="90" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+                <text x="747" y="218" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">aforge-review</text>
+                <text x="747" y="236" text-anchor="middle" font-size="10.5" fill="#334155">A: 7维+门禁扫描</text>
+                <text x="747" y="253" text-anchor="middle" font-size="10.5" fill="#334155">B: 跨AI包/CLI互审</text>
+                <text x="747" y="270" text-anchor="middle" font-size="10.5" fill="#334155">C: 核验外部意见</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-release">
+                <rect class="node-box" x="820" y="196" width="132" height="90" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+                <text x="886" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">aforge-release</text>
+                <text x="886" y="240" text-anchor="middle" font-size="11" fill="#334155">定交付形态与渠道</text>
+                <text x="886" y="256" text-anchor="middle" font-size="11" fill="#334155">配 CI/打包/安装脚本</text>
+                <text x="886" y="272" text-anchor="middle" font-size="11" fill="#059669">本地 dry-run 实测</text>
+              </g>
+
+              <!-- Read arrows from Lane 1 to Lane 2 -->
+              <path d="M 255 124 L 255 194" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <path d="M 433 124 L 433 194" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <path d="M 604 124 L 604 194" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <path d="M 884 124 L 884 194" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+
+              <!-- Flow arrows across Lane 2 -->
+              <path d="M 160 241 L 180 241" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#z-flow)" />
+              <path d="M 328 241 L 348 241" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#z-flow)" />
+              <path d="M 516 241 L 534 241" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#z-flow)" />
+              <path d="M 672 241 L 690 241" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#z-flow)" />
+              <path d="M 802 241 L 818 241" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#z-flow)" />
+
+              <!-- Lane 3: Target Files -->
+              <g class="svg-node" data-id="store-state">
+                <rect class="node-box" x="28" y="366" width="166" height="82" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="111" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">入口与状态</text>
+                <text x="111" y="406" text-anchor="middle" font-size="11" fill="#334155">.agent-forge/STATE.md</text>
+                <text x="111" y="422" text-anchor="middle" font-size="11" fill="#334155">constitution.md</text>
+                <text x="111" y="438" text-anchor="middle" font-size="11" fill="#334155">AGENTS.md + CLAUDE.md</text>
+              </g>
+
+              <g class="svg-node" data-id="store-specs">
+                <rect class="node-box" x="220" y="366" width="218" height="82" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="329" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">架构与数据真相</text>
+                <text x="329" y="406" text-anchor="middle" font-size="10.5" fill="#334155">specs/architecture.md（职责表）</text>
+                <text x="329" y="422" text-anchor="middle" font-size="10.5" fill="#334155">specs/data-model.md</text>
+                <text x="329" y="438" text-anchor="middle" font-size="10.5" fill="#334155">specs/domains/&lt;模块&gt;.md</text>
+              </g>
+
+              <g class="svg-node" data-id="store-decisions">
+                <rect class="node-box" x="456" y="366" width="146" height="82" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="529" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">只追加决策账本</text>
+                <text x="529" y="408" text-anchor="middle" font-size="11" fill="#334155">decisions/0001-*.md</text>
+                <text x="529" y="425" text-anchor="middle" font-size="10.5" fill="#64748b">记录前提/选择/排除</text>
+                <text x="529" y="440" text-anchor="middle" font-size="10.5" fill="#64748b">build遇阻改选也写这</text>
+              </g>
+
+              <g class="svg-node" data-id="out-code">
+                <rect class="node-box" x="620" y="366" width="166" height="82" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+                <text x="703" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">代码与测试产物</text>
+                <text x="703" y="406" text-anchor="middle" font-size="11" fill="#334155">按职责表建的源码目录</text>
+                <text x="703" y="422" text-anchor="middle" font-size="11" fill="#334155">单测 / 集成测试 / 回归测试</text>
+                <text x="703" y="438" text-anchor="middle" font-size="11" fill="#334155">.env.example + 锁文件</text>
+              </g>
+
+              <g class="svg-node" data-id="out-release">
+                <rect class="node-box" x="804" y="366" width="148" height="82" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
+                <text x="878" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">发布与部署工程</text>
+                <text x="878" y="406" text-anchor="middle" font-size="10.5" fill="#334155">.github/workflows/ CI</text>
+                <text x="878" y="422" text-anchor="middle" font-size="10.5" fill="#334155">install.sh / Dockerfile</text>
+                <text x="878" y="438" text-anchor="middle" font-size="10.5" fill="#334155">SHA256SUMS + README</text>
+              </g>
+
+              <!-- Bottom note box inside Lane 3 -->
+              <rect x="28" y="468" width="924" height="72" rx="8" fill="#ffffff" stroke="#a7f3d0" />
+              <text x="44" y="492" font-size="12" font-weight="700" fill="#065f46">关键防线（数据往回走，防止文档和代码脱节）：</text>
+              <text x="44" y="512" font-size="11.5" fill="#334155">• architect 写完 specs/ 后把 STATE.md 标为【已确认】，build 必须先读职责表才能新建文件；开发遇阻改选型必须先停下来通知用户并追加 decisions/。</text>
+              <text x="44" y="530" font-size="11.5" fill="#334155">• review 会反向对照 specs/architecture.md 与真实 git diff，抓出偏离架构的代码和需要补回 specs/ 的文档同步项；模式 C 核实外部 AI 误报后才改源码。</text>
+
+              <!-- Arrows between Lane 2 and Lane 3 -->
+              <!-- init -> state -->
+              <path d="M 94 286 L 94 364" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#z-write)" />
+              <!-- grill reads constitution -->
+              <path d="M 164 364 L 220 288" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <!-- architect -> specs, decisions, state -->
+              <path d="M 400 286 L 340 364" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#z-write)" />
+              <path d="M 465 286 L 520 364" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#z-write)" />
+              <path d="M 370 286 L 160 364" stroke="#059669" stroke-width="1.4" fill="none" marker-end="url(#z-write)" />
+              <!-- build reads specs, writes code & decisions/state -->
+              <path d="M 420 364 L 560 288" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <path d="M 624 286 L 680 364" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#z-write)" />
+              <path d="M 580 286 L 545 364" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 3" fill="none" marker-end="url(#z-write)" />
+              <!-- review reads code & specs, writes fixes -->
+              <path d="M 730 364 L 744 288" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#z-read)" />
+              <path d="M 760 286 L 735 364" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#z-write)" />
+              <!-- release reads specs/decisions, writes release artifacts -->
+              <path d="M 886 286 L 886 364" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#z-write)" />
+            </svg>
+          </div>
+
+          <!-- TAB 3: 1->N Change Flow -->
+          <div class="svg-panel" id="panel-change-flow">
+            <svg class="flow-svg" viewBox="0 0 980 540" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="c-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+                <marker id="c-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+                <marker id="c-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                </marker>
+                <marker id="c-slot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+              </defs>
+
+              <!-- Entry -->
+              <g class="svg-node" data-id="aforge-change">
+                <rect class="node-box" x="28" y="210" width="176" height="96" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+                <text x="116" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">/aforge-change</text>
+                <text x="116" y="258" text-anchor="middle" font-size="11.5" fill="#334155">第 1 步：评估改动级别</text>
+                <text x="116" y="276" text-anchor="middle" font-size="11" fill="#475569">不改架构/接口 → L0</text>
+                <text x="116" y="292" text-anchor="middle" font-size="11" fill="#475569">常规增量 → L1 · 颠覆 → L2</text>
+              </g>
+
+              <!-- Row 1: L0 -->
+              <rect x="242" y="22" width="722" height="122" rx="10" fill="#ecfdf5" stroke="#a7f3d0" />
+              <text x="258" y="44" font-size="12" font-weight="700" fill="#065f46">L0 — 快速修复 / 微调（单点 Bug、文案、补测试：不建设计文档，直接改）</text>
+
+              <g class="svg-node" data-id="change-l0">
+                <rect class="node-box" x="260" y="60" width="188" height="68" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="354" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">1. 写稳定复现的失败测试</text>
+                <text x="354" y="104" text-anchor="middle" font-size="11" fill="#475569">先跑一次确认确实复现 Bug</text>
+              </g>
+
+              <g class="svg-node" data-id="change-l0">
+                <rect class="node-box" x="484" y="60" width="194" height="68" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="581" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">2. 最小修复 + 3次失败熔断</text>
+                <text x="581" y="104" text-anchor="middle" font-size="10.5" fill="#475569">全量测试 · 修不通升级架构排查</text>
+              </g>
+
+              <g class="svg-node" data-id="slot-after-bugfix">
+                <rect class="node-box" x="714" y="60" width="232" height="68" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+                <text x="830" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">3. pipeline: after_bugfix</text>
+                <text x="830" y="104" text-anchor="middle" font-size="11" fill="#b45309">全局默认 → aforge-review 互审</text>
+              </g>
+
+              <path d="M 448 94 L 482 94" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
+              <path d="M 678 94 L 712 94" stroke="#d97706" stroke-width="1.7" stroke-dasharray="3 3" fill="none" marker-end="url(#c-slot)" />
+
+              <!-- Row 2: L1 -->
+              <rect x="242" y="162" width="722" height="194" rx="10" fill="#eff6ff" stroke="#bfdbfe" />
+              <text x="258" y="184" font-size="12" font-weight="700" fill="#1e40af">L1 — 常规增量功能 / 局部重构（精准读上下文 + 临时设计工作区 + 完结归档防腐烂）</text>
+
+              <g class="svg-node" data-id="change-l1">
+                <rect class="node-box" x="260" y="200" width="166" height="74" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="343" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">1. 精准只读上下文</text>
+                <text x="343" y="241" text-anchor="middle" font-size="10.5" fill="#475569">只读 STATE + constitution</text>
+                <text x="343" y="257" text-anchor="middle" font-size="10" fill="#475569">+ 受影响模块（不读 archive）</text>
+              </g>
+
+              <g class="svg-node" data-id="store-changes">
+                <rect class="node-box" x="444" y="200" width="170" height="74" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="529" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">2. 建 changes/active/</text>
+                <text x="529" y="238" text-anchor="middle" font-size="10.5" fill="#334155">&lt;日期&gt;-&lt;短英文名&gt;/</text>
+                <text x="529" y="254" text-anchor="middle" font-size="10" fill="#334155">proposal / design / tasks.md</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-build">
+                <rect class="node-box" x="632" y="200" width="136" height="74" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="700" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. 按 aforge-build</text>
+                <text x="700" y="241" text-anchor="middle" font-size="10.5" fill="#475569">闭环先测后写</text>
+                <text x="700" y="257" text-anchor="middle" font-size="10.5" fill="#475569">全量跑绿 + 清理diff</text>
+              </g>
+
+              <g class="svg-node" data-id="store-changes">
+                <rect class="node-box" x="786" y="200" width="160" height="74" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="866" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">4. 同步回写并归档</text>
+                <text x="866" y="238" text-anchor="middle" font-size="10.5" fill="#334155">更新 specs/ + decisions/</text>
+                <text x="866" y="254" text-anchor="middle" font-size="10.5" fill="#334155">移入 changes/archive/</text>
+              </g>
+
+              <rect x="260" y="290" width="686" height="50" rx="8" fill="#ffffff" stroke="#bfdbfe" />
+              <text x="274" y="311" font-size="11.5" fill="#1e40af" font-weight="700">数据流关键点：</text>
+              <text x="368" y="311" font-size="11.5" fill="#334155">第 1 步若有高代价未决项（如旧数据迁移/兼容），按 aforge-grill 规范做 1 轮确认；否则直接跳过提问。</text>
+              <text x="274" y="329" font-size="11.5" fill="#334155">第 4 步必须把本次改动的长期规则同步进 specs/domains/、data-model.md 或 architecture.md，再更新 STATE.md。</text>
+
+              <path d="M 426 237 L 442 237" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
+              <path d="M 614 237 L 630 237" stroke="#475569" stroke-width="1.7" fill="none" marker-end="url(#c-flow)" />
+              <path d="M 768 237 L 784 237" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
+
+              <!-- Row 3: L2 -->
+              <rect x="242" y="374" width="722" height="150" rx="10" fill="#fff1f2" stroke="#fda4af" />
+              <text x="258" y="396" font-size="12" font-weight="700" fill="#9f1239">L2 — 架构级演进 / 破坏性重构（换数据库、拆模块、大改鉴权：回归完整主线 + 必须人拍板）</text>
+
+              <g class="svg-node" data-id="change-l2">
+                <rect class="node-box" x="260" y="414" width="128" height="82" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.5" />
+                <text x="324" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#9f1239">1. aforge-grill</text>
+                <text x="324" y="459" text-anchor="middle" font-size="10.5" fill="#475569">重点问清兼容性</text>
+                <text x="324" y="475" text-anchor="middle" font-size="10.5" fill="#475569">与旧数据迁移方案</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-architect">
+                <rect class="node-box" x="408" y="414" width="136" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5" />
+                <text x="476" y="440" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">2. aforge-architect</text>
+                <text x="476" y="459" text-anchor="middle" font-size="10.5" fill="#475569">更新 architecture.md</text>
+                <text x="476" y="475" text-anchor="middle" font-size="10.5" fill="#475569">追加 decisions/*.md</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-build">
+                <rect class="node-box" x="564" y="414" width="124" height="82" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="626" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. aforge-build</text>
+                <text x="626" y="459" text-anchor="middle" font-size="10.5" fill="#475569">active 建三件套后</text>
+                <text x="626" y="475" text-anchor="middle" font-size="10.5" fill="#475569">确认方案再写代码</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-review">
+                <rect class="node-box" x="708" y="414" width="120" height="82" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+                <text x="768" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">4. aforge-review</text>
+                <text x="768" y="459" text-anchor="middle" font-size="10.5" fill="#475569">深度体检 / 跨AI互审</text>
+                <text x="768" y="475" text-anchor="middle" font-size="10.5" fill="#475569">核实 P0/P1 隐患</text>
+              </g>
+
+              <g class="svg-node" data-id="store-changes">
+                <rect class="node-box" x="846" y="414" width="100" height="82" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+                <text x="896" y="440" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">5. 归档收尾</text>
+                <text x="896" y="459" text-anchor="middle" font-size="10.5" fill="#334155">移至 archive/</text>
+                <text x="896" y="475" text-anchor="middle" font-size="10.5" fill="#334155">更新 STATE.md</text>
+              </g>
+
+              <path d="M 388 455 L 406 455" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#c-flow)" />
+              <path d="M 544 455 L 562 455" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#c-flow)" />
+              <path d="M 688 455 L 706 455" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#c-flow)" />
+              <path d="M 828 455 L 844 455" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#c-write)" />
+
+              <!-- Branches from aforge-change -->
+              <path d="M 204 234 C 230 234, 224 94, 258 94" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#c-write)" />
+              <path d="M 204 256 L 258 237" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#c-read)" />
+              <path d="M 204 282 C 230 282, 224 455, 258 455" stroke="#e11d48" stroke-width="2" fill="none" marker-end="url(#c-flow)" />
+            </svg>
+          </div>
+
+          <!-- TAB 4: Install & Pipeline Slots -->
+          <div class="svg-panel" id="panel-install-slots">
+            <svg class="flow-svg" viewBox="0 0 980 540" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="i-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+                <marker id="i-slot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+                <marker id="i-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- Top: install.sh -> 3 agents -->
+              <rect x="14" y="14" width="952" height="270" rx="10" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="28" y="36" font-size="12" font-weight="700" fill="#0f172a">上区：install.sh 如何把本仓库 Skill 和去 AI 味规则分发到本机 3 个 AI 工具</text>
+
+              <g class="svg-node" data-id="repo-install">
+                <rect class="node-box" x="28" y="56" width="212" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
+                <text x="134" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">技能源（agent-forge）</text>
+                <text x="134" y="99" text-anchor="middle" font-size="11" fill="#334155">skills/aforge-*/SKILL.md（8个）</text>
+                <text x="134" y="116" text-anchor="middle" font-size="11" fill="#334155">custom-skills/&lt;名&gt;/SKILL.md</text>
+                <text x="134" y="133" text-anchor="middle" font-size="10.5" fill="#64748b">升级核心时 custom-skills 不冲突</text>
+              </g>
+
+              <g class="svg-node" data-id="aforge-plain">
+                <rect class="node-box" x="28" y="168" width="212" height="96" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
+                <text x="134" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">常驻去 AI 味模板</text>
+                <text x="134" y="210" text-anchor="middle" font-size="10.5" fill="#334155">aforge-plain/references/</text>
+                <text x="134" y="226" text-anchor="middle" font-size="10.5" fill="#334155">always-on-rule.md</text>
+                <text x="134" y="246" text-anchor="middle" font-size="10" fill="#64748b">带起止注释标记，首次写前先备份</text>
+              </g>
+
+              <g class="svg-node" data-id="repo-install">
+                <rect class="node-box" x="302" y="88" width="234" height="142" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                <text x="419" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065f46">./install.sh（纯 Bash）</text>
+                <text x="419" y="136" text-anchor="middle" font-size="11" fill="#334155">--dry-run：只预览操作</text>
+                <text x="419" y="154" text-anchor="middle" font-size="11" fill="#334155">--with-plain-rule：写入常驻规则</text>
+                <text x="419" y="172" text-anchor="middle" font-size="11" fill="#334155">--status：体检断链与规则状态</text>
+                <text x="419" y="190" text-anchor="middle" font-size="11" fill="#334155">--remove-plain-rule：仅撤规则</text>
+                <text x="419" y="208" text-anchor="middle" font-size="11" fill="#334155">--uninstall：全部卸载（零残留）</text>
+              </g>
+
+              <g class="svg-node" data-id="agent-hosts">
+                <rect class="node-box" x="606" y="50" width="342" height="66" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="777" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">Antigravity</text>
+                <text x="777" y="88" text-anchor="middle" font-size="11" fill="#334155">软链 → ~/.gemini/config/skills/</text>
+                <text x="777" y="104" text-anchor="middle" font-size="11" fill="#334155">规则 → ~/.gemini/config/AGENTS.md</text>
+              </g>
+
+              <g class="svg-node" data-id="agent-hosts">
+                <rect class="node-box" x="606" y="127" width="342" height="66" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="777" y="147" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">Claude Code</text>
+                <text x="777" y="165" text-anchor="middle" font-size="11" fill="#334155">软链 → ~/.claude/skills/</text>
+                <text x="777" y="181" text-anchor="middle" font-size="11" fill="#334155">规则 → ~/.claude/CLAUDE.md</text>
+              </g>
+
+              <g class="svg-node" data-id="agent-hosts">
+                <rect class="node-box" x="606" y="204" width="342" height="66" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5" />
+                <text x="777" y="224" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">Codex CLI</text>
+                <text x="777" y="242" text-anchor="middle" font-size="11" fill="#334155">软链 → ~/.agents/skills/ &amp; ~/.codex/skills/</text>
+                <text x="777" y="258" text-anchor="middle" font-size="11" fill="#334155">规则 → ~/.codex/AGENTS.md</text>
+              </g>
+
+              <path d="M 240 101 L 300 135" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#i-write)" />
+              <path d="M 240 216 L 300 185" stroke="#475569" stroke-width="1.7" stroke-dasharray="4 3" fill="none" marker-end="url(#i-flow)" />
+              <path d="M 536 125 L 604 85" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#i-write)" />
+              <path d="M 536 160 L 604 160" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#i-write)" />
+              <path d="M 536 195 L 604 236" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#i-write)" />
+
+              <!-- Bottom: pipeline.toml 7 slots -->
+              <rect x="14" y="302" width="952" height="224" rx="10" fill="#fffbeb" stroke="#fcd34d" />
+              <text x="28" y="324" font-size="12" font-weight="700" fill="#92400e">下区：pipeline.toml 扩展插槽（项目 .agent-forge/pipeline.toml 优先覆盖仓库全局 pipeline.toml）</text>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="28" y="344" width="222" height="72" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+                <text x="139" y="366" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">读取优先级与 Skill 存放点</text>
+                <text x="139" y="385" text-anchor="middle" font-size="10.5" fill="#334155">1. 项目 .agent-forge/pipeline.toml</text>
+                <text x="139" y="402" text-anchor="middle" font-size="10.5" fill="#334155">2. 全局 agent-forge/pipeline.toml</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="28" y="432" width="222" height="76" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5" />
+                <text x="139" y="454" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">自定义 Skill 放哪</text>
+                <text x="139" y="473" text-anchor="middle" font-size="10" fill="#334155">全局复用：custom-skills/&lt;名&gt;/SKILL.md</text>
+                <text x="139" y="490" text-anchor="middle" font-size="10" fill="#334155">单项目用：.agent-forge/skills/&lt;名&gt;/</text>
+              </g>
+
+              <!-- 7 slots sequence -->
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="276" y="352" width="122" height="62" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+                <text x="337" y="376" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">before_grill</text>
+                <text x="337" y="395" text-anchor="middle" font-size="11" fill="#64748b">默认: []</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="414" y="352" width="122" height="62" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+                <text x="475" y="376" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">after_grill</text>
+                <text x="475" y="395" text-anchor="middle" font-size="11" fill="#64748b">默认: []</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="552" y="352" width="128" height="62" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+                <text x="616" y="376" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">after_architect</text>
+                <text x="616" y="395" text-anchor="middle" font-size="11" fill="#64748b">默认: []</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="696" y="352" width="122" height="62" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+                <text x="757" y="376" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">after_build</text>
+                <text x="757" y="395" text-anchor="middle" font-size="11" fill="#64748b">默认: []</text>
+              </g>
+
+              <g class="svg-node" data-id="slot-after-bugfix">
+                <rect class="node-box" x="276" y="438" width="208" height="66" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+                <text x="380" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">after_bugfix（L0 修完触发）</text>
+                <text x="380" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-review"]</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="502" y="438" width="222" height="66" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+                <text x="613" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">before_release（发布前触发）</text>
+                <text x="613" y="482" text-anchor="middle" font-size="11" fill="#0f172a">默认: ["aforge-release"]</text>
+              </g>
+
+              <g class="svg-node" data-id="pipeline-slots">
+                <rect class="node-box" x="742" y="438" width="204" height="66" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+                <text x="844" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">after_release（发布后收尾）</text>
+                <text x="844" y="482" text-anchor="middle" font-size="11" fill="#64748b">默认: []（如公告/监控提醒）</text>
+              </g>
+
+              <path d="M 398 383 L 412 383" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#i-slot)" />
+              <path d="M 536 383 L 550 383" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#i-slot)" />
+              <path d="M 680 383 L 694 383" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#i-slot)" />
+              <path d="M 724 471 L 740 471" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#i-slot)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Inspector Panel -->
+        <aside class="inspector" id="inspector">
+          <span class="inspector-badge badge-skill" id="ins-badge">交互透视</span>
+          <h3 id="ins-title">点击左侧图中任意节点</h3>
+          <p class="lead" id="ins-lead">选中任意 Skill、数据目录或插槽节点后，这里会立刻列出它的输入来源、执行动作、输出去向和流转下一站。</p>
+
+          <div class="io-block">
+            <h4>读取 / 输入来源</h4>
+            <ul id="ins-reads">
+              <li>左侧切换 4 张视图，分别查看全局、0→1 数据流、1→N 分流和安装插槽。</li>
+            </ul>
+          </div>
+
+          <div class="io-block">
+            <h4>执行的核心动作</h4>
+            <ul id="ins-actions">
+              <li>每个节点的数据流向都严格对应仓库内真实 <code>SKILL.md</code> 与 <code>install.sh</code> 的实现。</li>
+            </ul>
+          </div>
+
+          <div class="io-block">
+            <h4>数据写向哪里 / 下一步</h4>
+            <ul id="ins-writes">
+              <li>再点击一次当前选中节点，或点击下方按钮可恢复全部高亮。</li>
+            </ul>
+          </div>
+
+          <button class="reset-btn" id="reset-selection" type="button">清除选中高亮</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Data Flow Matrix -->
+    <section class="section" id="data-matrix">
+      <div class="section-head">
+        <div>
+          <h2>目标项目内 <code>.agent-forge/</code> 数据流向总账</h2>
+          <p>一次看清目标业务仓库里的每份文件由谁创建、谁会读取、谁负责更新，避免文档腐烂或重复读取。</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>目标项目文件路径</th>
+              <th>存什么数据（作用）</th>
+              <th>由谁创建 / 更新（写方）</th>
+              <th>谁会消费它（读方）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AGENTS.md</code> &amp; <code>CLAUDE.md</code></td>
+              <td>精简会话入口（≤80 行），约定每次先读 <code>STATE.md</code> + <code>architecture.md</code> 及 L0/L1/L2 规则；<code>CLAUDE.md</code> 仅写 <code>@AGENTS.md</code>。</td>
+              <td><span class="tag tag-green">aforge-init</span></td>
+              <td>每次新开会话的所有 AI 工具</td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/STATE.md</code></td>
+              <td>当前阶段、架构是否标为【已确认】（含确认日期与对应架构摘要，文档改后需重新确认）、进行中任务、最近关键决策。</td>
+              <td><span class="tag tag-green">aforge-init</span> <span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-build</span> <span class="tag tag-green">aforge-change</span></td>
+              <td><span class="tag tag-blue">aforge-init(已有目录时)</span> <span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-change</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/constitution.md</code></td>
+              <td>当前项目工程原则 + 默认 4 条不可绕过质量底线（禁压制注释、禁空 catch/假桩、禁删跳测试、禁改低门槛）；可附带已踩坑记录。</td>
+              <td><span class="tag tag-green">aforge-init</span> <span class="tag tag-green">aforge-change(L0踩坑)</span></td>
+              <td><span class="tag tag-blue">aforge-grill</span> <span class="tag tag-blue">aforge-change</span> <span class="tag tag-blue">aforge-review</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/specs/architecture.md</code></td>
+              <td>场景边界、组件与数据流图、<strong>目录职责表</strong>（唯一职责/允许依赖/禁止依赖）、错误约定、验证命令与分步路线。</td>
+              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(L1/L2收尾)</span></td>
+              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-review</span> <span class="tag tag-blue">aforge-release</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/specs/data-model.md</code></td>
+              <td>存储引擎选型理由、表/实体字段、主键/唯一约束/索引、数据迁移升级方式（无持久化可不建）。</td>
+              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(L1/L2收尾)</span></td>
+              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-review</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/specs/domains/&lt;模块&gt;.md</code></td>
+              <td>按业务模块拆分的长期规则与验收标准，让后续增量只读受影响模块，不撑爆上下文。</td>
+              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-change(第4步回写)</span></td>
+              <td><span class="tag tag-blue">aforge-build</span> <span class="tag tag-blue">aforge-change(仅读受影响模块)</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/decisions/0001-*.md</code></td>
+              <td>只追加不篡改历史：4 栏记录（当时前提、最终选择、排除项及原因、何时重评）。</td>
+              <td><span class="tag tag-green">aforge-architect</span> <span class="tag tag-green">aforge-build(遇阻改选)</span> <span class="tag tag-green">aforge-change(第4步)</span></td>
+              <td><span class="tag tag-blue">aforge-review</span> <span class="tag tag-blue">aforge-release</span></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/changes/active/&lt;日期&gt;-&lt;名&gt;/</code></td>
+              <td>L1/L2 增量临时工作区：<code>proposal.md</code>（改啥/不改啥）、<code>design.md</code>（行为变化/迁移回滚）、<code>tasks.md</code>（验收清单）。</td>
+              <td><span class="tag tag-green">aforge-change(第2步)</span></td>
+              <td><span class="tag tag-blue">aforge-build</span> → 完成后移入 <code>changes/archive/</code></td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/changes/archive/</code></td>
+              <td>已完成增量设计的历史归档区，防止临时目录堆积污染现行规格。</td>
+              <td><span class="tag tag-green">aforge-change(第4步归档)</span></td>
+              <td>平时不读，仅查历史审计时翻阅</td>
+            </tr>
+            <tr>
+              <td><code>.agent-forge/pipeline.toml</code> &amp; <code>skills/</code></td>
+              <td>单项目级流程插槽覆盖配置，以及仅用于当前项目的私有 Skill。</td>
+              <td><span class="tag tag-amber">按需手写 / 项目自定义</span></td>
+              <td><span class="tag tag-blue">grill / architect / build / change / release</span>（未配置时回退读仓库根 <code>pipeline.toml</code>）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8 Skill Cards -->
+    <section class="section" id="skill-cards">
+      <div class="section-head">
+        <div>
+          <h2>8 个核心 Skill 速查卡片</h2>
+          <p>每个 Skill 在整条流水线里的精确职责、输入材料、输出产物与触发时机。</p>
+        </div>
+      </div>
+      <div class="skill-grid">
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">1. /aforge-init — 项目轻量初始化</span>
+            <span class="tag tag-blue">起点建档</span>
+          </div>
+          <p>判断是 0 起步新项目还是已有代码老项目，建立 <code>.agent-forge/</code> 独立文档骨架并在 <code>constitution.md</code> 默认写入 4 条不可绕过质量底线。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span>当前目录已有文件、是否已存在 <code>.agent-forge/STATE.md</code></span>
+            <span class="k">输出落盘</span><span><code>STATE.md</code>、<code>constitution.md</code>（含 4 条质量底线）、根目录 <code>AGENTS.md</code> + <code>CLAUDE.md</code></span>
+            <span class="k">下一站</span><span>新项目 → <code>aforge-grill</code>；老项目 → <code>aforge-change</code> / <code>aforge-review</code></span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">2. /aforge-grill — 前置依赖分轮访谈</span>
+            <span class="tag tag-blue">需求收敛</span>
+          </div>
+          <p>需求模糊时先跑第 0 轮开放问清动机与最小切口（容许 Spike 探路原型）；再分三类按依赖分轮出题，推荐项放 A 并括号解释术语。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span>用户输入、<code>constitution.md</code>、<code>README.md</code>、按形态读 <code>checklist-*.md</code></span>
+            <span class="k">输出落盘</span><span>收敛后的场景边界 + 关键决策结果 + 默认假设账本（会话态交接）</span>
+            <span class="k">下一站</span><span>检查 <code>after_grill</code> 插槽 → <code>aforge-architect</code></span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">3. /aforge-architect — 架构与选型蓝图</span>
+            <span class="tag tag-purple">契约落盘</span>
+          </div>
+          <p>查阅 10 场景成熟栈与决策矩阵，实测核实版本号；自查包含跨文档一致性与清掉 TBD 占位词，等用户拍板并绑定摘要确认。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span><code>grill</code> 结论、5 份 <code>references/</code> 手册、本机环境/官方版本实测结果</span>
+            <span class="k">输出落盘</span><span><code>architecture.md</code>、<code>data-model.md</code>、<code>decisions/</code>、<code>domains/</code>、<code>STATE【已确认】</code></span>
+            <span class="k">下一站</span><span>检查 <code>after_architect</code> 插槽 → <code>aforge-build</code></span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">4. /aforge-build — 先骨架后闭环落地</span>
+            <span class="tag tag-green">编码验证</span>
+          </div>
+          <p>开工前先查分支/worktree 隔离；骨架跑通后按闭环先测后写，绿灯后做只化简不改行为的清理并独立原子提交，遇阻绝不私换架构。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span><code>STATE.md</code>、<code>architecture.md</code> 目录职责表、<code>domains/</code>、<code>red-flags.md</code></span>
+            <span class="k">输出落盘</span><span>业务源码、自动化测试、<code>.env.example</code>、原子 commit、<code>STATE.md</code></span>
+            <span class="k">下一站</span><span>检查 <code>after_build</code> 插槽 → <code>aforge-review</code> / <code>aforge-release</code></span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">5. /aforge-change — 上线后分级迭代</span>
+            <span class="tag tag-amber">1→N 维护</span>
+          </div>
+          <p>L0 快修带 3 次失败强制熔断并记录踩坑；L1 建 <code>changes/active/</code> 三件套后开发；L2 回归 grill→architect；完结回写 <code>specs/</code> 并归档。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span><code>STATE.md</code>、<code>constitution.md</code>、<strong>仅受影响模块</strong>的 <code>specs/domains/</code></span>
+            <span class="k">输出落盘</span><span><code>changes/active/</code> → 代码修复 → 回写 <code>specs/</code> → 移入 <code>changes/archive/</code></span>
+            <span class="k">下一站</span><span>L0 完结查 <code>after_bugfix</code>（默认触发 <code>aforge-review</code>）</span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">6. /aforge-review — 体检与跨 AI 互审</span>
+            <span class="tag tag-amber">质量兜底</span>
+          </div>
+          <p>A 独立子 Agent 查 7 维度（含防门禁篡改扫描）+ Fix-First 分流；B 生成互审包（本机有另一家 CLI 时可选自动调用）；C 先核真伪再改。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span><code>git status</code>、<code>git diff</code>、真实源码、<code>specs/architecture.md</code>、<code>decisions/</code></span>
+            <span class="k">输出落盘</span><span>[AUTO-FIXED] 机械清理 + ASK 清单 / 跨 AI 互审包 / 回归测试修复</span>
+            <span class="k">下一站</span><span>修完 P0/P1 并同步文档后进入 <code>aforge-release</code></span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">7. /aforge-release — 构建与交付工程</span>
+            <span class="tag tag-green">发布上线</span>
+          </div>
+          <p>按 CLI、Python/Node 包、Web/后端、桌面/插件形态配置版本号注入、GitHub Actions、SHA256 校验和、一键安装脚本、Homebrew、自升级或 Dockerfile，并本地 dry-run 实测。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span><code>specs/architecture.md</code>、<code>decisions/</code>、<code>release-patterns.md</code></span>
+            <span class="k">输出落盘</span><span>CI 工作流、<code>.goreleaser.yaml</code> / <code>Dockerfile</code> / <code>install.sh</code>、<code>README.md</code> 安装说明</span>
+            <span class="k">下一站</span><span>检查 <code>before_release</code> / <code>after_release</code> 插槽收尾</span>
+          </div>
+        </article>
+
+        <article class="skill-card">
+          <div class="skill-card-head">
+            <span class="title">8. /aforge-plain — 去 AI 味表达层</span>
+            <span class="tag tag-blue">全局横切</span>
+          </div>
+          <p>严守“事实与不确定度不失真、代码块/路径/标题层级原样锁定、工程术语不误杀”3 条底线，支持单次润色或写入三端全局规则永久生效。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span>待改写文本或文档、<code>ai-tells-checklist.md</code>、<code>always-on-rule.md</code></span>
+            <span class="k">输出落盘</span><span>干净版文稿，或带起止标记写入全局 <code>AGENTS.md</code> / <code>CLAUDE.md</code></span>
+            <span class="k">撤销方式</span><span>运行 <code>./install.sh --remove-plain-rule</code> 无损删除标记区块</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Repo Boundary Note -->
+    <section class="section" id="repo-boundary">
+      <div class="section-head">
+        <div>
+          <h2>为什么本仓库本身不放 <code>.agent-forge/</code>，而业务项目要放？</h2>
+          <p>理解“工具仓库”与“被开发的业务项目”两层数据边界，就不会搞混该在哪个目录跑哪条命令。</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>当前仓库（<code>agent-forge</code> 工具仓）</th>
+              <th>目标业务项目（你用这套 Skill 开发的项目）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>根目录 <code>AGENTS.md</code> 放什么</td>
+              <td>给 AI 的 5 步自动安装与本仓写作规范，供刚克隆本仓的人让 AI 一键挂载。</td>
+              <td>由 <code>/aforge-init</code> 生成（≤80 行），告诉 AI 先读本项目的 <code>STATE.md</code> 和 <code>architecture.md</code>。</td>
+            </tr>
+            <tr>
+              <td>是否运行 <code>/aforge-init</code></td>
+              <td>不建议（除非要大改本仓架构且自己加进 <code>.gitignore</code>），避免污染公共工具仓结构。</td>
+              <td>新项目或接入老项目时的第 1 步，生成独立的 <code>.agent-forge/</code> 避免多项目串味。</td>
+            </tr>
+            <tr>
+              <td>流程扩展放哪里</td>
+              <td><code>custom-skills/&lt;名&gt;/SKILL.md</code> + 根 <code>pipeline.toml</code>（对所有项目默认生效）。</td>
+              <td><code>.agent-forge/skills/&lt;名&gt;/SKILL.md</code> + <code>.agent-forge/pipeline.toml</code>（仅覆盖当前项目）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      文档依据本仓库实际文件整理：<code>install.sh</code> · <code>pipeline.toml</code> · <code>AGENTS.md</code> · <code>skills/aforge-*/SKILL.md</code>（单文件离线可用，无外部依赖）
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const NODE_DETAILS = {
+        "repo-install": {
+          badge: "工具分发脚本",
+          badgeClass: "badge-tool",
+          title: "agent-forge / install.sh",
+          lead: "纯 Bash 零依赖安装器，不改动 settings.json，不注入 Hook。",
+          reads: [
+            "skills/aforge-*/SKILL.md（8 个核心技能）",
+            "custom-skills/<名>/SKILL.md（用户自建或第三方扩展技能）",
+            "skills/aforge-plain/references/always-on-rule.md（可选常驻表达规则）"
+          ],
+          actions: [
+            "自动探测本机 Antigravity / Claude Code / Codex（或用 --target 指定）",
+            "在目标 skills 目录建立软链，先备份冲突实目录（*.agent-forge-bak-*），并清理仓库已删除的失效软链",
+            "传 --with-plain-rule 时用注释起止标记幂等写入各工具全局规则文件；--status 检查断链"
+          ],
+          writes: [
+            "软链写入 ~/.gemini/config/skills/、~/.claude/skills/、~/.agents/skills/、~/.codex/skills/",
+            "常驻规则写入全局 AGENTS.md / CLAUDE.md（可用 --remove-plain-rule 无损清除）"
+          ]
+        },
+        "agent-hosts": {
+          badge: "运行宿主",
+          badgeClass: "badge-tool",
+          title: "三端 AI 运行环境（Antigravity / Claude Code / Codex）",
+          lead: "跨三端共用同一份 Markdown 技能源文件，改一次仓库软链三端同步生效。",
+          reads: [
+            "Antigravity：~/.gemini/config/skills/ 与 ~/.gemini/config/AGENTS.md",
+            "Claude Code：~/.claude/skills/ 与 ~/.claude/CLAUDE.md",
+            "Codex CLI：~/.agents/skills/、~/.codex/skills/ 与 ~/.codex/AGENTS.md"
+          ],
+          actions: [
+            "Antigravity / Claude Code 直接通过 /aforge-* 斜杠命令触发",
+            "Codex CLI 通过 /skills 选择或直接口头指定技能名触发",
+            "进入任何业务项目目录时，自动读取该项目的 AGENTS.md / CLAUDE.md"
+          ],
+          writes: [
+            "所有项目状态和规格都写入当前工作项目自己的 .agent-forge/，各项目天然隔离"
+          ]
+        },
+        "aforge-plain": {
+          badge: "横切 Skill",
+          badgeClass: "badge-skill",
+          title: "/aforge-plain — 去 AI 味写作与常驻规则",
+          lead: "保证所有说明、回复和架构文档做到结论前置、主语动作明确、无废话且不失真。",
+          reads: [
+            "待改写的文本、文档或新写的 SKILL.md",
+            "skills/aforge-plain/references/ai-tells-checklist.md（AI 腔对照表）",
+            "skills/aforge-plain/references/always-on-rule.md（精简常驻版）"
+          ],
+          actions: [
+            "先守 3 条保护底线：保留原文事实与不确定度（可能≠必然）、锁死代码块/路径/标题层级、真工程术语不误杀",
+            "砍掉开头夸赞铺垫和结尾鸡汤升华，把空词还原为“主语 + 动作 + 结果”",
+            "打破假排比，生僻术语括号补白话解释，交稿前逐句做删句测试"
+          ],
+          writes: [
+            "选择 A（本次生效）：直接输出干净版本",
+            "选择 B（永久生效）：带起止标记写入全局规则文件，或直接运行 ./install.sh --with-plain-rule"
+          ]
+        },
+        "aforge-init": {
+          badge: "主线起点",
+          badgeClass: "badge-skill",
+          title: "/aforge-init — 项目轻量初始化",
+          lead: "在不破坏现有代码、不绑定技术栈的前提下，在目标项目建起独立真相目录。",
+          reads: [
+            "检查目标项目是否已存在 .agent-forge/（若有则只读 STATE.md 汇报进度，绝不覆盖）",
+            "扫描根目录 README.md、AGENTS.md、CLAUDE.md、pyproject.toml、package.json、go.mod、.git/"
+          ],
+          actions: [
+            "判断目标仓库是“从 0 开始的新项目”还是“已有代码的老项目”",
+            "按需精简建立 .agent-forge/ 纯文本目录，并默认在 constitution.md 写入 4 条不可绕过质量底线"
+          ],
+          writes: [
+            "新建 .agent-forge/STATE.md 与 .agent-forge/constitution.md（含 4 条质量底线）",
+            "新建精简根目录 AGENTS.md（≤80 行）和 CLAUDE.md（仅写 @AGENTS.md）",
+            "交接下一步：新项目进 /aforge-grill；老项目梳理结构后进 /aforge-change 或 /aforge-review"
+          ]
+        },
+        "aforge-grill": {
+          badge: "需求收敛",
+          badgeClass: "badge-skill",
+          title: "/aforge-grill — 按前置依赖分轮访谈",
+          lead: "先把高返工风险问题想全问透，不拿低成本小事烦人，也不被选项诱导带偏大方向。",
+          reads: [
+            "用户需求描述、项目 .agent-forge/constitution.md、README.md、已有代码",
+            "按项目形态选择性读取 checklist-backend / webapp / ai-agent / cli-system.md"
+          ],
+          actions: [
+            "第 0 轮（条件触发）：想法还模糊时，先用 1~2 个不带预设选项的开放问题问清动机与最小切口；容许用完即扔的 Spike 探路原型",
+            "把决策分成三类（已明确 / 进假设账本 / 高代价决策），同一依赖层不限题数问齐，推荐项放 A 并括号解释术语"
+          ],
+          writes: [
+            "产出收敛后的：使用场景、核心范围、明确不做项、关键决策结果、默认假设账本",
+            "检查 pipeline.toml 的 before_grill / after_grill 插槽，顺畅交接给 /aforge-architect"
+          ]
+        },
+        "aforge-architect": {
+          badge: "架构契约",
+          badgeClass: "badge-skill",
+          title: "/aforge-architect — 架构设计与选型落盘",
+          lead: "写第一行正式代码前，把技术栈版本、目录职责边界、存储表和决策记录定死并校验一致性。",
+          reads: [
+            "aforge-grill 确认结论",
+            "proven-stacks.md（10 场景成熟栈）、storage/architecture/testing 三份决策矩阵、review-rubric.md（7 项自查）",
+            "强制实测本机环境版本（node -v / go version / python3 --version）或查官方最新稳定版"
+          ],
+          actions: [
+            "设计组件数据流、目录职责表（唯一职责/允许依赖/禁止依赖）和分步开发路线",
+            "按 7 项自查清单核对跨文档一致性（清掉 TBD/待定占位词），再等用户明确拍板确认"
+          ],
+          writes: [
+            "写入 .agent-forge/specs/architecture.md（核心契约）、data-model.md、domains/<模块>.md",
+            "写入 .agent-forge/decisions/0001-*.md（4 栏决策记录）",
+            "更新 STATE.md 为【已确认】并绑定确认日期与架构摘要（改架构即失效重审），随后进入 /aforge-build"
+          ]
+        },
+        "aforge-build": {
+          badge: "编码验证",
+          badgeClass: "badge-tool",
+          title: "/aforge-build — 先搭骨架，再闭环先测后写",
+          lead: "把确认好的架构平稳变成经过真实运行验证的代码，自带只化简 pass 与原子提交。",
+          reads: [
+            ".agent-forge/STATE.md、specs/architecture.md 目录职责表、specs/domains/",
+            "skills/aforge-build/references/red-flags.md（含禁压制注释与禁降级测试红线）"
+          ],
+          actions: [
+            "开工前先查分支/worktree 隔离；第一阶段先搭最小可运行骨架并跑通 1 条真实测试",
+            "第二阶段按闭环先写失败测试再写实现；绿灯后只针对本次 diff 做可读性化简（不加功能）并重跑全量测试",
+            "遇技术阻碍严禁私自换架构，需汇报用户拍板并追加 decisions/"
+          ],
+          writes: [
+            "写入源码、测试、.env.example；每个闭环全绿后做只含当前文件的原子 commit（禁盲目 git add -A）",
+            "更新 STATE.md 并实跑全量验证；检查 after_build 插槽提醒进入 /aforge-review 或 /aforge-release"
+          ]
+        },
+        "aforge-review": {
+          badge: "质量审查",
+          badgeClass: "badge-slot",
+          title: "/aforge-review — 独立体检、跨 AI 互审与意见核验",
+          lead: "打破自己给自己批卷子的盲区，防门禁偷偷降级，并核验外部意见真伪。",
+          reads: [
+            "真实文件、git status、git diff、自动化测试现状",
+            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/（核对是否偏离约定）"
+          ],
+          actions: [
+            "模式 A（7 维深度审查）：增加门禁完整性扫描（抓新增 @ts-ignore/# noqa/删跳测试），按 [AUTO-FIXED] 机械清理 vs ASK 清单分流",
+            "模式 B（跨 AI 互审）：生成可复制提示词；若本机同时登录另一家 CLI（Claude/Codex），询问是否直接只读调用对方跑完互审",
+            "模式 C（消化外部意见）：逐条回看真实代码核实真伪，拆成“成立即修 / 误报不改 / 权衡拍板”，修完跑全量测试"
+          ],
+          writes: [
+            "输出 [AUTO-FIXED] 摘要 + ASK 清单、跨 AI 互审包或 CLI 评审结果",
+            "模式 C 落地 P0/P1 修复与回归测试，指出需回写 .agent-forge/specs/ 的脱节位置"
+          ]
+        },
+        "aforge-release": {
+          badge: "发布交付",
+          badgeClass: "badge-tool",
+          title: "/aforge-release — 构建、打包、安装脚本与升级",
+          lead: "把本地能跑的代码变成可一键编译、校验、安装、升级和回滚的交付物。",
+          reads: [
+            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/",
+            "skills/aforge-release/references/release-patterns.md"
+          ],
+          actions: [
+            "若未定交付形态，先做 1 轮确认（目标系统架构、分发渠道、是否要自升级命令）",
+            "按 CLI / Python-Node / Web-后端 / 桌面-插件形态配置工作流，并在本地实跑构建 dry-run"
+          ],
+          writes: [
+            "写入 GitHub Actions（如推 v* tag 自动编译 + SHA256SUMS）、.goreleaser.yaml / Dockerfile / scripts/install.sh",
+            "补全 README.md 安装、升级、卸载命令说明，检查 before_release / after_release 插槽"
+          ]
+        },
+        "aforge-change": {
+          badge: "1→N 迭代入口",
+          badgeClass: "badge-slot",
+          title: "/aforge-change — 上线后分级迭代与防文档腐烂",
+          lead: "小修不折腾，大改有章法，改完必须把长期规则回写进 specs/。",
+          reads: [
+            ".agent-forge/STATE.md、constitution.md",
+            "L1/L2 仅精准读取受影响模块的 .agent-forge/specs/domains/<模块>.md（不塞进无关模块和 archive/）"
+          ],
+          actions: [
+            "第 1 步先定级：L0（单点 Bug/微调）走快修；L1（常规增量）写轻量工作区；L2（架构级演进）走 grill → architect → build → review",
+            "第 4 步必须把临时文档移出 active/ 并把长期变化写回 specs/"
+          ],
+          writes: [
+            "L1/L2 在 .agent-forge/changes/active/<日期>-<名>/ 创建 proposal.md、design.md、tasks.md",
+            "收尾回写 specs/domains/、data-model.md、architecture.md、decisions/，归档至 changes/archive/ 并更新 STATE.md"
+          ]
+        },
+        "change-l0": {
+          badge: "L0 快速通道",
+          badgeClass: "badge-tool",
+          title: "L0 — 快速修复 / 微调",
+          lead: "不改数据结构、对外接口或模块边界时直接修复；自带 3 次失败熔断。",
+          reads: [
+            "故障复现条件、相关源码与现有测试套件",
+            "pipeline.toml 的 after_bugfix 插槽"
+          ],
+          actions: [
+            "1. 先写能稳定复现当前 Bug 的失败测试，实跑确认失败（先改后补测须验证修复前失败）",
+            "2. 做出最小干净修复并跑全量测试；若连续 2~3 次试修仍未解决，强制熔断升级为 L1/L2",
+            "3. 按 after_bugfix 插槽（全局默认 aforge-review）提示做交叉互审"
+          ],
+          writes: [
+            "写入最小修复代码与回归测试（不写 proposal/design，不污染 specs/）",
+            "修完隐蔽根因 Bug 时，可顺手在 constitution.md 末尾或 pitfalls.md 记 1~2 行踩坑备忘"
+          ]
+        },
+        "change-l1": {
+          badge: "L1 常规增量",
+          badgeClass: "badge-skill",
+          title: "L1 — 常规增量功能 / 局部重构",
+          lead: "新增接口/命令、修改单模块规则、向后兼容表变更的标准轻量流程。",
+          reads: [
+            "只读 STATE.md + constitution.md + 受影响的 specs/domains/<模块>.md"
+          ],
+          actions: [
+            "仅针对真正的高风险未决项（如旧数据兼容）做 1 轮确认，清楚则直接跳过提问",
+            "先在 changes/active/ 建 3 份小文档再按 aforge-build 开发，避免改偏"
+          ],
+          writes: [
+            "写入 changes/active/<日期>-<名>/{proposal,design,tasks}.md",
+            "验证通过后回写 specs/domains/，并把目录移到 changes/archive/、更新 STATE.md"
+          ]
+        },
+        "change-l2": {
+          badge: "L2 架构演进",
+          badgeClass: "badge-slot",
+          title: "L2 — 架构级演进 / 破坏性重构",
+          lead: "更换存储引擎、破坏性接口升级、新增多租户/鉴权或拆分核心模块时触发。",
+          reads: [
+            "现行 architecture.md、data-model.md、decisions/ 历史记录与受影响模块规格"
+          ],
+          actions: [
+            "串联完整闭环：aforge-grill（重点问兼容与迁移）→ aforge-architect → changes/active/ 建档 → aforge-build → aforge-review",
+            "必须等待用户确认重构方案后才准写代码"
+          ],
+          writes: [
+            "更新 specs/architecture.md、data-model.md，在 decisions/ 新增决策文档",
+            "收尾将临时目录归档到 changes/archive/ 并更新 STATE.md"
+          ]
+        },
+        "store-state": {
+          badge: "目标项目真相",
+          badgeClass: "badge-store",
+          title: "STATE.md + constitution.md + AGENTS.md",
+          lead: "每次新开会话的“第一站”，让不同 AI 工具和不同会话接力时不失忆。",
+          reads: [
+            "新会话启动时由根目录 AGENTS.md（或 CLAUDE.md 引用 @AGENTS.md）引导读取"
+          ],
+          actions: [
+            "STATE.md 跟踪当前处于哪个阶段、架构是否【已确认】、当前任务与最近关键决策",
+            "constitution.md 只保存当前项目自己真正需要的工程原则"
+          ],
+          writes: [
+            "由 aforge-init 创建；aforge-architect / aforge-build / aforge-change 持续更新 STATE.md"
+          ]
+        },
+        "store-specs": {
+          badge: "目标项目真相",
+          badgeClass: "badge-store",
+          title: "specs/（architecture · data-model · domains）",
+          lead: "项目唯一长期规格库，核心是防止目录碎片化和文档与代码脱节。",
+          reads: [
+            "aforge-build 每次建新文件前必读目录职责表",
+            "aforge-change 只按受影响模块读 domains/<模块>.md",
+            "aforge-review 和 aforge-release 对照核查边界与交付形态"
+          ],
+          actions: [
+            "明确每个目录的“唯一职责 / 允许依赖 / 禁止依赖”",
+            "把持久化的表结构、约束、迁移策略和各模块规则分开存放"
+          ],
+          writes: [
+            "由 aforge-architect 初建，后续由 aforge-change 第 4 步同步回写更新"
+          ]
+        },
+        "store-decisions": {
+          badge: "目标项目真相",
+          badgeClass: "badge-store",
+          title: "decisions/0001-*.md（架构决策账本）",
+          lead: "只追加不篡改历史，防止几个月后 AI 或人忘记“当初为什么不选另一个方案”。",
+          reads: [
+            "aforge-review 审查时核对实现是否违背历史决策",
+            "aforge-release 与 L2 演进时评估前提条件是否发生变化"
+          ],
+          actions: [
+            "每份决策严格包含 4 栏：当时前提、最终选了什么、排除了什么与理由、将来出现什么变化需要重评"
+          ],
+          writes: [
+            "由 aforge-architect 初始落盘；aforge-build 遇阻调整技术方案或 aforge-change 换选型时只追加新编号文件"
+          ]
+        },
+        "store-changes": {
+          badge: "目标项目真相",
+          badgeClass: "badge-store",
+          title: "changes/active/ → changes/archive/",
+          lead: "把“进行中的增量草稿”和“长期规格”隔离，完成后搬进 archive/ 防止 active/ 越堆越乱。",
+          reads: [
+            "L1 / L2 开发过程中 aforge-build 按 tasks.md 推进实现与验收"
+          ],
+          actions: [
+            "在 changes/active/<日期>-<短英文名>/ 写 proposal.md、design.md、tasks.md",
+            "验收通过并回写 specs/ 后，把整个改动文件夹从 active/ 移动到 archive/"
+          ],
+          writes: [
+            "由 aforge-change 第 2 步创建于 active/，第 4 步移入 archive/"
+          ]
+        },
+        "ref-grill": {
+          badge: "本仓参考手册",
+          badgeClass: "badge-skill",
+          title: "skills/aforge-grill/references/checklist-*.md",
+          lead: "4 份按项目形态拆分的盲区检查清单，避免访谈漏掉高返工风险点。",
+          reads: ["由 aforge-grill 第 2 步按当前项目形态按需读取（可多选，不无关全读）"],
+          actions: [
+            "checklist-backend.md（后端/数据服务）",
+            "checklist-webapp.md（前端 Web / 全栈 SaaS）",
+            "checklist-ai-agent.md（AI / 大模型 / Agent 应用）",
+            "checklist-cli-system.md（CLI / 桌面 / 本机工具）"
+          ],
+          writes: ["将筛出的高风险未决问题直接转化为第 N 轮选择题（只读不改）"]
+        },
+        "ref-arch": {
+          badge: "本仓参考手册",
+          badgeClass: "badge-skill",
+          title: "skills/aforge-architect/references/（5 份选型手册）",
+          lead: "用成熟组合与决策矩阵替代“凭习惯乱选框架”，并附最终架构自查表。",
+          reads: ["由 aforge-architect 第 1 步与第 3 步按需读取"],
+          actions: [
+            "proven-stacks.md：10 大场景公认成熟栈",
+            "decision-matrix-storage / architecture / testing.md：存储、边界与测试取舍",
+            "architecture-review-rubric.md：落盘后自查漏洞和过度设计"
+          ],
+          writes: ["结论沉淀进目标项目的 specs/architecture.md、data-model.md 与 decisions/"]
+        },
+        "ref-build": {
+          badge: "本仓参考手册",
+          badgeClass: "badge-skill",
+          title: "skills/aforge-build/references/red-flags.md",
+          lead: "开发前必看的避坑红线，专治水测试、碎片化拆文件和没验证就报完成。",
+          reads: ["由 aforge-build 动笔写代码前强制读取"],
+          actions: [
+            "约束先跑通最小骨架测试、先写失败测试再实现、严禁靠 mock 凑数、禁私自改架构"
+          ],
+          writes: ["约束开发过程行为（只读不改）"]
+        },
+        "ref-release": {
+          badge: "本仓参考手册",
+          badgeClass: "badge-skill",
+          title: "skills/aforge-release/references/release-patterns.md",
+          lead: "跨平台打包、校验和、一键安装脚本、Homebrew、自升级与 Docker 实战模板。",
+          reads: ["由 aforge-release 第 1~2 步读取"],
+          actions: [
+            "对照项目形态生成对应的发布脚本、CI YAML 与最小权限配置"
+          ],
+          writes: ["落地到目标项目的 .github/workflows/、Dockerfile、install.sh 等工程文件"]
+        },
+        "out-code": {
+          badge: "目标项目产物",
+          badgeClass: "badge-tool",
+          title: "业务源码、自动化测试与环境模板",
+          lead: "严格按 architecture.md 目录职责表摆放，禁止跨层依赖和无意义碎文件。",
+          reads: ["依据 specs/architecture.md 和 specs/domains/ 构建与校验"],
+          actions: [
+            "先由骨架跑出 1 条端到端通过的自动化测试，再逐功能闭环先测后写",
+            "每次交付前在最后一次修改后实跑构建、静态检查和全量测试"
+          ],
+          writes: ["源码目录、单测/集成/回归测试、.env.example、锁文件（受 aforge-review 持续检查）"]
+        },
+        "out-release": {
+          badge: "目标项目产物",
+          badgeClass: "badge-tool",
+          title: "CI / 打包 / 安装脚本 / Docker 发布产物",
+          lead: "让软件脱离本机开发环境也能一键安装、校验、升级与回滚。",
+          reads: ["由 aforge-release 依据 architecture.md 与 release-patterns.md 生成"],
+          actions: [
+            "包含 GitHub Actions 发版流、SHA256SUMS 校验和、install.sh / Homebrew / Dockerfile",
+            "本地必须跑过 dry-run（如 goreleaser check / docker build / 临时目录安装测试）"
+          ],
+          writes: ["写入 .github/workflows/、Dockerfile、scripts/install.sh、README.md 安装章节"]
+        },
+        "pipeline-slots": {
+          badge: "流程插槽配置",
+          badgeClass: "badge-slot",
+          title: "pipeline.toml（7 个扩展插槽）",
+          lead: "不修改 8 个核心 Skill 正文，就能在任意阶段前后挂载自定义或第三方 Skill。",
+          reads: [
+            "优先读取当前项目的 .agent-forge/pipeline.toml",
+            "未配置时回退读取 agent-forge 仓库根目录的 pipeline.toml"
+          ],
+          actions: [
+            "7 个阶段插槽：before_grill、after_grill、after_architect、after_build、after_bugfix、before_release、after_release",
+            "全局自定义 Skill 放 custom-skills/<名>/SKILL.md；单项目放 .agent-forge/skills/<名>/SKILL.md"
+          ],
+          writes: [
+            "全局默认已挂载：after_bugfix = [\"aforge-review\"]，before_release = [\"aforge-release\"]"
+          ]
+        },
+        "slot-after-bugfix": {
+          badge: "默认已启用插槽",
+          badgeClass: "badge-slot",
+          title: "after_bugfix = [\"aforge-review\"]",
+          lead: "修完 L0 Bug 并跑绿测试后，默认自动提醒用 aforge-review 做一次跨 AI 交叉互审。",
+          reads: [
+            "由 aforge-change 的 L0 快速修复第 3 步检查（先读项目 pipeline.toml，没有再读全局 pipeline.toml）"
+          ],
+          actions: [
+            "提示用户可触发 aforge-review 模式 B，生成包含修复原因和 diff 的评审包丢给其他 AI 复查是否引入新副作用"
+          ],
+          writes: [
+            "若发现新问题则进入模式 C 核实后再修复，确保修一个 Bug 不砸坏别的功能"
+          ]
+        }
+      };
+
+      const badgeEl = document.getElementById("ins-badge");
+      const titleEl = document.getElementById("ins-title");
+      const leadEl = document.getElementById("ins-lead");
+      const readsEl = document.getElementById("ins-reads");
+      const actionsEl = document.getElementById("ins-actions");
+      const writesEl = document.getElementById("ins-writes");
+      const resetBtn = document.getElementById("reset-selection");
+
+      let currentSelectedId = null;
+
+      function renderList(el, items) {
+        el.innerHTML = "";
+        items.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          el.appendChild(li);
+        });
+      }
+
+      function clearSelection() {
+        currentSelectedId = null;
+        document.querySelectorAll(".svg-node").forEach((n) => {
+          n.classList.remove("selected", "svg-dimmed");
+        });
+      }
+
+      function selectNode(id) {
+        if (!id || !NODE_DETAILS[id]) return;
+        if (currentSelectedId === id) {
+          clearSelection();
+          return;
+        }
+        currentSelectedId = id;
+        const info = NODE_DETAILS[id];
+
+        badgeEl.className = "inspector-badge " + info.badgeClass;
+        badgeEl.textContent = info.badge;
+        titleEl.textContent = info.title;
+        leadEl.textContent = info.lead;
+        renderList(readsEl, info.reads);
+        renderList(actionsEl, info.actions);
+        renderList(writesEl, info.writes);
+
+        // Highlight matching nodes in active panel, gently dim unrelated ones
+        const activePanel = document.querySelector(".svg-panel.active");
+        if (activePanel) {
+          activePanel.querySelectorAll(".svg-node").forEach((n) => {
+            if (n.dataset.id === id) {
+              n.classList.add("selected");
+              n.classList.remove("svg-dimmed");
+            } else {
+              n.classList.remove("selected");
+              n.classList.add("svg-dimmed");
+            }
+          });
+        }
+      }
+
+      // Bind node clicks
+      document.querySelectorAll(".svg-node").forEach((node) => {
+        node.addEventListener("click", () => selectNode(node.dataset.id));
+      });
+
+      resetBtn.addEventListener("click", clearSelection);
+
+      // Tab switching
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".svg-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + target));
+          clearSelection();
+        });
+      });
+
+      // Top nav active highlight on click
+      const navPills = document.querySelectorAll(".nav-pill");
+      navPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          navPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

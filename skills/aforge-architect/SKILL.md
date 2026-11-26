@@ -53,6 +53,6 @@ description: >-
 1. 对照 [architecture-review-rubric.md](./references/architecture-review-rubric.md) 逐项自查有没有逻辑漏洞或过度设计。
 2. 向用户展示精简版架构摘要：**核心选型与理由、目录职责表、分步开发路线**，等待用户明确认可。
 3. 用户确认后：
-   - 在 `.agent-forge/STATE.md` 中把架构状态标为 **【已确认】**，记录确认日期和选定的开发起点。
+   - 在 `.agent-forge/STATE.md` 中把架构状态标为 **【已确认】**，记录确认日期、选定的开发起点和本次确认覆盖的架构摘要（后续若修改 `architecture.md` 或 `data-model.md`，旧确认自动失效，需重新核对确认）。
    - 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_architect` 插槽是否有挂载扩展 Skill。
    - 顺畅进入 **`aforge-build`** 开始落地代码。
