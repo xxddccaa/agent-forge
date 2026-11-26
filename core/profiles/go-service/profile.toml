@@ -1,0 +1,52 @@
+# agent-forge configuration (profile: go-service)
+forge_version = 1
+project_name = "{{project_name}}"
+profile = "{{profile}}"
+mode = "{{mode}}" # strict | standard | light | off
+
+[gates]
+lock_src_until_spec_approved = true
+require_tests_for_src_changes = true
+check_spec_drift_on_stop = true
+max_stop_continuations = 2
+verify_timeout_seconds = 120
+
+src_prefixes = ["cmd/", "internal/", "pkg/"]
+test_prefixes = ["tests/", "internal/", "pkg/"]
+allowed_roots = [
+  "cmd/",
+  "internal/",
+  "pkg/",
+  "migrations/",
+  "api/",
+  "tests/",
+  "scripts/",
+  "docs/",
+  ".forge/",
+  "go.mod",
+  "go.sum",
+  "Makefile",
+  "Dockerfile",
+  "docker-compose.yml",
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".gitignore",
+  ".env.example",
+]
+banned_dependencies = [
+  "go-sqlite3",
+  "modernc.org/sqlite",
+]
+protected_paths = [
+  ".forge/config.toml",
+  ".forge/constitution.md",
+]
+# Uncomment once go.mod is initialized:
+# stop_verify_commands = ["go vet ./...", "go test -race ./..."]
+stop_verify_commands = []
+spec_watch_prefixes = [
+  "migrations/",
+  "api/",
+  "internal/",
+]

@@ -1,0 +1,43 @@
+# agent-forge project governance config (dogfooding)
+forge_version = 1
+project_name = "agent-forge"
+profile = "python-backend-ai"
+mode = "strict" # strict | standard | light | off
+
+[gates]
+lock_src_until_spec_approved = true
+require_tests_for_src_changes = true
+check_spec_drift_on_stop = true
+max_stop_continuations = 2
+src_prefixes = ["src/"]
+test_prefixes = ["tests/"]
+allowed_roots = [
+  "src/",
+  "tests/",
+  "core/",
+  "adapters/",
+  "scripts/",
+  ".forge/",
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "pyproject.toml",
+  ".gitignore",
+]
+banned_dependencies = [
+  "sqlite3",
+  "pyyaml",
+  "requests",
+]
+protected_paths = [
+  ".forge/config.toml",
+  ".forge/constitution.md",
+]
+stop_verify_commands = [
+  "PYTHONPATH=src python3 -m unittest discover -s tests -v",
+]
+spec_watch_prefixes = [
+  "src/agent_forge/models.py",
+  "src/agent_forge/guards.py",
+  "src/agent_forge/hooks/",
+]

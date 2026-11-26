@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "phase": "ACTIVE",
+  "spec_locked": true,
+  "spec_locked_at": "2026-11-26T16:03:00+08:00",
+  "active_change": null,
+  "triage_level": "L2",
+  "notes": [
+    "Dogfooding agent-forge v0.1 core implementation."
+  ]
+}

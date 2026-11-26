@@ -1,0 +1,31 @@
+"""Antigravity `run_workflow` script: Isolated QA Verification against `.forge/specs/`.
+
+Run after completing a vertical slice so an independent agent verifies tests and git diff
+against the specification without sharing the implementer's confirmation bias.
+"""
+
+QA_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "passed": {"type": "boolean"},
+        "commands_run": {"type": "array", "items": {"type": "string"}},
+        "missing_edge_cases": {"type": "array", "items": {"type": "string"}},
+        "spec_mismatches": {"type": "array", "items": {"type": "string"}},
+        "summary": {"type": "string"},
+    },
+    "required": ["passed", "commands_run", "missing_edge_cases", "spec_mismatches", "summary"],
+}
+
+phase("Independent Slice QA")
+report = await agent(
+    "You are an independent QA verification engineer. Read `.forge/STATE.md`, "
+    "`.forge/constitution.md`, active `.forge/changes/active/` specs (if any), and inspect "
+    "`git diff`. Run the repository verification commands (e.g. `forge check stop` and "
+    "`forge check drift`). Report honestly whether every acceptance criterion and edge case "
+    "is genuinely verified. Do NOT modify production code.",
+    schema=QA_SCHEMA,
+    role="Independent Slice QA",
+)
+
+log(f"QA passed={report['passed']} | {report['summary']}")
+print(report)

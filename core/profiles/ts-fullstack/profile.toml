@@ -1,0 +1,64 @@
+# agent-forge configuration (profile: ts-fullstack)
+forge_version = 1
+project_name = "{{project_name}}"
+profile = "{{profile}}"
+mode = "{{mode}}" # strict | standard | light | off
+
+[gates]
+lock_src_until_spec_approved = true
+require_tests_for_src_changes = true
+check_spec_drift_on_stop = true
+max_stop_continuations = 2
+verify_timeout_seconds = 180
+
+src_prefixes = ["src/", "app/", "packages/", "apps/"]
+test_prefixes = ["tests/", "__tests__/"]
+allowed_roots = [
+  "src/",
+  "app/",
+  "apps/",
+  "packages/",
+  "prisma/",
+  "drizzle/",
+  "migrations/",
+  "public/",
+  "tests/",
+  "scripts/",
+  "docs/",
+  ".forge/",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "tsconfig.json",
+  "next.config.ts",
+  "next.config.mjs",
+  "vite.config.ts",
+  "drizzle.config.ts",
+  "Dockerfile",
+  "docker-compose.yml",
+  "README.md",
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".gitignore",
+  ".env.example",
+]
+# Server-backed web apps default to PostgreSQL; forbid silent downgrade to sqlite.
+banned_dependencies = [
+  "sqlite3",
+  "better-sqlite3",
+  "sql.js",
+]
+protected_paths = [
+  ".forge/config.toml",
+  ".forge/constitution.md",
+]
+# Uncomment once scripts exist in package.json:
+# stop_verify_commands = ["pnpm typecheck", "pnpm test"]
+stop_verify_commands = []
+spec_watch_prefixes = [
+  "prisma/",
+  "drizzle/",
+  "migrations/",
+  "src/app/api/",
+  "app/api/",
+]
