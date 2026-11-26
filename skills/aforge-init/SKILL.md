@@ -1,0 +1,33 @@
+---
+name: aforge-init
+description: >-
+  在新项目启动或老项目引入长期文档时使用。先检查当前目录已有文件和配置，再按需在项目内建立轻量的
+  `.agent-forge/` 文档目录与入口说明文件（纯文件方案，零外部依赖，也不强制绑定任何技术栈）。
+---
+
+# aforge-init — 项目轻量初始化
+
+## 目标
+在不破坏原有代码、不强加任何技术栈限制的前提下，给当前项目建立一套独立的项目文档目录（`.agent-forge/`），让后续每一次对话和不同 AI 工具都能读取同一份项目真相。
+
+## 执行步骤（按顺序完成）
+
+### 第 1 步：先检查当前仓库现状
+1. 检查当前目录是否已经存在 `.agent-forge/` 目录。如果已经存在，直接读取 `.agent-forge/STATE.md` 向用户汇报当前进度，不要覆盖任何已有文件，除非用户明确要求重建。
+2. 扫描根目录已有文件（如 `README.md`、`AGENTS.md`、`CLAUDE.md`、`pyproject.toml`、`package.json`、`go.mod`、`.git/`），判断这是**从 0 开始的新项目**还是**已有代码的老项目**。
+
+### 第 2 步：建立轻量 `.agent-forge/` 目录
+直接创建以下清晰的纯文本/Markdown 文件（按项目实际需要精简，不需要的目录不必空建）：
+- `.agent-forge/STATE.md`：记录当前阶段、架构是否已确认、正在推进的任务和最近一次关键决策。
+- `.agent-forge/constitution.md`：记录**本项目自己约定**的工程原则（只写当前项目真正需要的规则）。
+- `.agent-forge/specs/architecture.md`：记录场景目标、系统架构与“目录职责表”。
+- `.agent-forge/specs/data-model.md`：若项目需要持久化数据，记录存储选型理由与数据结构。
+- `.agent-forge/specs/domains/`：按业务模块存放长期功能说明（后续迭代只读受影响模块）。
+- `.agent-forge/decisions/`：存放本项目的架构决策记录（只追加不篡改历史）。
+- `.agent-forge/changes/active/` 与 `.agent-forge/changes/archive/`：存放后续每次增量需求的临时设计文档与历史归档。
+- `.agent-forge/pipeline.toml`：可选的流程插槽配置，用于挂载本项目的自定义 Skill（如发布流程、交叉评审等）。
+- 根目录 `AGENTS.md`（精简入口，不超过 80 行：说明每次开会话先读 `.agent-forge/STATE.md` 和 `architecture.md`，以及 L0/L1/L2 迭代约定）和 `CLAUDE.md`（仅写 `@AGENTS.md`，避免维护两份）。
+
+### 第 3 步：衔接到下一阶段
+- **如果是从 0 开始的新项目**：立即进入 **`aforge-grill`**，先通过分轮访谈把高返工风险的需求与场景问透。
+- **如果是已有代码的老项目**：先帮用户梳理当前代码结构与潜在风险，再按需要进入 **`aforge-change`**（增量改动）或 **`aforge-review`**（全面体检）。
