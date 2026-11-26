@@ -1,104 +1,61 @@
 # agent-forge
 
-Cross-agent **Spec-Driven Development (SDD)**, **adaptive One-Way Door grilling**, and **deterministic lifecycle guardrails** for **Antigravity (`agy`)**, **Claude Code (`claude`)**, and **OpenAI Codex CLI (`codex`)**.
+**A Skill-First engineering system that makes AI coding agents (Antigravity, Claude Code, Codex CLI) think and build like a Principal Engineer** — from 0→1 greenfield architecture through 1→N long-term evolution.
 
-Built as a **Single Source of Truth (SSOT)** repository with a **zero-dependency Python 3.11+ standard library engine**.
-
----
-
-## Why `agent-forge`?
-
-| Failure Mode | How `agent-forge` Solves It |
-| :--- | :--- |
-| AI guesses silently or asks trivial questions you already know | **Constitution Filter + One-Way Door Grill + Assumptions Ledger** (`forge-grill`) skips settled defaults and asks only 3–5 high-rework questions per round. |
-| AI downgrades stack silently (e.g., SQLite instead of PostgreSQL) | Stack profiles encode `banned_dependencies`; `PreToolUse` + `pre-commit` hooks deterministically block banned manifests, imports, and install commands. |
-| Messy repo layout & fragmented files | `.forge/config.toml` enforces `allowed_roots` and `lock_src_until_spec_approved` until `.forge/specs/architecture.md` is signed off (`forge lock-spec`). |
-| Weak tests or "looks done" claims | `forge-slice` TDD workflow + `Stop` hook automatically runs your real test/typecheck/lint suite (`stop_verify_commands`) with safe anti-loop guards. |
-| Docs rot during 1→N iteration | Living domain specs (`.forge/specs/domains/`) separated from delta workspaces (`.forge/changes/active|archive/`), paired with **L0 / L1 / L2 Change Triage** and `forge check drift`. |
-| Unrelated workspaces get blocked | **Opt-In Sentinel**: repos without `.forge/config.toml` (or `mode = "off"`) pass every hook silently with zero interference. |
+- **Scenario over dogma**: Uses explicit architectural trade-off matrices (e.g., SQLite WAL for local/embedded/zero-ops tools vs. PostgreSQL for multi-user concurrent services) rather than rigid global bans.
+- **100% standalone Skills**: Works out-of-the-box as pure Markdown Skills across Antigravity, Claude Code, and Codex CLI — **no CLI or Hooks required**.
+- **Optional safety-net engine**: Includes an optional zero-dependency Python 3.11+ CLI & gentle lifecycle Hooks (`--with-hooks`) if you ever want deterministic verification or per-project guardrails.
 
 ---
 
-## Repository Architecture
+## The 6 Core Skills (`core/skills/`)
 
-```text
-agent-forge/
-├── src/agent_forge/              # Pure Python 3.11+ stdlib core engine (`forge` CLI + guards + state + hook translators)
-├── core/
-│   ├── constitution.default.md   # Cross-project engineering invariants
-│   ├── profiles/                 # Stack presets: generic, python-backend-ai, ts-fullstack, go-service
-│   ├── templates/                # Scaffolding templates for `.forge/`, AGENTS.md, CLAUDE.md
-│   └── skills/                   # Open Agent Skills (SKILL.md + references/) shared identically across all 3 tools
-│       ├── forge-init/
-│       ├── forge-grill/          # + 4 domain One-Way Door checklists
-│       ├── forge-architect/      # + architecture review rubric
-│       ├── forge-skeleton/
-│       ├── forge-slice/          # + anti-rationalization Red Flags table
-│       ├── forge-change/         # 1→N L0/L1/L2 triage & archive flow
-│       └── forge-audit/
-├── adapters/
-│   ├── antigravity/              # Native Antigravity Plugin (plugin.json + hooks.json + rules + run_workflow scripts)
-│   ├── claude/                   # Claude Code hook trampoline + safe idempotent settings.json merger
-│   └── codex/                    # Codex global snippet + universal git pre-commit hook
-├── scripts/
-│   ├── forge                     # Direct CLI launcher
-│   └── install.sh                # Symlink-based installer (--dry-run, --target, --uninstall, --home)
-└── tests/                        # Unit, hook-contract, E2E CLI, and isolated installer tests
-```
+| Skill | Stage | What It Makes the AI Better At |
+| :--- | :--- | :--- |
+| **`forge-init`** | Onboarding | Lightweight `.forge/` living workspace setup without disrupting existing code or imposing stack dogmas. |
+| **`forge-grill`** | 0→1 / L2 Clarity | **Adaptive One-Way Door Interview**: skips trivia you already know, scans scenario checklists for hidden traps, asks max 3–5 high-rework questions with trade-offs + an **Assumptions Ledger**. |
+| **`forge-architect`** | Blueprint | **Scenario Decision Matrices** (`storage`, `architecture & anti-fragmentation`, `high-value testing`), explicit **Directory Ownership Table**, ADRs with revisit triggers, and vertical slice planning. |
+| **`forge-build`** | Slice 0 → N | Walking Skeleton + cohesive vertical slices, **anti-fragmentation discipline**, high-value tests (rejecting mock-slop), no silent architecture swaps, mandatory real verification. |
+| **`forge-change`** | 1→N Evolution | **L0 / L1 / L2 Change Triage** (tiny fixes stay fast; features use delta workspaces under `.forge/changes/` and merge back into `.forge/specs/domains/` to prevent doc rot). |
+| **`forge-review`** | Quality Audit | Independent skeptical review across architecture fit, code cohesion, correctness/edge cases, security, test substance, and spec drift. |
 
 ---
 
 ## Quickstart
 
-### 1. Preview & Install Globally (When Ready)
+### 1. Preview & Install Skills Across All 3 Tools (Skill-First Default)
 ```bash
-# Dry-run first — inspects every planned symlink and hook merge without modifying anything
+# Preview symlinks without touching anything
 ./scripts/install.sh --dry-run
 
-# Mount into Antigravity, Claude Code, Codex CLI, and ~/.local/bin/forge
+# Mount pure Skills into Antigravity, Claude Code, Codex CLI + optional `forge` CLI
+# (Zero hooks injected by default!)
 ./scripts/install.sh
 
-# Or target specific tools only:
-./scripts/install.sh --target cli,antigravity
-./scripts/install.sh --target claude --no-claude-hooks
+# Optional: also enable lifecycle hooks for Antigravity & Claude Code (backs up existing settings)
+./scripts/install.sh --with-hooks
 
-# Cleanly remove all symlinks and hook entries:
+# Cleanly remove all symlinks & hook entries
 ./scripts/install.sh --uninstall
 ```
 
-### 2. Opt a Project Into Governance (0→1)
-```bash
-cd /path/to/new-project
-forge init --profile python-backend-ai --mode strict --with-git-hook
-```
-Or inside Antigravity / Claude Code / Codex, invoke **`/forge-init`** → **`/forge-grill`** → **`/forge-architect`**.
-
-Once you approve `.forge/specs/architecture.md`:
-```bash
-forge lock-spec
-```
-Then build Slice 0 with **`/forge-skeleton`** and iterate with **`/forge-slice`**.
-
-### 3. Ongoing Maintenance (1→N)
-- **L0 (Micro bugfix / hotfix)**: `forge phase ACTIVE --triage L0 --note "Fix edge case"` → failing repro test → fix → `forge check stop`.
-- **L1 (Incremental feature / refactor)**: invoke **`/forge-change`** (`forge change new <slug> --level L1`) → TDD slices → sync `.forge/specs/domains/` → `forge change archive`.
-- **L2 (Breaking / architectural evolution)**: `forge change new <slug> --level L2` → **`/forge-grill`** → ADR + spec update → slices → **`/forge-audit`** → archive.
-
-### 4. Per-Project Isolation
-Every governed repository owns its own `.forge/config.toml` (`mode = "strict" | "standard" | "light" | "off"`), `constitution.md`, `state.json`, `specs/`, and `changes/`. Unmanaged repositories never inherit parent `.forge/` directories.
+### 2. Use Immediately in Any Project
+- **0→1 New Project**: invoke `/forge-grill` → `/forge-architect` → `/forge-build` → `/forge-review` (in Codex CLI: `/skills` or ask to follow `forge-grill`).
+- **1→N Ongoing Iteration**: invoke `/forge-change` — automatically routes **L0** quick bugfixes, **L1** incremental features, and **L2** architectural migrations.
+- **Per-Project Isolation**: Every project keeps its own `.forge/` specs, ADRs, and optional `config.toml` in its own Git repository. Unmanaged projects stay completely untouched.
 
 ---
 
-## Development & Testing
+## Optional CLI & Guardrail Modes (`forge`)
+
+If you also want deterministic CLI helpers or per-project guardrails (`forge init --mode assist|standard|strict|light|off`):
+- **`assist` (default)**: Injects concise project state at session start, protects against catastrophic shell commands (`rm -rf /`, `DROP DATABASE`), and never blocks normal coding.
+- **`standard` / `strict` (opt-in per project)**: Optionally enforces `lock_src_until_spec_approved`, `allowed_roots`, any project-specific `banned_dependencies` you explicitly add after an ADR, and `Stop` test verification.
 
 ```bash
-# Run full test suite (zero runtime or test dependencies!)
+# Run full zero-dependency test suite
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-# Also compatible with pytest if installed:
-# PYTHONPATH=src uv run --with pytest pytest -v
-
 # Check repo governance health
-PYTHONPATH=src python3 -m agent_forge doctor
-PYTHONPATH=src python3 -m agent_forge check drift
+./scripts/forge doctor
 ```

@@ -24,9 +24,9 @@ REVIEW_ANGLES = [
     ),
     (
         "Data Model & Reliability Reviewer",
-        "Inspect `.forge/specs/data-model.md`, migrations, and write paths. Flag missing "
-        "constraints/indexes, silent storage downgrades (e.g. SQLite instead of PostgreSQL), "
-        "missing idempotency, or unsafe partial failure handling.",
+        "Inspect `.forge/specs/data-model.md`, `.forge/decisions/`, migrations, and write paths. "
+        "Flag missing constraints/indexes, storage choices that conflict with the recorded scenario "
+        "or ADRs, missing idempotency, or unsafe partial failure handling.",
     ),
     (
         "Security & Test Substance Reviewer",

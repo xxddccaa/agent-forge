@@ -74,6 +74,14 @@ class TestClaudeHooks(unittest.TestCase):
             self.assertEqual(deny["hookSpecificOutput"]["permissionDecision"], "deny")
 
             lock_spec(repo, force=True)
+            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path.write_text(
+                cfg_path.read_text(encoding="utf-8").replace(
+                    "banned_dependencies = []",
+                    'banned_dependencies = ["better-sqlite3"]',
+                ),
+                encoding="utf-8",
+            )
             bash_deny = _run_claude_hook(
                 "PreToolUse",
                 {
@@ -87,7 +95,6 @@ class TestClaudeHooks(unittest.TestCase):
                 "better-sqlite3", bash_deny["hookSpecificOutput"]["permissionDecisionReason"]
             )
 
-            cfg_path = repo / ".forge" / "config.toml"
             cfg_path.write_text(
                 cfg_path.read_text(encoding="utf-8").replace(
                     "stop_verify_commands = []",

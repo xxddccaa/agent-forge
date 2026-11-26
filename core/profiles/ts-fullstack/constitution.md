@@ -1,6 +1,9 @@
-## Stack Defaults (TypeScript Fullstack / Web SaaS)
+## Stack Craftsmanship (TypeScript Fullstack / Web App)
 
-- **Toolchain**: Strict TypeScript (`"strict": true`, ban casual `any`), `pnpm` package manager, runtime schema validation (`zod`) at every API/form boundary.
-- **Persistence**: **PostgreSQL** is the default database (Prisma or Drizzle with explicit SQL migrations + local `docker-compose.yml`). **Never silently fall back to `sqlite3` / `better-sqlite3`**.
-- **Security & Auth**: Enforce authentication and authorization checks on the server for every mutation and protected read; validate all external inputs; never expose secrets to client bundles.
-- **Verification**: Configure `pnpm typecheck`, `pnpm lint`, and automated unit/integration tests (Vitest / Playwright for critical flows) in the Walking Skeleton and wire them into `.forge/config.toml`.
+- **Toolchain**: Strict TypeScript (`"strict": true`, avoid casual `any`), `pnpm`, runtime validation (`zod`) at API/form/env boundaries.
+- **Storage by Scenario**:
+  - Multi-user hosted SaaS / concurrent API writes → **PostgreSQL** (Drizzle/Prisma + explicit migrations + local `docker-compose.yml`).
+  - Local-first desktop/Electron/single-user self-hosted tool → **SQLite (WAL mode)** can be ideal and zero-ops.
+  - Record the scenario rationale in `.forge/decisions/`.
+- **Security & Cohesion**: Enforce authN/authZ strictly on the server for every protected read/mutation; share request/response schemas from a single source of truth; never expose secrets to client bundles.
+- **Verification**: Wire `typecheck`, `lint`, and high-value unit/integration tests from Slice 0.

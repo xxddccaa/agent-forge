@@ -1,44 +1,41 @@
 ---
 name: forge-change
 description: >-
-  Manage ongoing 1-to-N project evolution after 0-to-1 launch. Triages changes
-  into L0 (micro hotfix), L1 (incremental feature/refactor), or L2 (breaking
-  architecture change), creates delta workspaces, and enforces spec sync upon
-  archiving.
+  Guide ongoing 1-to-N project evolution after initial 0-to-1 launch without
+  bureaucracy on tiny fixes or documentation rot on big features. Triages work
+  into L0 (quick bugfix), L1 (incremental feature/refactor), or L2 (breaking
+  architecture evolution) and keeps living domain specs synchronized.
 ---
 
-# Forge Change — 1→N Lifecycle Evolution
+# Forge Change — 1→N Long-Term Evolution
 
 ## Goal
-Keep a live project evolving smoothly without bureaucratic overhead on small fixes OR documentation rot on major changes.
+Keep a living codebase fast to maintain over months and years: **zero ceremony for small fixes, structured delta specs for real features, and living docs that never rot.**
 
-## Step 1: Change Triage (Choose the Lightest Safe Path)
+## Step 1: Triage the Change (Pick the Lightest Safe Track)
 
-| Level | Criteria | Workflow |
+| Track | When to Use | Workflow |
 | :--- | :--- | :--- |
-| **L0 — Micro / Hotfix** | Single-point bugfix, typo, minor UI tweak, adding missing tests; zero schema/API/architecture changes | Run `forge phase ACTIVE --triage L0 --note "L0: <short reason>"` → write failing repro test → fix → run `forge check stop` → restore triage to `L1`. No proposal doc needed. |
-| **L1 — Incremental Feature / Refactor** | New endpoint, domain logic change, backward-compatible migration, module refactor within existing architecture | Follow **Step 2–4** below (1 short clarification round max + delta workspace + archive). |
-| **L2 — Architectural / Breaking Change** | New storage/infra component, breaking API/schema redesign, cross-cutting auth/tenancy change | Run `forge change new <slug> --level L2` → run **`forge-grill`** → update specs & add new ADR in `.forge/decisions/` → implement slices → archive. |
+| **L0 — Quick Fix / Micro Edit** | Obvious single-point bug, typo, small UI tweak, adding missing tests; zero schema/API/architecture changes | **Skip proposal docs completely.** Write a failing regression test reproducing the bug → apply minimal clean fix → run verification suite → done. |
+| **L1 — Incremental Feature / Refactor** | New endpoint/command, domain behavior change, backward-compatible migration, module refactor within current architecture | Follow **Steps 2–4** below (at most 1 concise clarification round + lightweight delta notes + `forge-build` + spec sync). |
+| **L2 — Architectural / Breaking Evolution** | Changing storage engine (e.g. SQLite → PostgreSQL), breaking API/schema redesign, adding auth/multi-tenancy, splitting major modules | Run **`forge-grill`** (focused on migration & compatibility) → **`forge-architect`** (new ADR + updated specs) → **`forge-build`** → **`forge-review`** → archive. |
 
-## Step 2: Propose & Design Delta (L1 / L2)
-1. Read `.forge/STATE.md`, `.forge/constitution.md`, and **ONLY** the affected `.forge/specs/domains/<domain>.md` (never load unrelated domains or archived changes).
-2. If any One-Way Door ambiguity exists for this delta, ask **at most 1 concise round (1–3 questions)** + an Assumptions Ledger.
-3. Create the active workspace:
-   ```bash
-   forge change new <kebab-slug> --level <L1|L2> --summary "<why>"
-   ```
-4. Fill in `proposal.md`, `design.md` (explicit `ADDED / MODIFIED / REMOVED` deltas + compatibility/migration plan), and `tasks.md`.
-5. Get user sign-off on the delta design before coding (mandatory for L2, quick confirmation for L1).
+## Step 2: Narrow-Context Delta Design (L1 / L2)
+1. **Load Narrow Context Only**:
+   - Read `.forge/STATE.md`, `.forge/constitution.md`, and **ONLY** the affected domain spec(s) in `.forge/specs/domains/`. Never pull in unrelated domains or archived history.
+2. **Clarify Only Real Delta Risks**:
+   - If the change has hidden One-Way Door risks (backwards compatibility, data migration, edge cases), ask **at most 1 short round (1–3 questions)** + an Assumptions Ledger. If everything is clear, skip questioning and proceed!
+3. **Create a Lightweight Change Workspace** (`.forge/changes/active/<YYYY-MM-DD>-<slug>/` — via `forge change new <slug> --level <L1|L2>` if CLI is installed, or plain Markdown files):
+   - `proposal.md`: Why, affected domains, In-Scope, explicit Non-Goals.
+   - `design.md`: `ADDED / MODIFIED / REMOVED` behavior deltas, migration/rollback notes, failure modes.
+   - `tasks.md`: Ordered verifiable slices + close-out checklist.
+4. Confirm delta design with the user (mandatory for L2; quick check for L1 when trade-offs exist).
 
-## Step 3: Execute via `forge-slice`
-Implement each task in `tasks.md` using **`forge-slice`** (Red-Green-Refactor + `forge check stop`).
+## Step 3: Build via `forge-build`
+Execute slices cleanly with high-value tests and full verification.
 
 ## Step 4: Close-Out & Living Spec Sync (Anti-Drift)
-Never leave a finished change dangling in `changes/active/`:
-1. Merge durable behavior changes into `.forge/specs/domains/<domain>.md`, `.forge/specs/data-model.md`, and `.forge/specs/architecture.md` (if boundaries changed).
-2. Add an ADR under `.forge/decisions/` if an architectural choice was made.
-3. Archive the change workspace:
-   ```bash
-   forge change archive
-   ```
-4. Run `forge check stop` and `forge check drift` to confirm green status.
+Before wrapping up an L1 or L2 change:
+1. Merge durable behavior updates into `.forge/specs/domains/<domain>.md`, `.forge/specs/data-model.md`, and `.forge/specs/architecture.md` (if boundaries changed).
+2. Add an ADR under `.forge/decisions/` if an architectural decision changed.
+3. Move the completed folder from `.forge/changes/active/` to `.forge/changes/archive/` (or run `forge change archive`) and update `.forge/STATE.md`.

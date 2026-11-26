@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-VALID_MODES = ("strict", "standard", "light", "off")
+VALID_MODES = ("assist", "standard", "strict", "light", "off")
 VALID_PHASES = ("INIT", "GRILL", "ARCHITECT", "SPEC_LOCKED", "SKELETON", "ACTIVE")
 VALID_TRIAGE_LEVELS = ("L0", "L1", "L2")
 
@@ -41,7 +41,7 @@ class ForgeConfig:
     forge_version: int = 1
     project_name: str = ""
     profile: str = "generic"
-    mode: str = "strict"
+    mode: str = "assist"
     gates: GateConfig = field(default_factory=GateConfig)
 
     @property

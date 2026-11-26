@@ -1,21 +1,15 @@
 # {{project_name}} — Agent Workspace Instructions
 
-This repository is governed by **`agent-forge`** (profile: `{{profile}}`).
+This repository uses **`agent-forge`** living engineering specs (profile: `{{profile}}`).
 
-## Mandatory Session Startup
-1. Read `.forge/STATE.md` to see the current phase, spec lock status, and active change.
-2. Read `.forge/constitution.md` for non-negotiable architectural invariants and stack defaults.
-3. For 1→N changes, read ONLY the relevant domain spec(s) in `.forge/specs/domains/` and any active folder in `.forge/changes/active/`.
+## Session Startup
+1. Read `.forge/STATE.md` for current phase, active change, and recent notes.
+2. Read `.forge/constitution.md` and `.forge/specs/architecture.md` (especially the Directory Ownership Table) before adding modules or changing architecture.
+3. For 1→N changes, load ONLY the affected `.forge/specs/domains/<domain>.md` and active change folder under `.forge/changes/active/`.
 
-## Change Triage Rules
-- **L0 (Micro bugfix / typo / hotfix)**: Skip proposal ceremony; write a failing reproduction test first, fix it, and run verification.
-- **L1 (Incremental feature / refactor)**: Use `forge-change` (`forge change new <slug> --level L1`), implement in TDD slices, merge behavior back into `.forge/specs/domains/`, then run `forge change archive`.
-- **L2 (0→1 greenfield / breaking architecture)**: Follow `forge-grill` → `forge-architect` → `forge lock-spec` → `forge-skeleton` → `forge-slice` → `forge-audit`.
-
-## Key Forge Commands
-- Check status: `forge status`
-- Lock spec after user approval: `forge lock-spec`
-- Start incremental change: `forge change new <slug> --level L1`
-- Archive finished change: `forge change archive`
-- Run verification gate manually: `forge check stop`
-- Check spec/layout drift: `forge check drift`
+## Workflow Skills
+- **0→1 / L2 Redesign**: `forge-grill` → `forge-architect` → `forge-build` → `forge-review`
+- **1→N Evolution**: `forge-change`
+  - **L0 (Quick bugfix / typo)**: Failing regression test → minimal fix → verify.
+  - **L1 (Incremental feature / refactor)**: Lightweight delta spec → `forge-build` → sync `.forge/specs/domains/` → archive.
+  - **L2 (Breaking / architectural shift)**: `forge-grill` → ADR + spec update → `forge-build` → `forge-review` → archive.

@@ -1,12 +1,12 @@
 # Execution Tasks: {{change_id}}
 
-## Slices
-- [ ] Slice 1: Write failing tests for core behavior
-- [ ] Slice 2: Implement minimal clean code to pass tests
-- [ ] Slice 3: Refactor & run full verification (`forge check stop`)
+## Vertical Slices
+- [ ] Slice 1: Write high-value failing tests for core behavior & edge cases
+- [ ] Slice 2: Implement cohesive solution respecting Directory Ownership Table
+- [ ] Slice 3: Refactor diff for clarity & run full verification suite
 
-## Close-Out Checklist (Mandatory before `forge change archive`)
-- [ ] All automated tests and type/lint checks pass
-- [ ] Behavioral deltas merged into `.forge/specs/domains/` and `.forge/specs/data-model.md`
-- [ ] Any architectural decision recorded under `.forge/decisions/`
-- [ ] Run `forge change archive {{change_id}}`
+## Close-Out Checklist
+- [ ] All real build/lint/typecheck/test commands pass after final edit
+- [ ] Behavioral deltas merged back into `.forge/specs/domains/` and `.forge/specs/data-model.md`
+- [ ] Any architectural shift recorded in `.forge/decisions/`
+- [ ] Move folder to `.forge/changes/archive/` (or run `forge change archive {{change_id}}`)

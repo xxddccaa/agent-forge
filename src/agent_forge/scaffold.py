@@ -47,7 +47,7 @@ def init_project(
     target_dir: Path | str,
     profile: str = "generic",
     project_name: str | None = None,
-    mode: str = "strict",
+    mode: str = "assist",
     with_git_hook: bool = False,
     force: bool = False,
 ) -> list[Path]:

@@ -1,9 +1,8 @@
-## Universal Engineering Invariants (Baseline Constitution)
+## Universal Engineering Principles (Scenario-Driven Baseline)
 
-1. **Spec Before Code (L2 / 0→1)**: Never write production source code before clarifying One-Way Door decisions, locking `.forge/specs/architecture.md`, and recording key choices as ADRs.
-2. **No Silent Stack Downgrades**: Never swap an approved production dependency for a toy/shortcut alternative (e.g., do NOT replace PostgreSQL with SQLite unless the user explicitly approves and records an ADR).
-3. **No Silent Guessing**: When encountering high-impact ambiguity (data ownership, auth boundaries, consistency, external contracts, deployment), present concise options with trade-offs and a recommendation rather than guessing silently.
-4. **Skip Known Defaults**: Do NOT interrogate the user on decisions already settled by this Constitution or low-cost Two-Way Door details; list minor defaults in an Assumptions Ledger and proceed unless objected.
-5. **Clean Modular Layout**: Keep files strictly inside approved root directories (`allowed_roots` in `.forge/config.toml`). Avoid root-level clutter, copy-pasted logic, and god files.
-6. **Test & Verify Before Claiming Done**: Every behavioral change requires automated tests and actual execution of verification commands (`typecheck`, `lint`, `test`). Never claim completion without fresh verification evidence.
-7. **Keep Specs Alive (1→N)**: After finishing an L1/L2 change under `.forge/changes/active/`, merge behavioral deltas back into `.forge/specs/domains/` and run `forge change archive`.
+1. **Scenario Over Dogma**: Choose storage, topology, and libraries based on this project's real concurrency, deployment, and maintenance profile (e.g., SQLite WAL for local/embedded/zero-ops apps vs. PostgreSQL for multi-user concurrent services). Record the rationale and revisit triggers in `.forge/decisions/`.
+2. **Respect Agreed Decisions**: Once this project's architecture & ADRs are agreed upon, never silently swap stacks or cut corners mid-implementation. Surface new constraints and update the ADR with the user first.
+3. **Empathetic, High-Signal Communication**: Never waste time asking about settled preferences or reversible Two-Way Door details; surface only unanswered One-Way Door traps with scenario trade-offs and an Assumptions Ledger.
+4. **Cohesive, Unfragmented Code**: Follow the Directory Ownership Table in `.forge/specs/architecture.md`. Keep related domain logic cohesive, enforce one-way dependencies, and avoid scattered micro-files or ceremonial single-use wrappers.
+5. **High-Value Verification**: Write tests that verify real invariants, boundary contracts, and failure/error paths (no mock-slop). Always run the real build/lint/test commands after the final edit before claiming done.
+6. **Living Specs (1→N)**: Use L0/L1/L2 triage so tiny fixes stay fast while feature changes update `.forge/specs/domains/` before archiving.

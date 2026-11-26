@@ -26,8 +26,46 @@ def _git_init(repo: Path) -> None:
     subprocess.run(["git", "config", "user.name", "Tester"], cwd=repo, check=True)
 
 
+def _set_project_banned_deps(repo: Path, deps: list[str]) -> None:
+    cfg_path = repo / ".forge" / "config.toml"
+    deps_toml = ", ".join(f'"{d}"' for d in deps)
+    cfg_path.write_text(
+        cfg_path.read_text(encoding="utf-8").replace(
+            "banned_dependencies = []",
+            f"banned_dependencies = [{deps_toml}]",
+        ),
+        encoding="utf-8",
+    )
+
+
 class TestGuards(unittest.TestCase):
-    def test_spec_lock_blocks_src_until_locked_or_l0(self) -> None:
+    def test_assist_mode_is_non_blocking_for_normal_coding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "assist-app"
+            init_project(repo, profile="python-backend-ai", mode="assist")
+            cfg = load_config(repo)
+            state = load_state(repo)
+
+            # Assist mode never blocks normal src/ writes even before lock-spec.
+            res = check_file_write(
+                cfg,
+                state,
+                FileWriteIntent(path=str(repo / "src" / "local_db.py"), content="import sqlite3\n"),
+            )
+            self.assertTrue(res.ok)
+
+            # If a project explicitly configures excluded deps in assist mode, it asks rather than hard-denying.
+            _set_project_banned_deps(repo, ["sqlite3"])
+            cfg = load_config(repo)
+            ask_res = check_file_write(
+                cfg,
+                state,
+                FileWriteIntent(path=str(repo / "src" / "local_db.py"), content="import sqlite3\n"),
+            )
+            self.assertFalse(ask_res.ok)
+            self.assertTrue(ask_res.requires_ask)
+
+    def test_spec_lock_blocks_src_only_in_strict_or_standard_until_locked_or_l0(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "svc"
             init_project(repo, profile="python-backend-ai", mode="strict")
@@ -80,7 +118,7 @@ class TestGuards(unittest.TestCase):
             self.assertTrue(res.requires_ask)
             self.assertEqual(res.violations[0].rule, "protected_path")
 
-    def test_disallowed_root_path_blocked(self) -> None:
+    def test_disallowed_root_path_blocked_in_strict_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "svc"
             init_project(repo, profile="python-backend-ai", mode="strict")
@@ -95,10 +133,12 @@ class TestGuards(unittest.TestCase):
             self.assertFalse(res.ok)
             self.assertTrue(any(v.rule == "disallowed_root_path" for v in res.violations))
 
-    def test_banned_dependencies_caught_in_manifests_src_and_shell_only(self) -> None:
+    def test_per_project_excluded_dependencies_work_when_explicitly_configured(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp) / "pg-app"
+            repo = Path(tmp) / "pg-service"
             init_project(repo, profile="python-backend-ai", mode="strict")
+            # Simulate a specific multi-user server project opting into excluding sqlite after its ADR.
+            _set_project_banned_deps(repo, ["sqlite3", "aiosqlite"])
             cfg = load_config(repo)
             state, _ = lock_spec(repo, force=True)
 
@@ -123,6 +163,7 @@ class TestGuards(unittest.TestCase):
             self.assertFalse(r2.ok)
             self.assertTrue(any(v.rule == "banned_dependency" for v in r2.violations))
 
+            # Allowed in tests/ and docs/
             r3 = check_file_write(
                 cfg,
                 state,
@@ -147,7 +188,7 @@ class TestGuards(unittest.TestCase):
     def test_destructive_shell_commands_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "safe"
-            init_project(repo, profile="generic")
+            init_project(repo, profile="generic", mode="assist")
             cfg = load_config(repo)
             state = load_state(repo)
 

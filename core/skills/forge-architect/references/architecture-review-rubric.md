@@ -2,9 +2,9 @@
 
 Before presenting `.forge/specs/architecture.md` to the user, verify every item:
 
-1. **Constitution Compliance**: Zero contradictions with `.forge/constitution.md` (especially database engine, language toolchain, and security invariants). Any intentional exception has a dedicated ADR.
-2. **Bounded Modules**: Every top-level folder has a single clear responsibility; no cyclic dependencies between domain and infrastructure layers.
-3. **Contract Clarity**: Inputs, outputs, error shapes, and idempotency/retry semantics are defined explicitly.
-4. **Data Integrity**: Primary keys, foreign keys, uniqueness constraints, and migration strategy are concrete (not "we'll add a DB later").
-5. **YAGNI / KISS**: No speculative microservices, message brokers, or abstractions unmotivated by actual MVP requirements.
-6. **Verifiable Slices**: Every slice in the plan ends with a concrete automated test or command proving it works end-to-end.
+1. **Scenario Fit (Zero Dogma)**: Every major choice (storage, framework, topology) is explicitly justified by *this project's* actual concurrency, deployment, and maintenance scenario — with clear revisit triggers recorded in ADRs.
+2. **Anti-Fragmentation Clarity**: The Directory Ownership Table clearly states each folder's single responsibility and one-way dependency rules; no ceremonial over-layering and no dumping ground.
+3. **Contract & Failure Semantics**: Public APIs/CLIs, error shapes, timeouts, idempotency, and partial-failure behavior are concrete.
+4. **Data Integrity**: Schema invariants (PK/FK/unique constraints, indexes, migrations) are designed up front instead of deferred.
+5. **Explicit Non-Goals**: Scope boundaries are named clearly so MVP stays sharp and avoids premature abstractions.
+6. **High-Value Verification Plan**: Every vertical slice ends with concrete, high-ROI automated tests and runnable verification steps.

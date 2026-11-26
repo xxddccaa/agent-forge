@@ -2,7 +2,7 @@
 forge_version = 1
 project_name = "{{project_name}}"
 profile = "{{profile}}"
-mode = "{{mode}}" # strict | standard | light | off
+mode = "{{mode}}" # assist | standard | strict | light | off
 
 [gates]
 lock_src_until_spec_approved = true
@@ -34,10 +34,8 @@ allowed_roots = [
   ".gitignore",
   ".env.example",
 ]
-banned_dependencies = [
-  "go-sqlite3",
-  "modernc.org/sqlite",
-]
+# Intentionally empty by default — choose SQLite vs PostgreSQL based on scenario!
+banned_dependencies = []
 protected_paths = [
   ".forge/config.toml",
   ".forge/constitution.md",

@@ -2,7 +2,7 @@
 forge_version = 1
 project_name = "{{project_name}}"
 profile = "{{profile}}"
-mode = "{{mode}}" # strict | standard | light | off
+mode = "{{mode}}" # assist | standard | strict | light | off
 
 [gates]
 lock_src_until_spec_approved = true
@@ -27,11 +27,13 @@ allowed_roots = [
   "Makefile",
   "docker-compose.yml",
 ]
+# Intentionally empty by default! Add project-specific exclusions ONLY after
+# this project's ADR locks an explicit stack decision.
 banned_dependencies = []
 protected_paths = [
   ".forge/config.toml",
   ".forge/constitution.md",
 ]
-# Fill in your project's real build/lint/test commands once the walking skeleton exists:
+# Fill in your project's real build/lint/test commands once Slice 0 exists:
 stop_verify_commands = []
 spec_watch_prefixes = ["migrations/", "src/"]

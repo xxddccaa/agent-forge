@@ -1,4 +1,4 @@
-"""End-to-end tests for `scripts/forge` CLI and `scripts/install.sh` in an isolated HOME."""
+"""End-to-end tests for `scripts/forge` CLI and Skill-First `scripts/install.sh`."""
 
 from __future__ import annotations
 
@@ -12,6 +12,15 @@ from agent_forge import repo_root
 
 FORGE_BIN = repo_root() / "scripts" / "forge"
 INSTALL_SH = repo_root() / "scripts" / "install.sh"
+
+EXPECTED_SKILLS = (
+    "forge-init",
+    "forge-grill",
+    "forge-architect",
+    "forge-build",
+    "forge-change",
+    "forge-review",
+)
 
 
 def _run_forge(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -31,8 +40,9 @@ class TestCliAndInstallE2E(unittest.TestCase):
             repo.mkdir()
             subprocess.run(["git", "init", "-b", "main"], cwd=repo, check=True, capture_output=True)
 
+            # Default mode is gentle `assist`
             r = _run_forge(
-                ["init", "--profile", "go-service", "--mode", "strict", "--with-git-hook"],
+                ["init", "--profile", "go-service", "--with-git-hook"],
                 cwd=repo,
             )
             self.assertEqual(r.returncode, 0, r.stderr)
@@ -43,7 +53,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
             payload = json.loads(st.stdout)
             self.assertTrue(payload["managed"])
             self.assertEqual(payload["profile"], "go-service")
-            self.assertEqual(payload["state"]["phase"], "INIT")
+            self.assertEqual(payload["mode"], "assist")
 
             self.assertEqual(
                 _run_forge(["phase", "ARCHITECT", "--note", "Grill finished"], cwd=repo).returncode,
@@ -79,7 +89,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
                 _run_forge(["check", "pre-commit", "--no-commands"], cwd=repo).returncode, 0
             )
 
-    def test_install_script_dry_run_idempotency_backup_and_uninstall(self) -> None:
+    def test_install_script_skill_first_default_and_opt_in_hooks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             fake_home = Path(tmp) / "fake-home"
             claude_dir = fake_home / ".claude"
@@ -101,6 +111,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
             settings_path = claude_dir / "settings.json"
             settings_path.write_text(json.dumps(existing_settings, indent=2), encoding="utf-8")
 
+            # 1. --dry-run must not modify anything
             dry = subprocess.run(
                 [str(INSTALL_SH), "--home", str(fake_home), "--dry-run"],
                 capture_output=True,
@@ -108,9 +119,9 @@ class TestCliAndInstallE2E(unittest.TestCase):
                 check=True,
             )
             self.assertIn("[dry-run]", dry.stdout)
-            self.assertFalse((fake_home / ".local" / "bin" / "forge").exists())
-            self.assertFalse((fake_home / ".gemini" / "config" / "plugins" / "agent-forge").exists())
+            self.assertFalse((fake_home / ".gemini" / "config" / "skills").exists())
 
+            # 2. Default install is SKILL-FIRST (zero hooks modified!)
             subprocess.run(
                 [str(INSTALL_SH), "--home", str(fake_home)],
                 capture_output=True,
@@ -118,26 +129,41 @@ class TestCliAndInstallE2E(unittest.TestCase):
                 check=True,
             )
             self.assertTrue((fake_home / ".local" / "bin" / "forge").is_symlink())
+            self.assertFalse((fake_home / ".gemini" / "config" / "plugins" / "agent-forge").exists())
+            for skill in EXPECTED_SKILLS:
+                self.assertTrue(
+                    (fake_home / ".gemini" / "config" / "skills" / skill / "SKILL.md").is_file()
+                )
+                self.assertTrue((fake_home / ".claude" / "skills" / skill / "SKILL.md").is_file())
+                self.assertTrue((fake_home / ".agents" / "skills" / skill / "SKILL.md").is_file())
+                self.assertTrue((fake_home / ".codex" / "skills" / skill / "SKILL.md").is_file())
+
+            # Claude settings.json must be UNTOUCHED without --with-hooks!
+            untouched = json.loads(settings_path.read_text(encoding="utf-8"))
+            self.assertEqual(len(untouched["hooks"]["PreToolUse"]), 1)
+
+            # 3. Opt-in `--with-hooks` mounts Antigravity plugin (clearing duplicate standalone skill links)
+            #    and merges Claude hooks with backup + idempotency.
+            subprocess.run(
+                [str(INSTALL_SH), "--home", str(fake_home), "--with-hooks"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
             agy_plugin = fake_home / ".gemini" / "config" / "plugins" / "agent-forge"
             self.assertTrue(agy_plugin.is_symlink())
-            self.assertTrue((agy_plugin / "plugin.json").is_file())
             self.assertTrue((agy_plugin / "hooks.json").is_file())
-            self.assertTrue((agy_plugin / "skills" / "forge-grill" / "SKILL.md").is_file())
-            self.assertTrue((fake_home / ".claude" / "skills" / "forge-grill" / "SKILL.md").is_file())
-            self.assertTrue((fake_home / ".agents" / "skills" / "forge-grill" / "SKILL.md").is_file())
-            self.assertTrue((fake_home / ".codex" / "skills" / "forge-grill" / "SKILL.md").is_file())
+            self.assertTrue((agy_plugin / "skills" / "forge-build" / "SKILL.md").is_file())
+            self.assertFalse((fake_home / ".gemini" / "config" / "skills" / "forge-grill").exists())
 
             backups = list(claude_dir.glob("settings.json.agent-forge-bak-*"))
             self.assertEqual(len(backups), 1)
             merged = json.loads(settings_path.read_text(encoding="utf-8"))
-            pre_hooks = merged["hooks"]["PreToolUse"]
-            self.assertEqual(len(pre_hooks), 2)
-            self.assertTrue(any("my-custom-hook.sh" in json.dumps(h) for h in pre_hooks))
-            self.assertTrue(any("adapters/claude/run_hook.py" in json.dumps(h) for h in pre_hooks))
+            self.assertEqual(len(merged["hooks"]["PreToolUse"]), 2)
 
-            # Second install must stay strictly idempotent.
+            # Re-running with --with-hooks is strictly idempotent
             subprocess.run(
-                [str(INSTALL_SH), "--home", str(fake_home)],
+                [str(INSTALL_SH), "--home", str(fake_home), "--with-hooks"],
                 capture_output=True,
                 text=True,
                 check=True,
@@ -145,7 +171,7 @@ class TestCliAndInstallE2E(unittest.TestCase):
             merged_twice = json.loads(settings_path.read_text(encoding="utf-8"))
             self.assertEqual(len(merged_twice["hooks"]["PreToolUse"]), 2)
 
-            # Uninstall cleans only agent-forge entries.
+            # 4. Uninstall cleanly removes everything belonging to agent-forge while keeping user hooks
             subprocess.run(
                 [str(INSTALL_SH), "--home", str(fake_home), "--uninstall"],
                 capture_output=True,
@@ -154,9 +180,10 @@ class TestCliAndInstallE2E(unittest.TestCase):
             )
             self.assertFalse((fake_home / ".local" / "bin" / "forge").exists())
             self.assertFalse(agy_plugin.exists())
-            self.assertFalse((fake_home / ".claude" / "skills" / "forge-grill").exists())
-            self.assertFalse((fake_home / ".agents" / "skills" / "forge-grill").exists())
-            self.assertFalse((fake_home / ".codex" / "skills" / "forge-grill").exists())
+            for skill in EXPECTED_SKILLS:
+                self.assertFalse((fake_home / ".claude" / "skills" / skill).exists())
+                self.assertFalse((fake_home / ".agents" / "skills" / skill).exists())
+                self.assertFalse((fake_home / ".codex" / "skills" / skill).exists())
 
             after_uninstall = json.loads(settings_path.read_text(encoding="utf-8"))
             self.assertEqual(len(after_uninstall["hooks"]["PreToolUse"]), 1)

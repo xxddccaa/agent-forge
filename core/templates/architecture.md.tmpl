@@ -3,27 +3,28 @@
 - **Profile**: `{{profile}}`
 - **Last Updated**: `{{date}}`
 
-## 1. Problem Statement & Goals
-<!-- Fill during forge-grill / forge-architect -->
+## 1. Scenario Profile, Goals & Explicit Non-Goals
+- **Scenario** (users, concurrency, deployment target, ops constraints):
+- **Core Goals**:
+- **Explicit Non-Goals (Out of Scope Now)**:
 
-## 2. Explicit Non-Goals (Scope Guard)
-<!-- What we intentionally do NOT build in this milestone -->
+## 2. System Context & Data Flow
+<!-- Simple diagram showing entrypoints, domain modules, storage, and external I/O -->
 
-## 3. System Context & Architecture Diagram
-<!-- High-level components, external dependencies, and data flow -->
+## 3. Directory Ownership Table (Anti-Fragmentation Contract)
+| Path | Single Responsibility | May Depend On | Forbidden Dependencies |
+| :--- | :--- | :--- | :--- |
+| `src/...` | ... | ... | ... |
+| `tests/` | High-value unit & integration tests | `src/` | — |
 
-## 4. Directory & Module Boundaries
-<!-- Exact folder tree and responsibility rules (keep aligned with `.forge/config.toml` allowed_roots) -->
+## 4. Key Interface Contracts & Failure Semantics
+<!-- API/CLI contracts, error envelope, timeouts, retries, idempotency -->
 
-## 5. Key Interface Contracts & Error Model
-<!-- API endpoints / CLI commands / event schemas / error semantics -->
+## 5. High-Value Testing Strategy
+- **Unit invariants**:
+- **Real boundary / integration tests**:
+- **Verification command**:
 
-## 6. Non-Functional Requirements
-- **Auth & Security**:
-- **Consistency, Concurrency & Idempotency**:
-- **Observability (Logging / Metrics / Healthcheck)**:
-- **Deployment & Local Dev**:
-
-## 7. Vertical Slice Plan
-- [ ] Slice 0: Walking Skeleton (build, lint, DB/migrations, test runner, healthcheck)
+## 6. Vertical Slice Roadmap
+- [ ] Slice 0: Walking Skeleton (build, lint/typecheck, storage/migrations if any, smoke test)
 - [ ] Slice 1: ...

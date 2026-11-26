@@ -226,20 +226,21 @@ def check_file_write(
             )
         )
 
-    # 4. Banned dependency check (e.g., blocking silent downgrade to sqlite3).
+    # 4. Project-specific excluded dependency check (empty by default; only active when this project opts in).
     banned_hits = find_banned_dependencies_in_content(config, rel_path, intent.content)
     if banned_hits:
+        severity = "ask" if config.mode == "assist" else "error"
         result.add_violation(
             GateViolation(
                 rule="banned_dependency",
-                severity="error",
+                severity=severity,
                 message=(
-                    f"File `{rel_path}` introduces banned dependency/dependencies: "
-                    f"{', '.join(banned_hits)}."
+                    f"File `{rel_path}` introduces a dependency excluded by this project's "
+                    f"`.forge/config.toml`: {', '.join(banned_hits)}."
                 ),
                 suggestion=(
-                    "Follow `.forge/constitution.md` (e.g., PostgreSQL instead of SQLite), "
-                    "or record an ADR and update `.forge/config.toml` with user approval."
+                    "Confirm against `.forge/decisions/` whether this fits the scenario, "
+                    "or update `.forge/config.toml` with the user."
                 ),
             )
         )
@@ -274,8 +275,9 @@ def check_shell_command(
                 )
             )
 
-    # 2. Banned dependency installation guard.
+    # 2. Project-specific excluded dependency installation guard.
     if config.gates.banned_dependencies:
+        severity = "ask" if config.mode == "assist" else "error"
         for match in INSTALL_CMD_RE.finditer(cmd):
             args_segment = match.group(1)
             for dep in config.gates.banned_dependencies:
@@ -287,9 +289,12 @@ def check_shell_command(
                     result.add_violation(
                         GateViolation(
                             rule="banned_dependency_install",
-                            severity="error",
-                            message=f"Command attempts to install banned dependency `{dep}`.",
-                            suggestion="Check `.forge/constitution.md` for approved stack dependencies.",
+                            severity=severity,
+                            message=(
+                                f"Command installs dependency `{dep}` excluded by this project's "
+                                "`.forge/config.toml`."
+                            ),
+                            suggestion="Check `.forge/decisions/` or update `.forge/config.toml` with the user.",
                         )
                     )
 

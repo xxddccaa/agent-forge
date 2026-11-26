@@ -137,14 +137,21 @@ def build_session_context(config: ForgeConfig, state: ForgeState) -> str:
         f"triage={state.triage_level}, active_change={state.active_change or 'None'}.",
         "Mandatory reads before coding: `.forge/constitution.md` and `.forge/STATE.md`.",
     ]
-    if config.gates.lock_src_until_spec_approved and not state.spec_locked and state.triage_level != "L0":
+    if (
+        config.mode in ("strict", "standard")
+        and config.gates.lock_src_until_spec_approved
+        and not state.spec_locked
+        and state.triage_level != "L0"
+    ):
         lines.append(
-            "GATE ACTIVE: `src` writes are blocked until `.forge/specs/architecture.md` is approved "
+            "GATE ACTIVE: `src` writes are paused until `.forge/specs/architecture.md` is approved "
             "and `forge lock-spec` is run (use `forge-grill` -> `forge-architect`)."
         )
     if config.gates.banned_dependencies:
         lines.append(
-            "Banned dependencies: " + ", ".join(config.gates.banned_dependencies) + "."
+            "Project-specific excluded dependencies: "
+            + ", ".join(config.gates.banned_dependencies)
+            + "."
         )
     if config.gates.stop_verify_commands:
         lines.append(

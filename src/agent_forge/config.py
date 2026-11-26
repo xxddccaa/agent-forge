@@ -61,7 +61,7 @@ def load_config(start_dir: Path | str | None = None) -> ForgeConfig | None:
     except Exception as exc:
         raise ConfigError(f"Failed to parse {config_path}: {exc}") from exc
 
-    mode = str(data.get("mode", "strict")).strip().lower()
+    mode = str(data.get("mode", "assist")).strip().lower()
     if mode not in VALID_MODES:
         raise ConfigError(f"Invalid mode {mode!r} in {config_path}; expected one of {VALID_MODES}")
 

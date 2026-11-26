@@ -2,7 +2,7 @@
 forge_version = 1
 project_name = "{{project_name}}"
 profile = "{{profile}}"
-mode = "{{mode}}" # strict | standard | light | off
+mode = "{{mode}}" # assist | standard | strict | light | off
 
 [gates]
 lock_src_until_spec_approved = true
@@ -34,17 +34,15 @@ allowed_roots = [
   ".gitignore",
   ".env.example",
 ]
-# Default server persistence is PostgreSQL — forbid silent downgrade to sqlite.
-banned_dependencies = [
-  "sqlite3",
-  "aiosqlite",
-  "pysqlite3",
-]
+# Intentionally empty by default — choose SQLite vs PostgreSQL based on scenario!
+# If THIS project's ADR locks PostgreSQL and you want a safety net against accidental
+# sqlite imports, add e.g. ["sqlite3", "aiosqlite"] here per project.
+banned_dependencies = []
 protected_paths = [
   ".forge/config.toml",
   ".forge/constitution.md",
 ]
-# Uncomment once pytest/ruff are installed in your walking skeleton:
+# Uncomment once your test/lint commands exist in Slice 0:
 # stop_verify_commands = ["uv run ruff check .", "uv run pytest"]
 stop_verify_commands = []
 spec_watch_prefixes = [

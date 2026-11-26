@@ -25,7 +25,6 @@ allowed_roots = [
   ".gitignore",
 ]
 banned_dependencies = [
-  "sqlite3",
   "pyyaml",
   "requests",
 ]

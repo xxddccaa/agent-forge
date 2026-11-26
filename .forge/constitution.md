@@ -1,7 +1,7 @@
 # agent-forge Constitution
 
 ## 1. Mission
-Provide a heavyweight yet ergonomic engineering governance toolkit that guides AI coding agents (Antigravity, Claude Code, Codex CLI) from 0→1 greenfield architecture through 1→N long-term evolution without context rot, architectural drift, or hook fatigue.
+Provide a Skill-First, scenario-driven engineering system that helps AI coding agents (Antigravity, Claude Code, Codex CLI) design, build, test, and evolve software like a Principal Engineer from 0→1 through 1→N, paired with an optional zero-dependency CLI & gentle hook safety net.
 
 ## 2. Architectural Invariants
 1. **Pure Standard Library Runtime**: `src/agent_forge/` has zero third-party runtime dependencies (Python >= 3.11 stdlib only, using `tomllib` and `json`).

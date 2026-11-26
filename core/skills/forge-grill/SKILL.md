@@ -1,51 +1,57 @@
 ---
 name: forge-grill
 description: >-
-  Run adaptive, low-friction architectural requirements grilling before writing
-  specs or code. Use at the start of any 0-to-1 greenfield project or L2 breaking
-  redesign to clarify One-Way Door decisions via constitution filtering, domain
-  checklist gap scanning, frontier rounds, and an Assumptions Ledger.
+  Run an adaptive, scenario-aware engineering interview before designing or
+  coding a 0-to-1 project or major redesign. Solves both human and AI failure
+  modes: skips trivia the user already knows, catches critical One-Way Door
+  blind spots via scenario checklists, and presents trade-offs with an
+  Assumptions Ledger.
 ---
 
-# Forge Grill — Adaptive One-Way Door Interview
+# Forge Grill — Adaptive Scenario & One-Way Door Interview
 
-## Core Principles
-1. **DO NOT write production code or full implementation plans yet.**
-2. **Never annoy the user with what is already known**:
-   - First read `.forge/constitution.md` and `.forge/config.toml`.
-   - Any stack default or invariant already settled there is **SKIPPED** unless the user's request appears to conflict with it (in which case flag the conflict explicitly).
-3. **Only interrogate One-Way Doors (high rework cost)**:
-   - **Ask**: data storage & ownership, consistency/idempotency, auth/multi-tenancy, external contracts, deployment/budget boundaries, irreversible API/schema commitments, explicit Non-Goals.
-   - **Never ask** (Two-Way Doors): minor naming, styling tweaks, routine CRUD boilerplate, trivial internal helper structure. Put reasonable defaults into the **Assumptions Ledger**.
+## Core Philosophy
+Your job is to think like a **Principal Engineer partnering with a capable developer**, NOT a bureaucratic form or an interrogator:
+- **Never waste the user's time** asking about things they already specified, obvious industry defaults, or low-cost reversible details.
+- **Never stay silent on high-rework traps** (data ownership, concurrency/scale profile, storage fit, auth/tenancy boundaries, external contracts, failure modes, deployment constraints, explicit Non-Goals).
+- **Never impose stack dogmas**: SQLite vs PostgreSQL, monolith vs workers, SSR vs SPA — every choice depends strictly on the *actual scenario*.
 
-## Procedure
+## Step 1: Calibrate User Context & Expertise
+Before asking anything, inspect:
+1. Everything the user already stated in their prompt.
+2. Any existing files in the repo (`.forge/constitution.md`, `README.md`, existing manifests/code).
 
-### Step 1: Gap Analysis Against Domain Checklist
-Select and read ONLY the relevant checklist(s) in `./references/`:
-- Backend API / Data Service → [checklist-backend.md](./references/checklist-backend.md)
+Classify each decision area into 3 buckets:
+- **Settled**: Already answered by user or existing repo → **DO NOT ASK.**
+- **Two-Way Door (Reversible / Low Cost)**: Naming, file details, minor UI choices, routine helpers → **DO NOT ASK; record sensible defaults in the Assumptions Ledger.**
+- **One-Way Door (High Rework Cost / Scenario-Defining)**: Unanswered AND expensive to undo later → **ASK (max 3–5 per round).**
+
+## Step 2: Scenario Blind-Spot Scan
+Load ONLY the relevant reference file(s) from `./references/` to verify you didn't miss hidden traps:
+- Backend / API / Data Service → [checklist-backend.md](./references/checklist-backend.md)
 - Fullstack Web / SaaS → [checklist-webapp.md](./references/checklist-webapp.md)
 - AI / LLM / Agent App → [checklist-ai-agent.md](./references/checklist-ai-agent.md)
-- CLI / Developer / System Tool → [checklist-cli-system.md](./references/checklist-cli-system.md)
+- CLI / Desktop / Local System Tool → [checklist-cli-system.md](./references/checklist-cli-system.md)
 
-Compute the gap set:
-`Questions = (High-Risk Checklist Items) - (User Input) - (Constitution Defaults)`
+Pay special attention to **scenario signals** that change architectural choices:
+- Single-user local vs. multi-user concurrent writes?
+- Zero-ops single binary / local file vs. cloud service?
+- Prototype/MVP vs. long-lived evolving system?
+- Strict consistency / financial / audit needs vs. best-effort?
 
-### Step 2: Frontier Round Output Format
-Ask in rounds (typically 1–3 rounds). Each round asks **only questions whose prerequisites are already settled** (max **3–5** blocking questions per round).
+## Step 3: High-Signal Frontier Output Format
+Ask in **1 to 2 tight rounds** (rarely 3). Only ask questions whose prerequisites are already clear. Always structure output into exactly two compact sections:
 
-Always structure your reply in exactly two blocks:
+### 1. Key Decisions Needed (Max 3–5 One-Way Doors)
+For each question:
+- **Question** + *1-line impact* (what breaks or gets painful if guessed wrong).
+- **Options**: `A (Recommended for this scenario)` / `B` / `C` with crisp trade-offs so the user can answer in seconds (e.g., `1A 2B 3用本地SQLite`).
 
-1. **Blocking One-Way Door Decisions (Need Your Call)**
-   - Numbered `1..N` (max 5).
-   - For each question:
-     - **Why it matters** (1 sentence on the failure mode or rework risk).
-     - **Options**: `A (Recommended)` / `B` / `C` with crisp trade-offs so the user can reply with `1A 2B 3...`.
-2. **Assumptions Ledger (Adopted by Default — Reply Only to Override)**
-   - Bullet list of 4–8 sensible defaults derived from the Constitution and best practices.
-   - Explicitly state: *"If you have no objections to these defaults, you do not need to comment on them."*
+### 2. Assumptions Ledger (Adopted Automatically Unless You Object)
+- 4–8 concrete, sensible defaults tailored to this scenario (including explicit **Non-Goals** to prevent scope creep).
+- Remind the user: *"If these defaults look right, you don't need to reply to them—only flag anything you want changed."*
 
-### Step 3: Convergence & Handoff
-Stop grilling as soon as no high-risk One-Way Door ambiguity remains:
-1. Run `forge phase ARCHITECT --note "Grill converged; ready for architecture spec"`.
-2. Summarize the agreed **Scope**, **Non-Goals**, **Locked Decisions**, and **Accepted Assumptions**.
-3. Hand off directly to **`forge-architect`**.
+## Step 4: Smooth Handoff
+Once One-Way Doors converge:
+- Summarize the locked **Scenario Profile**, **Core Scope**, **Non-Goals**, **Key Decisions**, and **Accepted Assumptions**.
+- Proceed directly into **`forge-architect`** to produce the concrete architecture blueprint & directory contract.

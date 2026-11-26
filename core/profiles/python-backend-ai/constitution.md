@@ -1,7 +1,9 @@
-## Stack Defaults (Python Backend / AI Application)
+## Stack Craftsmanship (Python Backend / AI / CLI)
 
-- **Toolchain**: Python 3.11+, managed by `uv` (`pyproject.toml` + `uv.lock`). Format/lint with `ruff`, test with `pytest`.
-- **Persistence**: **PostgreSQL** is the default relational database (with Docker Compose for local dev and Alembic / SQL migrations). **Do NOT silently fall back to SQLite**; only use SQLite if the user explicitly requests an embedded/local-only tool and records an ADR.
-- **API & Validation**: FastAPI + Pydantic v2 for typed request/response contracts and explicit error schemas; validate environment config at startup via `pydantic-settings`.
-- **AI / LLM Hygiene**: Separate prompt templates, model clients, tool schemas, and structured output validation from business logic; enforce timeouts, retries with backoff, token/cost logging, and deterministic eval/mock tests.
-- **Directory Structure**: Keep domain logic under `src/<pkg>/domain/` (or `services/`), HTTP/CLI entrypoints under `api/` or `cli/`, persistence under `infra/` or `db/`, and mirrors under `tests/`.
+- **Toolchain**: Python 3.11+, managed cleanly with `uv` (`pyproject.toml` + `uv.lock`), formatted/linted with `ruff`, tested with `pytest` (or zero-dep `unittest` for lightweight CLIs/hooks).
+- **Storage by Scenario**:
+  - Local tools, CLIs, single-node desktop/embedded apps → **SQLite (WAL mode + foreign keys)** or atomic JSON/TOML files are clean and zero-ops.
+  - Multi-user concurrent web services, shared state, complex relational/vector workloads → **PostgreSQL** with explicit versioned migrations and local `docker-compose.yml`.
+  - Record the scenario rationale in `.forge/decisions/` and avoid silent mid-project swaps.
+- **Typing & Boundaries**: Use typed models (`dataclasses` or Pydantic v2) at I/O boundaries; validate configuration at startup; keep pure domain logic separate from transport/DB adapters.
+- **AI / LLM Hygiene**: Keep prompt templates, model clients, tool schemas, and structured output validation modular; enforce timeouts, bounded retries, and deterministic offline tests using recorded fixtures.

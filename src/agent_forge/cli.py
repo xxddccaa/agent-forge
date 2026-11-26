@@ -246,7 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--dir", default=".", help="Target project directory (default: .)")
     p_init.add_argument("--profile", default="generic", help="Stack profile name")
     p_init.add_argument("--name", default=None, help="Project display name")
-    p_init.add_argument("--mode", default="strict", choices=VALID_MODES, help="Gate strictness")
+    p_init.add_argument("--mode", default="assist", choices=VALID_MODES, help="Gate strictness (default: assist)")
     p_init.add_argument(
         "--with-git-hook", action="store_true", help="Install `.git/hooks/pre-commit` bridge"
     )

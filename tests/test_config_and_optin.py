@@ -34,6 +34,30 @@ class TestConfigAndOptIn(unittest.TestCase):
             self.assertIsNone(find_project_root(child_repo))
             self.assertIsNone(find_project_root(nested_src))
 
+    def test_default_profiles_have_zero_dogmatic_banned_dependencies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for profile in ("generic", "python-backend-ai", "ts-fullstack", "go-service"):
+                with self.subTest(profile=profile):
+                    repo = Path(tmp) / f"app-{profile}"
+                    (repo / ".git").mkdir(parents=True)
+                    init_project(repo, profile=profile, project_name=f"app-{profile}")
+
+                    cfg = load_config(repo)
+                    self.assertIsNotNone(cfg)
+                    assert cfg is not None
+                    self.assertEqual(cfg.mode, "assist")
+                    self.assertEqual(cfg.gates.banned_dependencies, ())
+
+                    # SQLite is freely allowed by default whenever the scenario fits!
+                    res = check_file_write(
+                        cfg,
+                        None,
+                        FileWriteIntent(
+                            path=str(repo / "src" / "store.py"), content="import sqlite3\n"
+                        ),
+                    )
+                    self.assertTrue(res.ok)
+
     def test_subdirectory_inside_governed_repo_discovers_root(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -49,7 +73,6 @@ class TestConfigAndOptIn(unittest.TestCase):
             self.assertEqual(cfg.root, repo.resolve())
             self.assertEqual(cfg.project_name, "my-app")
             self.assertEqual(cfg.profile, "ts-fullstack")
-            self.assertIn("better-sqlite3", cfg.gates.banned_dependencies)
 
     def test_mode_off_short_circuits_all_guards(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,7 +88,7 @@ class TestConfigAndOptIn(unittest.TestCase):
                 None,
                 FileWriteIntent(path=str(repo / "src" / "main.py"), content="import sqlite3\n"),
             )
-            cmd_res = check_shell_command(cfg, None, ShellCommandIntent(command="pip install sqlite3"))
+            cmd_res = check_shell_command(cfg, None, ShellCommandIntent(command="rm -rf /"))
             self.assertTrue(write_res.ok)
             self.assertTrue(cmd_res.ok)
 

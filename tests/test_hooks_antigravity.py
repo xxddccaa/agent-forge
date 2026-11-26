@@ -92,6 +92,16 @@ class TestAntigravityHooks(unittest.TestCase):
             )
             self.assertEqual(ask_out["decision"], "ask")
 
+            # Project explicitly configures an excluded dependency in its own config.toml
+            cfg_path = repo / ".forge" / "config.toml"
+            cfg_path.write_text(
+                cfg_path.read_text(encoding="utf-8").replace(
+                    "banned_dependencies = []",
+                    'banned_dependencies = ["aiosqlite"]',
+                ),
+                encoding="utf-8",
+            )
+
             cmd_deny = _run_agy_hook(
                 "PreToolUse",
                 {
