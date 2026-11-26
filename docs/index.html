@@ -551,12 +551,12 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>agent-forge 链路与数据流向图</h1>
-        <span class="subtitle">9 个核心 Skill（1 总入口 + 8 阶段）· 两套仓库边界 · 零外部依赖</span>
+        <span class="subtitle">10 个核心 Skill（1 总入口 + 9 工程与表达）· 两套仓库边界 · 零外部依赖</span>
       </div>
       <nav class="nav-pills">
         <a class="nav-pill active" href="#diagrams">交互流程图</a>
         <a class="nav-pill" href="#data-matrix">数据落盘矩阵</a>
-        <a class="nav-pill" href="#skill-cards">9 个 Skill 速查</a>
+        <a class="nav-pill" href="#skill-cards">10 个 Skill 速查</a>
         <a class="nav-pill" href="#repo-boundary">仓库隔离边界</a>
       </nav>
     </div>
@@ -581,9 +581,9 @@
         <p class="d">不管上没上线，已有代码要改动统一走 <code>aforge-5-change</code>：小 Bug 直接修；常规/大改先写 <code>changes/active/</code>，收尾回写 <code>specs/</code> 再归档。</p>
       </div>
       <div class="summary-card">
-        <div class="k">4. 横切控制与扩展</div>
-        <div class="v">aforge-8-plain + pipeline.toml</div>
-        <p class="d"><code>aforge-8-plain</code> 管表达风格（可常驻全局）；<code>pipeline.toml</code> 提供 7 个插槽挂载 <code>custom-skills/</code>。</p>
+        <div class="k">4. 结构治理、表达与扩展</div>
+        <div class="v">tidy · plain · pipeline.toml</div>
+        <p class="d"><code>aforge-8-tidy</code> 按 T0/T1/T2 联动整理目录结构；<code>aforge-9-plain</code> 管表达；<code>pipeline.toml</code> 提供 7 个插槽挂 <code>custom-skills/</code>。</p>
       </div>
     </section>
 
@@ -614,7 +614,7 @@
 
           <!-- TAB 1: Overview -->
           <div class="svg-panel active" id="panel-overview">
-            <svg class="flow-svg" viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg">
+            <svg class="flow-svg" viewBox="0 0 980 640" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <marker id="arr-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
@@ -647,7 +647,7 @@
               <g class="svg-node" data-id="repo-install">
                 <rect class="node-box" x="28" y="48" width="220" height="64" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.6" />
                 <text x="138" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">agent-forge / install.sh</text>
-                <text x="138" y="92" text-anchor="middle" font-size="11.5" fill="#475569">软链 9 个 Skill + custom-skills/</text>
+                <text x="138" y="92" text-anchor="middle" font-size="11.5" fill="#475569">软链 10 个 Skill + custom-skills/</text>
               </g>
 
               <g class="svg-node" data-id="agent-hosts">
@@ -656,9 +656,9 @@
                 <text x="443" y="91" text-anchor="middle" font-size="11.5" fill="#047857">Antigravity · Claude Code · Codex CLI</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-8-plain">
+              <g class="svg-node" data-id="aforge-9-plain">
                 <rect class="node-box" x="638" y="48" width="312" height="64" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
-                <text x="794" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">/aforge-8-plain（去 AI 味规则）</text>
+                <text x="794" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">/aforge-9-plain（去 AI 味规则）</text>
                 <text x="794" y="91" text-anchor="middle" font-size="11.5" fill="#475569">按需改写文档 或 写入全局规则永久生效</text>
               </g>
 
@@ -787,6 +787,24 @@
               <!-- Change <-> Truth Store arrows -->
               <path d="M 613 484 L 740 422" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arr-write)" />
               <path d="M 848 484 L 848 422" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arr-write)" />
+
+              <!-- Layer 4: On-Demand Structure Tidy -->
+              <rect x="14" y="558" width="952" height="70" rx="10" fill="#f0fdfa" stroke="#5eead4" />
+              <g class="svg-node" data-id="aforge-8-tidy">
+                <rect class="node-box" x="28" y="569" width="246" height="48" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
+                <text x="151" y="589" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">/aforge-8-tidy 结构专项整理</text>
+                <text x="151" y="607" text-anchor="middle" font-size="10.5" fill="#475569">先只读诊断，再判 T0 / T1 / T2</text>
+              </g>
+              <path d="M 274 593 L 302 593" stroke="#0d9488" stroke-width="1.6" fill="none" marker-end="url(#arr-flow)" />
+              <rect x="304" y="569" width="194" height="48" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4" />
+              <text x="401" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">T0 简单整理</text>
+              <text x="401" y="607" text-anchor="middle" font-size="10" fill="#475569">测试充分 · 单批归位并验证</text>
+              <rect x="510" y="569" width="212" height="48" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4" />
+              <text x="616" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">T1 中度整理（需补测试）</text>
+              <text x="616" y="607" text-anchor="middle" font-size="10" fill="#475569">build 补特征测试 → change 分批</text>
+              <rect x="734" y="569" width="218" height="48" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.4" />
+              <text x="843" y="589" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">T2 复杂重构（全链路联动）</text>
+              <text x="843" y="607" text-anchor="middle" font-size="9.5" fill="#475569">grill→architect→build→review→release</text>
             </svg>
           </div>
 
@@ -1140,15 +1158,15 @@
               <g class="svg-node" data-id="repo-install">
                 <rect class="node-box" x="28" y="56" width="212" height="90" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" />
                 <text x="134" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e40af">技能源（agent-forge）</text>
-                <text x="134" y="99" text-anchor="middle" font-size="10.5" fill="#334155">skills/aforge*/SKILL.md（9个）</text>
+                <text x="134" y="99" text-anchor="middle" font-size="10.5" fill="#334155">skills/aforge*/SKILL.md（10个）</text>
                 <text x="134" y="116" text-anchor="middle" font-size="11" fill="#334155">custom-skills/&lt;名&gt;/SKILL.md</text>
                 <text x="134" y="133" text-anchor="middle" font-size="10.5" fill="#64748b">升级核心时 custom-skills 不冲突</text>
               </g>
 
-              <g class="svg-node" data-id="aforge-8-plain">
+              <g class="svg-node" data-id="aforge-9-plain">
                 <rect class="node-box" x="28" y="168" width="212" height="96" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.6" />
                 <text x="134" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">常驻去 AI 味模板</text>
-                <text x="134" y="210" text-anchor="middle" font-size="10.5" fill="#334155">aforge-8-plain/references/</text>
+                <text x="134" y="210" text-anchor="middle" font-size="10.5" fill="#334155">aforge-9-plain/references/</text>
                 <text x="134" y="226" text-anchor="middle" font-size="10.5" fill="#334155">always-on-rule.md</text>
                 <text x="134" y="246" text-anchor="middle" font-size="10" fill="#64748b">带起止注释标记，首次写前先备份</text>
               </g>
@@ -1375,11 +1393,11 @@
       </div>
     </section>
 
-    <!-- 9 Skill Cards -->
+    <!-- 10 Skill Cards -->
     <section class="section" id="skill-cards">
       <div class="section-head">
         <div>
-          <h2>9 个核心 Skill 速查卡片</h2>
+          <h2>10 个核心 Skill 速查卡片</h2>
           <p>不知道叫哪个阶段时直接叫 <code>/aforge &lt;你想做的事&gt;</code>，由它自动看现状并读取下方对应 Skill 接管执行。</p>
         </div>
       </div>
@@ -1389,10 +1407,10 @@
             <span class="title">/aforge — 万能总入口（自动看现状并接管执行）</span>
             <span class="tag tag-blue">智能路由</span>
           </div>
-          <p>忘了下面 8 个技能怎么选时只记这 1 个：先只读检查当前目录有没有源码和 <code>.agent-forge/STATE.md</code>，用 1 句话交代选定路线后直接从已挂载技能目录读取目标 <code>SKILL.md</code> 开干（不做废话二次推荐）。</p>
+          <p>忘了下面 9 个技能怎么选时只记这 1 个：先只读检查当前目录有没有源码和 <code>.agent-forge/STATE.md</code>，用 1 句话交代选定路线后直接从已挂载技能目录读取目标 <code>SKILL.md</code> 开干（不做废话二次推荐）。</p>
           <div class="skill-kv">
             <span class="k">输入读取</span><span>用户自然语言目标、当前目录文件结构、<code>.agent-forge/STATE.md</code>（如有）</span>
-            <span class="k">路由逻辑</span><span>纯问答/30行小脚本直接办；空白开坑 → <code>init→grill</code>；已有代码改东西（无论是否上线）→ <code>change</code>；查代码/发版/去AI味 → <code>review/release/plain</code></span>
+            <span class="k">路由逻辑</span><span>纯问答/30行小脚本直接办；空白开坑 → <code>init→grill</code>；已有代码改东西 → <code>change</code>；理目录结构 → <code>tidy</code>；查代码/发版/去AI味 → <code>review/release/plain</code></span>
             <span class="k">交接方式</span><span>1 句话播报路线 → 立即读目标 <code>SKILL.md</code> 从第 1 步开始执行</span>
           </div>
         </article>
@@ -1490,7 +1508,20 @@
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">/aforge-8-plain — 去 AI 味表达层</span>
+            <span class="title">/aforge-8-tidy — 仓库目录与文件结构整理</span>
+            <span class="tag tag-purple">结构专项</span>
+          </div>
+          <p>只读诊断根目录配置散乱、平行重复目录、公共工具箱垃圾桶与多职责巨型文件，按 T0（简单）/ T1（中度）/ T2（复杂）分级，复杂整理强制先联动补齐特征测试网再分批落地。</p>
+          <div class="skill-kv">
+            <span class="k">输入读取</span><span>全仓目录树、全仓引用与部署配置（Docker/CI/Makefile）、现有测试覆盖、<code>specs/architecture.md</code></span>
+            <span class="k">分级联动</span><span>T0 单批直整；T1 联动 <code>build</code> 补特征测试 + <code>change</code> 分批 + <code>review</code>；T2 串联 <code>grill→architect→build→review→release</code></span>
+            <span class="k">硬底线</span><span>行为等价（禁夹带新功能）、不按行数机械拆内聚大文件、单批连失败 2~3 次即熔断回滚</span>
+          </div>
+        </article>
+
+        <article class="skill-card" style="grid-column: 1 / -1; background: #f8fafc;">
+          <div class="skill-card-head">
+            <span class="title">/aforge-9-plain — 去 AI 味表达层</span>
             <span class="tag tag-blue">全局横切</span>
           </div>
           <p>严守事实不失真、结构不破坏和“对话用中文，代码注释默认英文只写 Why，禁乱建 <code>docs/</code>”底线，支持单次润色或写入三端全局规则永久生效。</p>
@@ -1555,9 +1586,9 @@
           title: "agent-forge / install.sh",
           lead: "纯 Bash 零依赖安装器，不改动 settings.json，不注入 Hook。",
           reads: [
-            "skills/aforge*/SKILL.md（9 个核心技能：1 个总入口 + 8 个分阶段 Skill）",
+            "skills/aforge*/SKILL.md（10 个核心技能：1 个总入口 + 9 个工程与表达 Skill）",
             "custom-skills/<名>/SKILL.md（用户自建或第三方扩展技能）",
-            "skills/aforge-8-plain/references/always-on-rule.md（可选常驻表达规则）"
+            "skills/aforge-9-plain/references/always-on-rule.md（可选常驻表达规则）"
           ],
           actions: [
             "自动探测本机 Antigravity / Claude Code / Codex（或用 --target 指定）",
@@ -1588,15 +1619,35 @@
             "所有项目状态和规格都写入当前工作项目自己的 .agent-forge/，各项目天然隔离"
           ]
         },
-        "aforge-8-plain": {
+        "aforge-8-tidy": {
+          badge: "结构专项 Skill",
+          badgeClass: "badge-skill",
+          title: "/aforge-8-tidy — 仓库目录与文件结构整理",
+          lead: "按需治理长期开发累积的目录散乱与结构膨胀；先只读诊断并分 T0 / T1 / T2，复杂整理强制先补测试网并联动多技能分批落地。",
+          reads: [
+            "全仓目录树、根目录配置文件、Dockerfile / compose / CI / Makefile / README 中的路径引用",
+            "目标区域的现有自动化测试覆盖情况与 .agent-forge/specs/architecture.md（如有）",
+            "按级别从全局技能目录读取需要联动的 aforge-2-grill ~ aforge-7-release 正文"
+          ],
+          actions: [
+            "T0（简单整理）：测试充分、边界清晰时，列出精确迁移对照表，经确认后单批归位并跑全量校验",
+            "T1（中度整理）：先切隔离分支并联动 aforge-4-build 补齐特征测试锁死现状，再联动 aforge-5-change 分批迁移、aforge-7-release 测部署、aforge-6-review 复查",
+            "T2（复杂重构）：联动 aforge-2-grill 定兼容取舍 → aforge-3-architect 更新职责表 → 补特征测试后按单子域逐批剥离，单批连败 2~3 次熔断回滚"
+          ],
+          writes: [
+            "严格保持外部行为等价，每批完成即原子 commit（严禁夹带新功能或顺手修 Bug）",
+            "同步修正所有构建/容器/CI/文档路径引用，并在启用 .agent-forge/ 时更新 specs/ 与 STATE.md"
+          ]
+        },
+        "aforge-9-plain": {
           badge: "横切 Skill",
           badgeClass: "badge-skill",
-          title: "/aforge-8-plain — 去 AI 味与工程克制规则",
+          title: "/aforge-9-plain — 去 AI 味与工程克制规则",
           lead: "保证回复和文档结论前置不失真，同时在常驻规则里卡死“禁乱建 docs/”与“代码注释默认英文、只写 Why”。",
           reads: [
             "待改写的文本、文档或新写的 SKILL.md",
-            "skills/aforge-8-plain/references/ai-tells-checklist.md（AI 腔对照表）",
-            "skills/aforge-8-plain/references/always-on-rule.md（7 条常驻硬规则）"
+            "skills/aforge-9-plain/references/ai-tells-checklist.md（AI 腔对照表）",
+            "skills/aforge-9-plain/references/always-on-rule.md（7 条常驻硬规则）"
           ],
           actions: [
             "守住 4 条底线：保留事实与不确定度、锁死代码路径结构、真术语不误杀、中文对话规则不传染进源码注释",
@@ -1936,7 +1987,7 @@
           badge: "流程插槽配置",
           badgeClass: "badge-slot",
           title: "pipeline.toml（7 个扩展插槽）",
-          lead: "不修改 8 个核心 Skill 正文，就能在任意阶段前后挂载自定义或第三方 Skill。",
+          lead: "不修改 10 个核心 Skill 正文，就能在任意阶段前后挂载自定义或第三方 Skill。",
           reads: [
             "优先读取当前项目的 .agent-forge/pipeline.toml",
             "未配置时回退读取 agent-forge 仓库根目录的 pipeline.toml"
