@@ -22,7 +22,7 @@ description: >-
 > **版本核实硬要求**：落盘具体版本号之前，必须先核对本机环境版本（如 `node -v`、`go version`、`python3 --version`）或在联网条件下核查官方文档的最新稳定大版本与目标托管平台支持范围，**禁止凭脑中过时记忆随便填一个旧版本号**。
 
 ### 第 2 步：输出清晰、精简的架构落盘文档
-只创建当前项目真正需要的文档，写在大白话和具体事实层面，不写空洞套话。**严格只落盘到 `.agent-forge/specs/` 与 `.agent-forge/decisions/`，禁止在 `docs/` 或根目录额外生成镜像设计文档或说明书**；简单单模块项目不建 `specs/domains/`，只保留一份精简的 `architecture.md`：
+只创建当前项目真正需要的文档，写在大白话和具体事实层面，不写空洞套话。**严格只落盘到 `.agent-forge/specs/` 与 `.agent-forge/decisions/`，禁止在 `docs/` 或根目录额外生成镜像设计文档或说明书**；所有 `specs/` 文档只描述当前有效状态（后续演进原地覆写，不写变更日记）；简单单模块项目不建 `specs/domains/`，只保留一份精简的 `architecture.md`：
 
 1. **系统架构文档（`.agent-forge/specs/architecture.md`）**：
    - **场景与边界**：一句话讲清给谁用、并发和部署条件，以及首期明确不做的事项。
@@ -41,19 +41,19 @@ description: >-
    - 写清选了什么存储引擎、为什么适合当前场景、核心表/实体字段、主键/唯一约束/索引，以及数据结构升级迁移方式。
 
 3. **架构决策记录（`.agent-forge/decisions/0001-xxx.md`）**：
-   - 凡是重要且容易引起分歧的选型（例如：为什么选 SQLite WAL 而不是 PostgreSQL，或者反过来；Go 路由为什么选原生 `net/http` 而不是 `gin`），都在 `.agent-forge/decisions/` 下写一份决策文档，必须包含 4 栏：
+   - 凡是重要且容易引起分歧的选型（例如：为什么选 SQLite WAL 而不是 PostgreSQL，或者反过来；Go 路由为什么选原生 `net/http` 而不是 `gin`），都在 `.agent-forge/decisions/` 下写一份决策文档。顶部第一行固定标明状态 `Status: Active`（后续若被新决策推翻，仅把旧文件状态行改为 `Status: Superseded by <新编号>`，不改历史正文，方便后续会话跳过失效决策），正文必须包含 4 栏：
      1. **当时的场景前提**
      2. **最终选了什么**
      3. **排除了哪些备选方案以及为什么不选**
      4. **将来出现什么变化时需要重新评估**
 
 4. **分模块功能说明（`.agent-forge/specs/domains/<模块名>.md`）**（多模块项目编写）：
-   - 每个核心业务模块单独一小份文档，写清核心规则与验收标准，方便后续迭代时只读相关模块。
+   - 按**顶层业务域**合并编写（常规多模块项目控制在 3~7 份，禁止按单个接口、页面或小功能拆成十几行碎文件），写清核心规则与验收标准，方便后续迭代时只读相关模块。
 
 ### 第 3 步：自查、请用户拍板并检查扩展插槽
 1. 对照 [architecture-review-rubric.md](./references/architecture-review-rubric.md) 逐项自查有没有逻辑漏洞或过度设计。
 2. 向用户展示精简版架构摘要：**核心选型与理由、目录职责表、分步开发路线**，等待用户明确认可。
 3. 用户确认后：
-   - 在 `.agent-forge/STATE.md` 中把架构状态标为 **【已确认】**，记录确认日期、选定的开发起点和本次确认覆盖的架构摘要（后续若修改 `architecture.md` 或 `data-model.md`，旧确认自动失效，需重新核对确认）。
+   - 以**当前快照**形式覆写 `.agent-forge/STATE.md`（保持 ≤ 60 行），把架构状态标为 **【已确认】**，记录确认日期、选定的开发起点和本次确认覆盖的架构摘要（后续若修改 `architecture.md` 或 `data-model.md`，旧确认自动失效，需重新核对确认）。
    - 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_architect` 插槽是否有挂载扩展 Skill。
    - 顺畅进入 **`aforge-4-build`** 开始落地代码。

@@ -15,7 +15,7 @@ description: >-
 ## 执行步骤（按先后顺序）
 
 ### 第 1 步：确认交付形态与目标平台
-先读取 `.agent-forge/specs/architecture.md` 和 `.agent-forge/decisions/`；如果访谈阶段尚未定死发布方式，用 1 轮清晰选择题确认（推荐项放 `A`）：
+先读取 `.agent-forge/specs/architecture.md` 和 `.agent-forge/decisions/` 中 `Status: Active` 的有效决策（跳过 `Superseded` / `Deprecated`）；如果访谈阶段尚未定死发布方式，用 1 轮清晰选择题确认（推荐项放 `A`）：
 - 目标运行环境（如仅 macOS Apple Silicon，还是 macOS arm64/amd64 + Linux + Windows）？
 - 分发渠道（GitHub Releases 二进制 + 一键安装脚本、Homebrew Tap、PyPI / npm、Docker 镜像、还是云平台自动部署）？
 - 升级体验（是否需要内置 `upgrade` / 自动检测新版本命令，还是交给 Homebrew / 包管理器升级）？

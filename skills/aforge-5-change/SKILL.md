@@ -21,23 +21,25 @@ description: >-
 ## L0 快速修复流程（不搞形式主义）
 1. 先写一条**能稳定复现当前 Bug 的失败测试**，运行确认它确实复现了问题（若是先写修复后补测，必须确认在无修复时该测试确实失败）。
 2. 做出最小、最干净的代码修复，跑通复现测试及全量测试套件。
-3. **3 次试修熔断与踩坑备忘**：如果同一个 Bug 连续试修 2~3 次仍无法解决，或每次修改都在别处冒出新问题，**立刻停手不要试第 4 个补丁**——这通常是底层架构或共享状态耦合的问题，直接升级为 L1/L2 与用户重新梳理方案。若修完的是一次隐蔽根因 Bug，可顺手在 `.agent-forge/constitution.md` 末尾（或 `.agent-forge/pitfalls.md`）记 1~2 行踩坑原因，防止新会话重复踩坑。
+3. **3 次试修熔断与防腐烂踩坑记录**：如果同一个 Bug 连续试修 2~3 次仍无法解决，或每次修改都在别处冒出新问题，**立刻停手不要试第 4 个补丁**——这通常是底层架构或共享状态耦合的问题，直接升级为 L1/L2 与用户重新梳理方案。隐蔽根因 Bug 优先靠**回归测试 + 对应代码处的 1 句英文 `Why` 注释**记住（随代码共存亡，不会过时）；**禁止往 `.agent-forge/constitution.md` 里贴零散 Bug 备忘**；仅当存在跨文件、单测锁不住的外部环境或协议陷阱时，才在独立的 `.agent-forge/pitfalls.md` 记 1~2 行并标明关联模块与触发条件（对应模块重构或删除时同步删掉）。
 4. 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`aforge-6-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
 
 ## 第 2 步：精准读取上下文与轻量增量设计（L1 / L2）
-1. **只读相关上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`（不要把无关模块和历史归档全塞进上下文）。
+1. **只读相关且有效的上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`；若存在 `.agent-forge/pitfalls.md`，仅按需查看与受影响模块相关的条目；查看 `.agent-forge/decisions/` 时**只读 `Status: Active` 的记录**（跳过 `Superseded` / `Deprecated`）。**日常开发与关键词检索（如 `grep`）严禁扫描 `.agent-forge/changes/archive/`**（除非明确要回查历史原因）。
 2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容），按 `aforge-2-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
-3. **建立本次改动工作区**（只允许在 `.agent-forge/changes/active/<日期>-<短英文名>/` 下新建这 3 份精简文档，**禁止在 `docs/` 下额外生成变更报告、调研长文或功能说明书**）：
-   - `proposal.md`：改什么、为什么改、影响哪些模块、明确不改什么。
-   - `design.md`：行为变化（新增 / 修改 / 移除）、数据迁移与回滚方式、重点边界情况。
-   - `tasks.md`：按顺序排列的验证任务清单与收尾检查项。
+3. **建立本次改动工作区**（只在 `.agent-forge/changes/active/<日期>-<短英文名>/` 下落盘，**禁止在 `docs/` 下额外生成变更报告、调研长文或功能说明书**）：
+   - **常规中小型 L1**：合并写 **1 份精简 `change.md`**（依次包含：改动目标与不做范围、行为变化与边界情况、验证任务清单），避免为小改动硬拆 3 个碎文件。
+   - **跨模块复杂 L1 或 L2**：再按需拆成 3 份精简文档：
+     - `proposal.md`：改什么、为什么改、影响哪些模块、明确不改什么。
+     - `design.md`：行为变化（新增 / 修改 / 移除）、数据迁移与回滚方式、重点边界情况。
+     - `tasks.md`：按顺序排列的验证任务清单与收尾检查项。
 4. L2 改动必须等用户确认方案再写代码；L1 改动如有明显方案权衡先快速对齐。
 
 ## 第 3 步：按 `aforge-4-build` 完成开发与测试
 按功能闭环先写关键测试再写实现，最后实跑全量验证并清理 `git diff`。
 
-## 第 4 步：收尾同步文档与归档（防止文档腐烂）
+## 第 4 步：收尾同步文档与归档（防止上下文腐烂）
 改动验证通过后，不要把临时目录一直丢在 `active/` 里：
-1. 把这次改动带来的长期规则变化，同步更新到 `.agent-forge/specs/domains/<模块名>.md`、`.agent-forge/specs/data-model.md` 或 `.agent-forge/specs/architecture.md`。
-2. 如果调整了重要技术选型，在 `.agent-forge/decisions/` 补一份架构决策记录（写清场景、选型、排除了什么、何时重评）。
-3. 将本次改动目录从 `.agent-forge/changes/active/` 移动到 `.agent-forge/changes/archive/`，并更新 `.agent-forge/STATE.md`。
+1. 把这次改动带来的长期规则变化，**原地覆写**到 `.agent-forge/specs/domains/<模块名>.md`、`data-model.md` 或 `architecture.md` 使其反映最新现状（**严禁在规格末尾追加“某月某日新增/修改”类变更日记**）；若受影响模块被重构或删减，同步清掉 `.agent-forge/pitfalls.md` 里失效的旧条目。
+2. 如果调整了重要技术选型，在 `.agent-forge/decisions/` 追加新编号决策（顶部标 `Status: Active`，含 4 栏），并把被替代旧决策的顶部状态行改为 `Status: Superseded by <新编号>`（不篡改旧正文）。
+3. 将本次改动目录从 `.agent-forge/changes/active/` 移动到 `.agent-forge/changes/archive/`（若 `active/` 存在已放弃的僵尸草稿顺手清理），再以**当前快照**覆写 `.agent-forge/STATE.md`（保持 ≤ 60 行，删掉已完成的旧进度流水）。

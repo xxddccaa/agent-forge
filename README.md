@@ -61,10 +61,10 @@ agent-forge/
     ├── aforge-2-grill/     # 按前置依赖分轮访谈（单轮不限题数、A 推荐置顶、术语白话解释）
     ├── aforge-3-architect/ # 10 大场景成熟栈参考 + 存储/架构/测试决策矩阵 + 目录职责表
     ├── aforge-4-build/     # 先搭最小可运行骨架，再按功能闭环先测后写、防代码碎片化
-    ├── aforge-5-change/    # 已有代码后的 L0/L1/L2 分级迭代 + 收尾回写文档防过时
+    ├── aforge-5-change/    # 已有代码后的 L0/L1/L2 分级迭代 + 收尾原地回写文档防上下文腐烂
     ├── aforge-6-review/    # 独立体检 + 一键生成跨 AI 交叉评审包 + 核验消化外部意见
     ├── aforge-7-release/   # GitHub Actions 跨平台编译、一键安装脚本、Homebrew、自升级与 Docker
-    ├── aforge-8-tidy/      # 按需整理仓库目录与文件组织（区分 T0 简单归位与 T1/T2 补测联动重构）
+    ├── aforge-8-tidy/      # 按需整理仓库目录与 `.agent-forge/` 记忆瘦身（区分 T0 简单归位与 T1/T2 补测联动重构）
     └── aforge-9-plain/     # 去 AI 味写作/润色 + 可选一键写入当前 Agent 全局规则永久生效
 ```
 
@@ -77,7 +77,7 @@ agent-forge/
 - **不知道该叫哪个技能？只记 1 个入口**：直接输入 `/aforge <你想做的事>`（例如 `/aforge 我想做个本地记账工具` 或 `/aforge 修一下导出报错`），AI 会先看当前目录有没有源码和 `.agent-forge/`，用 1 句话说明路线后直接接管开干（不再让你二次输入）。
 - **全新从 0 到 1 启动项目**（还没有架构和骨架代码时）：依次调用 `/aforge-1-init` → `/aforge-2-grill` → `/aforge-3-architect` → `/aforge-4-build` → `/aforge-6-review` → `/aforge-7-release`（Codex CLI 里用 `/skills` 选择，或直接说“按 `aforge` 技能开始”）。
 - **已有代码后的日常开发与迭代**（不管上没上线，只要已经有骨架或老代码，想修 Bug、加功能或重构）：统一调用 `/aforge-5-change`（小 Bug 走 L0 快修；常规新功能走 L1 轻量增量并在收尾同步回 `.agent-forge/specs/`；伤筋动骨的 L2 大改会自动路由回 `aforge-2-grill` → `aforge-3-architect`）。
-- **觉得仓库文件组织变乱时专项清理**：调用 `/aforge-8-tidy`（先诊断并区分 T0 简单归位 vs T1/T2 复杂整理，复杂整理强制先补测试网并按需联动架构/审查/发布技能分批执行）。
+- **觉得仓库目录变乱或 `.agent-forge/` 记忆变肥时专项清理**：调用 `/aforge-8-tidy`（先诊断仓库结构与记忆健康度，区分 T0 简单归位/记忆瘦身 vs T1/T2 复杂整理，复杂整理强制先补测试网并按需联动架构/审查/发布技能分批执行）。
 - **去 AI 味写作或永久开启人话模式**：调用 `/aforge-9-plain` 改写文档/说明，或直接让 AI 把它设为当前 Agent 永久生效。
 - **多项目天然隔离**：每个项目的架构文档、决策记录和进度全部存放在该项目自己的 `.agent-forge/` 目录里，互不干扰。
 - **随时加自己的新 Skill**：把任何新 Skill 放进 `custom-skills/<技能名>/SKILL.md`，按需在 `pipeline.toml` 填进对应阶段插槽，再跑一次 `./install.sh` 即可同步三端。

@@ -1059,7 +1059,7 @@
                 <rect class="node-box" x="444" y="200" width="170" height="74" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
                 <text x="529" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">2. 建 changes/active/</text>
                 <text x="529" y="238" text-anchor="middle" font-size="10.5" fill="#334155">&lt;日期&gt;-&lt;短英文名&gt;/</text>
-                <text x="529" y="254" text-anchor="middle" font-size="10" fill="#334155">proposal / design / tasks.md</text>
+                <text x="529" y="254" text-anchor="middle" font-size="10" fill="#334155">单份 change.md（复杂拆3份）</text>
               </g>
 
               <g class="svg-node" data-id="aforge-4-build">
@@ -1071,15 +1071,15 @@
 
               <g class="svg-node" data-id="store-changes">
                 <rect class="node-box" x="786" y="200" width="160" height="74" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
-                <text x="866" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">4. 同步回写并归档</text>
-                <text x="866" y="238" text-anchor="middle" font-size="10.5" fill="#334155">更新 specs/ + decisions/</text>
-                <text x="866" y="254" text-anchor="middle" font-size="10.5" fill="#334155">移入 changes/archive/</text>
+                <text x="866" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">4. 原地回写并归档</text>
+                <text x="866" y="238" text-anchor="middle" font-size="10.5" fill="#334155">覆写 specs/ + 标 Superseded</text>
+                <text x="866" y="254" text-anchor="middle" font-size="10.5" fill="#334155">归档 + STATE 压回快照</text>
               </g>
 
               <rect x="260" y="290" width="686" height="50" rx="8" fill="#ffffff" stroke="#bfdbfe" />
               <text x="274" y="311" font-size="11.5" fill="#1e40af" font-weight="700">数据流关键点：</text>
               <text x="368" y="311" font-size="11.5" fill="#334155">第 1 步若有高代价未决项（如旧数据迁移/兼容），按 aforge-2-grill 规范做 1 轮确认；否则直接跳过提问。</text>
-              <text x="274" y="329" font-size="11.5" fill="#334155">第 4 步必须把本次改动的长期规则同步进 specs/domains/、data-model.md 或 architecture.md，再更新 STATE.md。</text>
+              <text x="274" y="329" font-size="11.5" fill="#334155">第 4 步必须原地覆写 specs/（不写变更日记）、清理失效 pitfalls.md，并把 STATE.md 覆写为 ≤60 行当前快照。</text>
 
               <path d="M 426 237 L 442 237" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#c-write)" />
               <path d="M 614 237 L 630 237" stroke="#475569" stroke-width="1.7" fill="none" marker-end="url(#c-flow)" />
@@ -1336,51 +1336,51 @@
             </tr>
             <tr>
               <td><code>.agent-forge/STATE.md</code></td>
-              <td>当前阶段、架构是否标为【已确认】（含确认日期与对应架构摘要，文档改后需重新确认）、进行中任务、最近关键决策。</td>
-              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-4-build</span> <span class="tag tag-green">aforge-5-change</span></td>
+              <td><strong>当前状态快照（≤60 行，覆写不写日记）</strong>：当前阶段、架构【已确认】及确认摘要、在途任务、最近 1~3 条有效决策。</td>
+              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-4-build</span> <span class="tag tag-green">aforge-5-change</span> <span class="tag tag-green">aforge-8-tidy</span></td>
               <td><span class="tag tag-blue">aforge-1-init(已有目录时)</span> <span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-5-change</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/constitution.md</code></td>
-              <td>当前项目工程原则 + 默认 6 条不可绕过底线（禁压制注释、禁空 catch/假桩、禁删跳测试、禁改低门槛、禁向 <code>docs/</code> 溢写文档、注释默认英文只写 Why）；可附已踩坑记录。</td>
-              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-5-change(L0踩坑)</span></td>
+              <td>当前项目长期工程原则（≤80 行）+ 默认 6 条不可绕过底线；<strong>禁贴零散 Bug 踩坑</strong>（跨文件外部坑按需独立进 <code>pitfalls.md</code>）。</td>
+              <td><span class="tag tag-green">aforge-1-init</span> <span class="tag tag-green">aforge-8-tidy(瘦身)</span></td>
               <td><span class="tag tag-blue">aforge-2-grill</span> <span class="tag tag-blue">aforge-5-change</span> <span class="tag tag-blue">aforge-6-review</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/architecture.md</code></td>
-              <td>场景边界、组件与数据流图、<strong>目录职责表</strong>（唯一职责/允许依赖/禁止依赖）、错误约定、验证命令与分步路线。</td>
+              <td>场景边界、组件与数据流图、<strong>目录职责表</strong>、错误约定、验证命令与分步路线（原地覆写最新现状，不写变更日记）。</td>
               <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(L1/L2收尾)</span></td>
               <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-6-review</span> <span class="tag tag-blue">aforge-7-release</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/data-model.md</code></td>
-              <td>存储引擎选型理由、表/实体字段、主键/唯一约束/索引、数据迁移升级方式（无持久化可不建）。</td>
+              <td>存储引擎选型理由、表/实体字段、主键/唯一约束/索引、数据迁移升级方式（无持久化可不建；原地覆写最新现状）。</td>
               <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(L1/L2收尾)</span></td>
               <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-6-review</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/specs/domains/&lt;模块&gt;.md</code></td>
-              <td>按业务模块拆分的长期规则与验收标准，让后续增量只读受影响模块，不撑爆上下文。</td>
-              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(第4步回写)</span></td>
+              <td>按<strong>顶层业务域</strong>拆分的长期规则与验收标准（常规 3~7 份，不按小接口拆碎；原地覆写最新现状）。</td>
+              <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-5-change(第4步覆写)</span> <span class="tag tag-green">aforge-8-tidy(合并)</span></td>
               <td><span class="tag tag-blue">aforge-4-build</span> <span class="tag tag-blue">aforge-5-change(仅读受影响模块)</span></td>
             </tr>
             <tr>
               <td><code>.agent-forge/decisions/0001-*.md</code></td>
-              <td>只追加不篡改历史：4 栏记录（当时前提、最终选择、排除项及原因、何时重评）。</td>
+              <td>顶部固定 <code>Status: Active</code> + 4 栏正文（历史正文不篡改；被替代时仅把旧文件状态行改为 <code>Superseded by &lt;新编号&gt;</code>）。</td>
               <td><span class="tag tag-green">aforge-3-architect</span> <span class="tag tag-green">aforge-4-build(遇阻改选)</span> <span class="tag tag-green">aforge-5-change(第4步)</span></td>
-              <td><span class="tag tag-blue">aforge-6-review</span> <span class="tag tag-blue">aforge-7-release</span></td>
+              <td><span class="tag tag-blue">aforge-5-change</span> <span class="tag tag-blue">aforge-6-review</span> <span class="tag tag-blue">aforge-7-release</span>（只读 <code>Active</code>）</td>
             </tr>
             <tr>
               <td><code>.agent-forge/changes/active/&lt;日期&gt;-&lt;名&gt;/</code></td>
-              <td>L1/L2 增量临时工作区：<code>proposal.md</code>（改啥/不改啥）、<code>design.md</code>（行为变化/迁移回滚）、<code>tasks.md</code>（验收清单）。</td>
+              <td>增量临时工作区：常规中小型 L1 写单份 <code>change.md</code>；跨模块复杂 L1/L2 再拆 <code>proposal.md</code>、<code>design.md</code>、<code>tasks.md</code>。</td>
               <td><span class="tag tag-green">aforge-5-change(第2步)</span></td>
               <td><span class="tag tag-blue">aforge-4-build</span> → 完成后移入 <code>changes/archive/</code></td>
             </tr>
             <tr>
               <td><code>.agent-forge/changes/archive/</code></td>
-              <td>已完成增量设计的历史归档区，防止临时目录堆积污染现行规格。</td>
+              <td>已完成增量设计的历史归档区，日常开发与关键词检索（<code>grep</code>）均跳过，防止污染上下文。</td>
               <td><span class="tag tag-green">aforge-5-change(第4步归档)</span></td>
-              <td>平时不读，仅查历史审计时翻阅</td>
+              <td>平时不读不搜，仅查历史审计时翻阅</td>
             </tr>
             <tr>
               <td><code>.agent-forge/pipeline.toml</code> &amp; <code>skills/</code></td>
@@ -1472,10 +1472,10 @@
             <span class="title">/aforge-5-change — 已有代码后分级迭代</span>
             <span class="tag tag-amber">1→N 维护</span>
           </div>
-          <p>L0 快修带 3 次失败熔断并记踩坑；L1 只在 <code>changes/active/</code> 建三件套（禁写 <code>docs/</code> 报告）；L2 回归 grill→architect；完结回写 <code>specs/</code> 并归档。</p>
+          <p>L0 快修带 3 次失败熔断（踩坑优先进单测与代码 Why 注释，不污染 <code>constitution.md</code>）；中小型 L1 写单份 <code>change.md</code>，复杂 L1/L2 拆三件套；完结原地覆写 <code>specs/</code>、归档并压回 <code>STATE.md</code> 快照。</p>
           <div class="skill-kv">
-            <span class="k">输入读取</span><span><code>STATE.md</code>、<code>constitution.md</code>、<strong>仅受影响模块</strong>的 <code>specs/domains/</code></span>
-            <span class="k">输出落盘</span><span><code>changes/active/</code> → 代码修复 → 回写 <code>specs/</code> → 移入 <code>changes/archive/</code></span>
+            <span class="k">输入读取</span><span><code>STATE.md</code>、<code>constitution.md</code>、<strong>仅受影响模块</strong>的 <code>specs/domains/</code>、<code>Active</code> 决策（跳过 <code>archive/</code>）</span>
+            <span class="k">输出落盘</span><span><code>changes/active/</code> → 代码修复 → 原地覆写 <code>specs/</code> → 移入 <code>changes/archive/</code></span>
             <span class="k">下一站</span><span>L0 完结查 <code>after_bugfix</code>（默认触发 <code>aforge-6-review</code>）</span>
           </div>
         </article>
@@ -1485,9 +1485,9 @@
             <span class="title">/aforge-6-review — 体检与跨 AI 互审</span>
             <span class="tag tag-amber">质量兜底</span>
           </div>
-          <p>A 独立子 Agent 查 8 维度（含防门禁篡改 + 冗余 <code>docs/</code> 与不恰当源码注释扫描）+ Fix-First 分流；B 生成互审包（可选 CLI 自动互审）；C 先核真伪再改。</p>
+          <p>A 独立子 Agent 查 8 维度（含防门禁篡改、冗余 <code>docs/</code>、不恰当源码注释与 <code>.agent-forge/</code> 记忆腐烂扫描）+ Fix-First 分流；B 生成互审包（可选 CLI 自动互审）；C 先核真伪再改。</p>
           <div class="skill-kv">
-            <span class="k">输入读取</span><span><code>git status</code>、<code>git diff</code>、真实源码、<code>specs/architecture.md</code>、<code>decisions/</code></span>
+            <span class="k">输入读取</span><span><code>git status</code>、<code>git diff</code>、真实源码、<code>specs/architecture.md</code>、<code>Active</code> 决策</span>
             <span class="k">输出落盘</span><span>[AUTO-FIXED] 机械清理 + ASK 清单 / 跨 AI 互审包 / 回归测试修复</span>
             <span class="k">下一站</span><span>修完 P0/P1 并同步文档后进入 <code>aforge-7-release</code></span>
           </div>
@@ -1500,7 +1500,7 @@
           </div>
           <p>按 CLI、Python/Node 包、Web/后端、桌面/插件形态配置版本号注入、GitHub Actions、SHA256 校验和、一键安装脚本、Homebrew、自升级或 Dockerfile，并本地 dry-run 实测。</p>
           <div class="skill-kv">
-            <span class="k">输入读取</span><span><code>specs/architecture.md</code>、<code>decisions/</code>、<code>release-patterns.md</code></span>
+            <span class="k">输入读取</span><span><code>specs/architecture.md</code>、<code>Active</code> 决策、<code>release-patterns.md</code></span>
             <span class="k">输出落盘</span><span>CI 工作流、<code>.goreleaser.yaml</code> / <code>Dockerfile</code> / <code>install.sh</code>、<code>README.md</code> 安装说明</span>
             <span class="k">下一站</span><span>检查 <code>before_release</code> / <code>after_release</code> 插槽收尾</span>
           </div>
@@ -1508,13 +1508,13 @@
 
         <article class="skill-card">
           <div class="skill-card-head">
-            <span class="title">/aforge-8-tidy — 仓库目录与文件结构整理</span>
+            <span class="title">/aforge-8-tidy — 仓库结构与记忆瘦身整理</span>
             <span class="tag tag-purple">结构专项</span>
           </div>
-          <p>只读诊断根目录配置散乱、平行重复目录、公共工具箱垃圾桶与多职责巨型文件，按 T0（简单）/ T1（中度）/ T2（复杂）分级，复杂整理强制先联动补齐特征测试网再分批落地。</p>
+          <p>只读诊断目录散乱、平行重复目录、错位工具箱、多职责巨型文件以及 <code>.agent-forge/</code> 记忆腐烂，按 T0（简单归位/记忆瘦身）/ T1 / T2 分级，复杂整理强制先联动补齐特征测试网再分批落地。</p>
           <div class="skill-kv">
-            <span class="k">输入读取</span><span>全仓目录树、全仓引用与部署配置（Docker/CI/Makefile）、现有测试覆盖、<code>specs/architecture.md</code></span>
-            <span class="k">分级联动</span><span>T0 单批直整；T1 联动 <code>build</code> 补特征测试 + <code>change</code> 分批 + <code>review</code>；T2 串联 <code>grill→architect→build→review→release</code></span>
+            <span class="k">输入读取</span><span>全仓目录树、全仓引用与部署配置（Docker/CI/Makefile）、现有测试覆盖、<code>.agent-forge/</code>（如有）</span>
+            <span class="k">分级联动</span><span>T0 单批直整或记忆瘦身；T1 联动 <code>build</code> 补特征测试 + <code>change</code> 分批 + <code>review</code>；T2 串联 <code>grill→architect→build→review→release</code></span>
             <span class="k">硬底线</span><span>行为等价（禁夹带新功能）、不按行数机械拆内聚大文件、单批连失败 2~3 次即熔断回滚</span>
           </div>
         </article>
@@ -1622,21 +1622,21 @@
         "aforge-8-tidy": {
           badge: "结构专项 Skill",
           badgeClass: "badge-skill",
-          title: "/aforge-8-tidy — 仓库目录与文件结构整理",
-          lead: "按需治理长期开发累积的目录散乱与结构膨胀；先只读诊断并分 T0 / T1 / T2，复杂整理强制先补测试网并联动多技能分批落地。",
+          title: "/aforge-8-tidy — 仓库结构与记忆瘦身整理",
+          lead: "按需治理长期开发累积的目录散乱与 .agent-forge/ 上下文腐烂；先只读诊断并分 T0 / T1 / T2，复杂整理强制先补测试网并联动多技能分批落地。",
           reads: [
             "全仓目录树、根目录配置文件、Dockerfile / compose / CI / Makefile / README 中的路径引用",
-            "目标区域的现有自动化测试覆盖情况与 .agent-forge/specs/architecture.md（如有）",
+            "目标区域的现有自动化测试覆盖情况，以及 .agent-forge/ 各记忆文件的长度、状态头与僵尸目录",
             "按级别从全局技能目录读取需要联动的 aforge-2-grill ~ aforge-7-release 正文"
           ],
           actions: [
-            "T0（简单整理）：测试充分、边界清晰时，列出精确迁移对照表，经确认后单批归位并跑全量校验",
+            "T0（简单整理 / 记忆瘦身）：测试充分时单批物理归位，或将 STATE.md 压回快照、合并过碎 domains/、给冲突旧决策补标 Superseded、清理失效 pitfalls.md 与僵尸 active/",
             "T1（中度整理）：先切隔离分支并联动 aforge-4-build 补齐特征测试锁死现状，再联动 aforge-5-change 分批迁移、aforge-7-release 测部署、aforge-6-review 复查",
             "T2（复杂重构）：联动 aforge-2-grill 定兼容取舍 → aforge-3-architect 更新职责表 → 补特征测试后按单子域逐批剥离，单批连败 2~3 次熔断回滚"
           ],
           writes: [
             "严格保持外部行为等价，每批完成即原子 commit（严禁夹带新功能或顺手修 Bug）",
-            "同步修正所有构建/容器/CI/文档路径引用，并在启用 .agent-forge/ 时更新 specs/ 与 STATE.md"
+            "同步修正所有构建/容器/CI/文档路径引用，并在启用 .agent-forge/ 时原地更新 specs/ 与 STATE.md 快照"
           ]
         },
         "aforge-9-plain": {
@@ -1712,9 +1712,9 @@
             "严格只落盘到 .agent-forge/specs/ 与 decisions/（禁在 docs/ 生成镜像文档；小项目不建 domains/）；按 7 项自查后再拍板"
           ],
           writes: [
-            "写入 .agent-forge/specs/architecture.md（核心契约）、data-model.md、domains/<模块>.md",
-            "写入 .agent-forge/decisions/0001-*.md（4 栏决策记录）",
-            "更新 STATE.md 为【已确认】并绑定确认日期与架构摘要（改架构即失效重审），随后进入 /aforge-4-build"
+            "写入 .agent-forge/specs/architecture.md（核心契约）、data-model.md、domains/<顶层业务域>.md（常规 3~7 份，不写变更日记）",
+            "写入 .agent-forge/decisions/0001-*.md（顶部标 Status: Active + 4 栏决策记录）",
+            "以 ≤60 行快照覆写 STATE.md 标【已确认】并绑定确认日期与架构摘要（改架构即失效重审），随后进入 /aforge-4-build"
           ]
         },
         "aforge-4-build": {
@@ -1740,19 +1740,19 @@
           badge: "质量审查",
           badgeClass: "badge-slot",
           title: "/aforge-6-review — 独立体检、跨 AI 互审与意见核验",
-          lead: "打破自己给自己批卷子的盲区，防门禁降级、防 docs/ 泛滥与不恰当源码注释。",
+          lead: "打破自己给自己批卷子的盲区，防门禁降级、防 docs/ 泛滥、防不恰当源码注释与记忆腐烂。",
           reads: [
             "真实文件、git status、git diff、自动化测试现状",
-            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/（核对是否偏离约定）"
+            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/ 中 Status: Active 的有效约定"
           ],
           actions: [
-            "模式 A（8 维深度审查）：含门禁完整性扫描（抓压制注释/删跳测试）+ 冗余 docs/ 与不恰当中文/What 注释扫描，按 [AUTO-FIXED] vs ASK 分流",
+            "模式 A（8 维深度审查）：含门禁完整性扫描 + 冗余 docs/ 与注释洁癖扫描 + .agent-forge/ 记忆健康度检查，按 [AUTO-FIXED] vs ASK 分流",
             "模式 B（跨 AI 互审）：生成可复制提示词；若本机同时登录另一家 CLI（Claude/Codex），询问是否直接只读调用对方跑完互审",
             "模式 C（消化外部意见）：逐条回看真实代码核实真伪，拆成“成立即修 / 误报不改 / 权衡拍板”，修完跑全量测试"
           ],
           writes: [
             "输出 [AUTO-FIXED] 摘要（含机械清废话/错语言注释）+ ASK 清单、跨 AI 互审包或 CLI 评审结果",
-            "模式 C 落地 P0/P1 修复与回归测试，指出需回写 .agent-forge/specs/ 的脱节位置"
+            "模式 C 落地 P0/P1 修复与回归测试，指出需原地补回 .agent-forge/specs/ 或交给 aforge-8-tidy 瘦身的记忆项"
           ]
         },
         "aforge-7-release": {
@@ -1761,7 +1761,7 @@
           title: "/aforge-7-release — 构建、打包、安装脚本与升级",
           lead: "把本地能跑的代码变成可一键编译、校验、安装、升级和回滚的交付物。",
           reads: [
-            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/",
+            ".agent-forge/specs/architecture.md 与 .agent-forge/decisions/ 中 Status: Active 决策",
             "skills/aforge-7-release/references/release-patterns.md"
           ],
           actions: [
@@ -1776,19 +1776,19 @@
         "aforge-5-change": {
           badge: "1→N 迭代入口",
           badgeClass: "badge-slot",
-          title: "/aforge-5-change — 已有项目分级迭代与防文档腐烂",
-          lead: "小修不折腾，大改有章法，改完必须把长期规则回写进 specs/。",
+          title: "/aforge-5-change — 已有项目分级迭代与防上下文腐烂",
+          lead: "小修不折腾，大改有章法，改完必须原地覆写 specs/、压回 STATE.md 快照并归档。",
           reads: [
-            ".agent-forge/STATE.md、constitution.md",
-            "L1/L2 仅精准读取受影响模块的 .agent-forge/specs/domains/<模块>.md（不塞进无关模块和 archive/）"
+            ".agent-forge/STATE.md、constitution.md、Status: Active 决策（按需查相关 pitfalls.md）",
+            "L1/L2 仅精准读取受影响模块的 .agent-forge/specs/domains/<模块>.md（日常开发与检索跳过 changes/archive/）"
           ],
           actions: [
             "第 1 步先定级：L0（单点 Bug/微调）走快修；L1（常规增量）写轻量工作区；L2（架构级演进）走 grill → architect → build → review",
-            "第 4 步必须把临时文档移出 active/ 并把长期变化写回 specs/"
+            "第 4 步原地覆写 specs/、清理失效 pitfalls.md、移出 active/ 并把 STATE.md 覆写为 ≤60 行快照"
           ],
           writes: [
-            "L1/L2 在 .agent-forge/changes/active/<日期>-<名>/ 创建 proposal.md、design.md、tasks.md",
-            "收尾回写 specs/domains/、data-model.md、architecture.md、decisions/，归档至 changes/archive/ 并更新 STATE.md"
+            "常规中小型 L1 在 active/ 写单份 change.md；跨模块复杂 L1/L2 拆 proposal.md、design.md、tasks.md",
+            "收尾原地覆写 specs/，更新决策状态头（Superseded），归档至 changes/archive/ 并覆写 STATE.md"
           ]
         },
         "change-l0": {
@@ -1806,8 +1806,8 @@
             "3. 按 after_bugfix 插槽（全局默认 aforge-6-review）提示做交叉互审"
           ],
           writes: [
-            "写入最小修复代码与回归测试（不写 proposal/design，不污染 specs/）",
-            "修完隐蔽根因 Bug 时，可顺手在 constitution.md 末尾或 pitfalls.md 记 1~2 行踩坑备忘"
+            "写入最小修复代码、回归测试与 1 句英文 Why 注释（不污染 constitution.md，不写 proposal/design）",
+            "仅当存在单测锁不住的跨文件外部/环境坑时，才记入独立 pitfalls.md 并标明关联模块"
           ]
         },
         "change-l1": {
@@ -1816,15 +1816,15 @@
           title: "L1 — 常规增量功能 / 局部重构",
           lead: "新增接口/命令、修改单模块规则、向后兼容表变更的标准轻量流程。",
           reads: [
-            "只读 STATE.md + constitution.md + 受影响的 specs/domains/<模块>.md"
+            "只读 STATE.md + constitution.md + 受影响的 specs/domains/<模块>.md + Active 决策（跳过 archive/）"
           ],
           actions: [
             "仅针对真正的高风险未决项（如旧数据兼容）做 1 轮确认，清楚则直接跳过提问",
-            "先在 changes/active/ 建 3 份小文档再按 aforge-4-build 开发，避免改偏"
+            "常规中小型 L1 在 active/ 写 1 份 change.md（复杂跨模块再拆 3 份）后按 aforge-4-build 开发"
           ],
           writes: [
-            "写入 changes/active/<日期>-<名>/{proposal,design,tasks}.md",
-            "验证通过后回写 specs/domains/，并把目录移到 changes/archive/、更新 STATE.md"
+            "写入 changes/active/<日期>-<名>/change.md（或复杂项 {proposal,design,tasks}.md）",
+            "验证通过后原地覆写 specs/domains/，移到 changes/archive/，覆写 ≤60 行 STATE.md 快照"
           ]
         },
         "change-l2": {
@@ -1833,78 +1833,77 @@
           title: "L2 — 架构级演进 / 破坏性重构",
           lead: "更换存储引擎、破坏性接口升级、新增多租户/鉴权或拆分核心模块时触发。",
           reads: [
-            "现行 architecture.md、data-model.md、decisions/ 历史记录与受影响模块规格"
+            "现行 architecture.md、data-model.md、Status: Active 决策记录与受影响模块规格"
           ],
           actions: [
             "串联完整闭环：aforge-2-grill（重点问兼容与迁移）→ aforge-3-architect → changes/active/ 建档 → aforge-4-build → aforge-6-review",
             "必须等待用户确认重构方案后才准写代码"
           ],
           writes: [
-            "更新 specs/architecture.md、data-model.md，在 decisions/ 新增决策文档",
-            "收尾将临时目录归档到 changes/archive/ 并更新 STATE.md"
+            "原地更新 specs/architecture.md、data-model.md，在 decisions/ 新增 Active 决策并将旧决策标为 Superseded",
+            "收尾将临时目录归档到 changes/archive/ 并覆写 ≤60 行 STATE.md 快照"
           ]
         },
         "store-state": {
           badge: "目标项目真相",
           badgeClass: "badge-store",
           title: "STATE.md + constitution.md + AGENTS.md",
-          lead: "每次新开会话的“第一站”，让不同 AI 工具和不同会话接力时不失忆。",
+          lead: "每次新开会话的“第一站”，用硬行数预算防止越写越肥引发上下文腐烂。",
           reads: [
-            "新会话启动时由根目录 AGENTS.md（或 CLAUDE.md 引用 @AGENTS.md）引导读取"
+            "新会话启动时由根目录 AGENTS.md（≤80 行）或 CLAUDE.md 引导读取"
           ],
           actions: [
-            "STATE.md 跟踪当前处于哪个阶段、架构是否【已确认】、当前任务与最近关键决策",
-            "constitution.md 只保存当前项目自己真正需要的工程原则"
+            "STATE.md 严格作为 ≤60 行当前快照，每次覆写并删除已完成历史流水",
+            "constitution.md（≤80 行）只放项目长期硬原则，禁塞零散 Bug 备忘（外部坑按需进 pitfalls.md）"
           ],
           writes: [
-            "由 aforge-1-init 创建；aforge-3-architect / aforge-4-build / aforge-5-change 持续更新 STATE.md"
+            "由 aforge-1-init 创建；aforge-3-architect / aforge-4-build / aforge-5-change 每次原地覆写 STATE.md"
           ]
         },
         "store-specs": {
           badge: "目标项目真相",
           badgeClass: "badge-store",
           title: "specs/（architecture · data-model · domains）",
-          lead: "项目唯一长期规格库，核心是防止目录碎片化和文档与代码脱节。",
+          lead: "项目唯一长期规格库，永远反映当前真实状态，严禁追加变更日记或拆碎。",
           reads: [
             "aforge-4-build 每次建新文件前必读目录职责表",
-            "aforge-5-change 只按受影响模块读 domains/<模块>.md",
+            "aforge-5-change 只按受影响顶层业务域读 domains/<模块>.md（常规 3~7 份）",
             "aforge-6-review 和 aforge-7-release 对照核查边界与交付形态"
           ],
           actions: [
             "明确每个目录的“唯一职责 / 允许依赖 / 禁止依赖”",
-            "把持久化的表结构、约束、迁移策略和各模块规则分开存放"
+            "演进时原地覆写当前有效规则，不留“某日新增”历史尾巴"
           ],
           writes: [
-            "由 aforge-3-architect 初建，后续由 aforge-5-change 第 4 步同步回写更新"
+            "由 aforge-3-architect 初建，后续由 aforge-5-change 第 4 步原地回写，必要时由 aforge-8-tidy 合并瘦身"
           ]
         },
         "store-decisions": {
           badge: "目标项目真相",
           badgeClass: "badge-store",
-          title: "decisions/0001-*.md（架构决策账本）",
-          lead: "只追加不篡改历史，防止几个月后 AI 或人忘记“当初为什么不选另一个方案”。",
+          title: "decisions/0001-*.md（带状态头的架构决策账本）",
+          lead: "历史正文不篡改，但顶部标明 Status: Active / Superseded，防止过期决策干扰新会话。",
           reads: [
-            "aforge-6-review 审查时核对实现是否违背历史决策",
-            "aforge-7-release 与 L2 演进时评估前提条件是否发生变化"
+            "aforge-5-change / aforge-6-review / aforge-7-release 只读取 Status: Active 的有效决策，跳过 Superseded"
           ],
           actions: [
-            "每份决策严格包含 4 栏：当时前提、最终选了什么、排除了什么与理由、将来出现什么变化需要重评"
+            "顶部固定 Status 行 + 4 栏正文：当时前提、最终选了什么、排除了什么与理由、将来出现什么变化需要重评"
           ],
           writes: [
-            "由 aforge-3-architect 初始落盘；aforge-4-build 遇阻调整技术方案或 aforge-5-change 换选型时只追加新编号文件"
+            "由 aforge-3-architect 初建；换选型时追加新编号 Active 文件，并仅修改旧文件顶部为 Status: Superseded by <新编号>"
           ]
         },
         "store-changes": {
           badge: "目标项目真相",
           badgeClass: "badge-store",
           title: "changes/active/ → changes/archive/",
-          lead: "把“进行中的增量草稿”和“长期规格”隔离，完成后搬进 archive/ 防止 active/ 越堆越乱。",
+          lead: "把进行中草稿和长期规格隔离，小改动单文件不拆碎，日常检索跳过 archive/。",
           reads: [
-            "L1 / L2 开发过程中 aforge-4-build 按 tasks.md 推进实现与验收"
+            "L1 / L2 开发过程中按 active/ 下的 change.md（或 tasks.md）推进验收；日常检索禁止扫 archive/"
           ],
           actions: [
-            "在 changes/active/<日期>-<短英文名>/ 写 proposal.md、design.md、tasks.md",
-            "验收通过并回写 specs/ 后，把整个改动文件夹从 active/ 移动到 archive/"
+            "常规中小型 L1 写单份 change.md；跨模块复杂 L1/L2 拆 proposal.md、design.md、tasks.md",
+            "验收并原地覆写 specs/ 后，移到 archive/ 并顺手清掉废弃僵尸草稿"
           ],
           writes: [
             "由 aforge-5-change 第 2 步创建于 active/，第 4 步移入 archive/"
