@@ -10,6 +10,9 @@ description: >-
 ## 目标
 让项目在持续演进几个月、几年后依然好维护：**修小 Bug 足够快，做新功能有章法，长期文档始终跟真实代码保持一致。**
 
+## 第 0 步（排障前置）：遇到线上/测试异常先只读取证，再动代码
+如果本次任务源于线上或测试环境故障，**先只读取证**（查日志、只读查库、核对各环境当前实际运行的版本与配置），拿出带时间戳和实证的根因定位后再进入下方定级与改码；严禁没查清现状就直接改生产数据或靠猜打补丁。
+
 ## 第 1 步：先给本次改动定级（选最轻且安全的路径）
 
 | 改动级别 | 适用情况 | 对应执行路径 |
@@ -25,8 +28,8 @@ description: >-
 4. 检查项目 `.agent-forge/pipeline.toml`（或全局 `pipeline.toml`）的 `after_bugfix` 插槽——例如如果配置了交叉评审，提示用户是否调用 **`aforge-6-review`** 生成跨 AI 评审包让其他 AI 复核一遍。
 
 ## 第 2 步：精准读取上下文与轻量增量设计（L1 / L2）
-1. **只读相关且有效的上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`；若存在 `.agent-forge/pitfalls.md`，仅按需查看与受影响模块相关的条目；查看 `.agent-forge/decisions/` 时**只读 `Status: Active` 的记录**（跳过 `Superseded` / `Deprecated`）。**日常开发与关键词检索（如 `grep`）严禁扫描 `.agent-forge/changes/archive/`**（除非明确要回查历史原因）。
-2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容），按 `aforge-2-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
+1. **只读相关且有效的上下文**：读取 `.agent-forge/STATE.md`、`.agent-forge/constitution.md`，以及**仅限本次受影响模块**的 `.agent-forge/specs/domains/<模块名>.md`；若涉及部署环境、数据库或线上排障，按需读取 `.agent-forge/ENVIRONMENTS.md`；若存在 `.agent-forge/pitfalls.md`，仅按需查看与受影响模块相关的条目；查看 `.agent-forge/decisions/` 时**只读 `Status: Active` 的记录**（跳过 `Superseded` / `Deprecated`）。**日常开发与关键词检索（如 `grep`）严禁扫描 `.agent-forge/changes/archive/`**（除非明确要回查历史原因）。
+2. **只澄清真正的风险点**：如果本次增量改动存在高代价未决项（如旧数据怎么迁移、老接口要不要兼容、跨仓改动顺序与回滚策略），按 `aforge-2-grill` 的规范（推荐项放 `A`、术语说人话）做 1 轮清晰确认；如果需求已经很清楚，直接跳过提问。
 3. **建立本次改动工作区**（只在 `.agent-forge/changes/active/<日期>-<短英文名>/` 下落盘，**禁止在 `docs/` 下额外生成变更报告、调研长文或功能说明书**）：
    - **常规中小型 L1**：合并写 **1 份精简 `change.md`**（依次包含：改动目标与不做范围、行为变化与边界情况、验证任务清单），避免为小改动硬拆 3 个碎文件。
    - **跨模块复杂 L1 或 L2**：再按需拆成 3 份精简文档：
@@ -42,4 +45,4 @@ description: >-
 改动验证通过后，不要把临时目录一直丢在 `active/` 里：
 1. 把这次改动带来的长期规则变化，**原地覆写**到 `.agent-forge/specs/domains/<模块名>.md`、`data-model.md` 或 `architecture.md` 使其反映最新现状（**严禁在规格末尾追加“某月某日新增/修改”类变更日记**）；若受影响模块被重构或删减，同步清掉 `.agent-forge/pitfalls.md` 里失效的旧条目。
 2. 如果调整了重要技术选型，在 `.agent-forge/decisions/` 追加新编号决策（顶部标 `Status: Active`，含 4 栏），并把被替代旧决策的顶部状态行改为 `Status: Superseded by <新编号>`（不篡改旧正文）。
-3. 将本次改动目录从 `.agent-forge/changes/active/` 移动到 `.agent-forge/changes/archive/`（若 `active/` 存在已放弃的僵尸草稿顺手清理），再以**当前快照**覆写 `.agent-forge/STATE.md`（保持 ≤ 60 行，删掉已完成的旧进度流水）。
+3. 将本次改动目录从 `.agent-forge/changes/active/` 移动到 `.agent-forge/changes/archive/`（若 `active/` 存在已完结或已放弃的僵尸草稿顺手清理），再原地更新 `.agent-forge/STATE.md`（若涉及测试/生产环境版本、配置或回滚基线变化，同步更新 `.agent-forge/ENVIRONMENTS.md`）。**不限行数和篇幅**，保留所有对后续会话有价值的准确细节，只删除或归档已经失效的过时内容。

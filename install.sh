@@ -15,6 +15,7 @@ TARGETS="auto"
 DRY_RUN=0
 UNINSTALL=0
 STATUS_ONLY=0
+LINT_DIR=""
 WITH_PLAIN_RULE=0
 REMOVE_PLAIN_RULE=0
 
@@ -30,7 +31,8 @@ Options:
   --with-plain-rule    同时将去 AI 味表达规则（aforge-9-plain）无损写入全局规则文件，使其永久生效
   --remove-plain-rule  仅移除全局规则文件中的去 AI 味区块（保留已挂载的 Skills 与你的原有规则）
   --dry-run            仅预览将执行的操作，不修改任何文件
-  --status             检查当前挂载状态（验证技能软链是否完好 + 常驻表达规则是否已开启）
+  --status             检查当前挂载状态（验证技能软链指向本仓且完好 + 常驻表达规则是否已开启）
+  --lint [dir]         只读检查目标项目 `.agent-forge/` 的时效性、状态头与断链（默认当前目录，不限制行数与大小）
   --uninstall          干净卸载所有指向本仓库的 Skill 软链并移除本仓库写入的常驻表达区块
   --home <dir>         覆盖目标 HOME 目录（仅用于隔离测试）
   -h, --help           显示帮助信息
@@ -62,6 +64,15 @@ while [[ $# -gt 0 ]]; do
     --status)
       STATUS_ONLY=1
       shift
+      ;;
+    --lint)
+      if [[ $# -ge 2 && "$2" != -* ]]; then
+        LINT_DIR="$2"
+        shift 2
+      else
+        LINT_DIR="."
+        shift
+      fi
       ;;
     --uninstall)
       UNINSTALL=1
@@ -194,7 +205,26 @@ sync_skills_to_dir() {
   done
 }
 
-# 无损移除目标全局规则文件中的 aforge-9-plain 标记区块（保留用户原有内容）
+# 无损移除目标全局规则文件中的 aforge-9-plain 标记区块（保留用户原有内容，同时清掉注入时补的那 1 行分隔空行）
+strip_plain_rule_block() {
+  local src_file="$1"
+  local dst_file="$2"
+  awk -v s="$RULE_START" -v e="$RULE_END" '
+    $0 == s {
+      if (n > 0 && lines[n] ~ /^[[:space:]]*$/) {
+        n--
+      }
+      skip = 1
+      next
+    }
+    $0 == e { skip = 0; next }
+    !skip { lines[++n] = $0 }
+    END {
+      for (i = 1; i <= n; i++) print lines[i]
+    }
+  ' "$src_file" > "$dst_file"
+}
+
 remove_plain_rule_from_file() {
   local rule_file="$1"
   [[ -f "$rule_file" ]] || return 0
@@ -207,13 +237,8 @@ remove_plain_rule_from_file() {
   fi
   local tmp_file
   tmp_file="$(mktemp)"
-  awk -v s="$RULE_START" -v e="$RULE_END" '
-    $0 == s { skip = 1; next }
-    $0 == e { skip = 0; next }
-    !skip { print }
-  ' "$rule_file" > "$tmp_file"
+  strip_plain_rule_block "$rule_file" "$tmp_file"
 
-  # 去除因移除区块留下的首尾多余空行；若文件已完全为空则删除，否则原样保留用户内容
   if [[ -z "$(tr -d '[:space:]' < "$tmp_file")" ]]; then
     rm -f "$tmp_file" "$rule_file"
     echo "已移除常驻表达规则（文件为空已清理）: $rule_file"
@@ -242,11 +267,7 @@ install_plain_rule_to_file() {
     if ! grep -Fq "$RULE_START" "$rule_file"; then
       cp -p "$rule_file" "${rule_file}.agent-forge-bak-$(date +%Y%m%d-%H%M%S)"
     fi
-    awk -v s="$RULE_START" -v e="$RULE_END" '
-      $0 == s { skip = 1; next }
-      $0 == e { skip = 0; next }
-      !skip { print }
-    ' "$rule_file" > "$tmp_file"
+    strip_plain_rule_block "$rule_file" "$tmp_file"
     # 如果原有内容非空，补一个空行分隔
     if [[ -n "$(tr -d '[:space:]' < "$tmp_file")" ]]; then
       printf '\n' >> "$tmp_file"
@@ -263,11 +284,144 @@ install_plain_rule_to_file() {
   echo "已开启常驻去 AI 味表达规则: $rule_file"
 }
 
+file_mtime_epoch() {
+  local path="$1"
+  stat -c %Y "$path" 2>/dev/null || stat -f %m "$path" 2>/dev/null || echo 0
+}
+
+epoch_to_date() {
+  local ts="$1"
+  date -d "@${ts}" +%Y-%m-%d 2>/dev/null || date -r "$ts" +%Y-%m-%d 2>/dev/null || echo "unknown"
+}
+
+# 只读体检目标项目的 .agent-forge/（仅查时效性、状态头与引用一致性，绝不限制行数或字节大小）
+lint_project_memory() {
+  local raw_dir="$1"
+  if [[ ! -d "$raw_dir" ]]; then
+    echo "目标目录不存在: $raw_dir" >&2
+    return 1
+  fi
+  local project_dir
+  project_dir="$(cd "$raw_dir" && pwd)"
+  local af_dir="${project_dir}/.agent-forge"
+  if [[ ! -d "$af_dir" ]]; then
+    echo "未发现 .agent-forge/ 目录: ${project_dir}"
+    return 0
+  fi
+
+  local now_ts warns=0 infos=0
+  now_ts="$(date +%s)"
+  echo "agent-forge 记忆体检 (project=${project_dir})"
+  echo "检查口径：仅核查时效性、状态头与断链，不限制文档行数与大小"
+
+  # 1. decisions/*.md 状态头检查
+  if [[ -d "${af_dir}/decisions" ]]; then
+    local dfile
+    for dfile in "${af_dir}/decisions"/*.md; do
+      [[ -f "$dfile" ]] || continue
+      if ! head -n 12 "$dfile" | grep -qiE '^[[:space:]]*([-*][[:space:]]+)?(\*\*)?Status(\*\*)?[[:space:]]*[:：][[:space:]]*(Active|Accepted|Superseded|Proposed|Deprecated)'; then
+        echo "  [WARN] 缺少有效 Status 头 (Active/Accepted/Superseded/Proposed/Deprecated): .agent-forge/decisions/$(basename "$dfile")"
+        warns=$((warns + 1))
+      fi
+    done
+  fi
+
+  # 2. changes/active/ 僵尸目录检查（目录内最新文件超过 7 天未更新）
+  if [[ -d "${af_dir}/changes/active" ]]; then
+    local cdir latest_ts f f_ts age_days
+    for cdir in "${af_dir}/changes/active"/*; do
+      [[ -d "$cdir" ]] || continue
+      latest_ts="$(file_mtime_epoch "$cdir")"
+      while IFS= read -r f; do
+        f_ts="$(file_mtime_epoch "$f")"
+        if [[ "$f_ts" -gt "$latest_ts" ]]; then
+          latest_ts="$f_ts"
+        fi
+      done < <(find "$cdir" -type f 2>/dev/null)
+      age_days=$(( (now_ts - latest_ts) / 86400 ))
+      if [[ "$age_days" -ge 7 ]]; then
+        echo "  [WARN] 进行中改动目录已 ${age_days} 天未更新（最后更新 $(epoch_to_date "$latest_ts")），请核对是否已完工待归档: .agent-forge/changes/active/$(basename "$cdir")"
+        warns=$((warns + 1))
+      else
+        echo "  [INFO] 在途改动目录（${age_days} 天前更新）: .agent-forge/changes/active/$(basename "$cdir")"
+        infos=$((infos + 1))
+      fi
+    done
+  fi
+
+  # 3. 核心文档更新时间总览 & 过期草稿提醒（例如 TODO.md 含未勾选旧项）
+  local state_ts=0
+  if [[ -f "${af_dir}/STATE.md" ]]; then
+    state_ts="$(file_mtime_epoch "${af_dir}/STATE.md")"
+  fi
+
+  echo "  [INFO] 核心记忆文件最近更新时间："
+  local core_rel core_abs core_ts
+  for core_rel in "AGENTS.md" ".agent-forge/STATE.md" ".agent-forge/ENVIRONMENTS.md" ".agent-forge/constitution.md" ".agent-forge/specs/architecture.md" ".agent-forge/specs/data-model.md" ".agent-forge/TODO.md"; do
+    core_abs="${project_dir}/${core_rel}"
+    if [[ -f "$core_abs" ]]; then
+      core_ts="$(file_mtime_epoch "$core_abs")"
+      echo "         - ${core_rel}: $(epoch_to_date "$core_ts")"
+    fi
+  done
+
+  if [[ -f "${af_dir}/TODO.md" ]]; then
+    local todo_ts todo_open todo_age
+    todo_ts="$(file_mtime_epoch "${af_dir}/TODO.md")"
+    todo_open="$(grep -cE '^[[:space:]]*-[[:space:]]*\[[[:space:]]\]' "${af_dir}/TODO.md" || true)"
+    todo_age=$(( (now_ts - todo_ts) / 86400 ))
+    if [[ "$todo_open" -gt 0 && ( "$todo_age" -ge 7 || ( "$state_ts" -gt 0 && $(( (state_ts - todo_ts) / 86400 )) -ge 3 ) ) ]]; then
+      echo "  [WARN] .agent-forge/TODO.md 仍有 ${todo_open} 条未勾选 [ ] 且最后更新于 $(epoch_to_date "$todo_ts")，请核对是否已过时或已完成未销项"
+      warns=$((warns + 1))
+    fi
+  fi
+
+  if [[ "$state_ts" -gt 0 && -d "${af_dir}/specs" ]]; then
+    local sfile s_ts lag_days s_rel
+    while IFS= read -r sfile; do
+      s_ts="$(file_mtime_epoch "$sfile")"
+      lag_days=$(( (state_ts - s_ts) / 86400 ))
+      if [[ "$lag_days" -ge 7 ]]; then
+        s_rel="${sfile#${project_dir}/}"
+        echo "  [INFO] ${s_rel} 最后更新于 $(epoch_to_date "$s_ts")（落后 STATE.md ${lag_days} 天），请按需核对是否仍与现状一致"
+        infos=$((infos + 1))
+      fi
+    done < <(find "${af_dir}/specs" -type f -name '*.md' 2>/dev/null | sort)
+  fi
+
+  # 4. 内部文档路径断链检查（扫描 AGENTS.md / STATE.md / ENVIRONMENTS.md 中显式引用的 .agent-forge/ 或 docs/ 文件）
+  local scan_rel scan_abs ref_path clean_ref
+  for scan_rel in "AGENTS.md" ".agent-forge/STATE.md" ".agent-forge/ENVIRONMENTS.md"; do
+    scan_abs="${project_dir}/${scan_rel}"
+    [[ -f "$scan_abs" ]] || continue
+    while IFS= read -r ref_path; do
+      [[ -n "$ref_path" ]] || continue
+      clean_ref="${ref_path#./}"
+      # Skip template placeholders or wildcard globs
+      if [[ "$clean_ref" == *"<"* || "$clean_ref" == *"*"* || "$clean_ref" == *"{"* ]]; then
+        continue
+      fi
+      if [[ ! -e "${project_dir}/${clean_ref}" ]]; then
+        echo "  [WARN] ${scan_rel} 引用了不存在的路径: ${clean_ref}"
+        warns=$((warns + 1))
+      fi
+    done < <(grep -oE '(\.agent-forge|docs)/[^[:space:]`"'\''<>()\[\]{}，。；：、|]+(\.md|\.html|\.toml)' "$scan_abs" 2>/dev/null | sort -u)
+  done
+
+  if [[ "$warns" -gt 0 ]]; then
+    echo "体检结果：发现 ${warns} 项需核对的时效/一致性告警（另有 ${infos} 条提示）。"
+    return 1
+  fi
+  echo "体检结果：OK（0 项告警，${infos} 条提示）。"
+  return 0
+}
+
 check_status_for_dir() {
   local label="$1"
   local dst_base="$2"
   local rule_file="$3"
   local broken=0
+  local other=0
   local installed=0
   local total=0
 
@@ -280,11 +434,14 @@ check_status_for_dir() {
       name="$(basename "$skill_dir")"
       local dst="${dst_base}/${name}"
       if [[ -L "$dst" ]]; then
-        if [[ -f "${dst}/SKILL.md" ]]; then
-          installed=$((installed + 1))
-        else
+        if [[ ! -f "${dst}/SKILL.md" ]]; then
           broken=$((broken + 1))
           echo "  [BROKEN] ${dst} -> $(readlink "$dst")"
+        elif ! is_our_symlink "$dst"; then
+          other=$((other + 1))
+          echo "  [OTHER]  ${dst} -> $(readlink "$dst") (非当前仓库: ${REPO_ROOT})"
+        else
+          installed=$((installed + 1))
         fi
       fi
     done
@@ -300,8 +457,8 @@ check_status_for_dir() {
     rule_suffix=" | 常驻去AI味: ${rule_state}"
   fi
 
-  if [[ "$broken" -gt 0 ]]; then
-    echo "${label} (${dst_base}): ${installed}/${total} 正常, ${broken} 断链${rule_suffix}"
+  if [[ "$broken" -gt 0 || "$other" -gt 0 ]]; then
+    echo "${label} (${dst_base}): ${installed}/${total} 指向本仓, ${broken} 断链, ${other} 指向其他路径${rule_suffix}"
     return 1
   elif [[ "$installed" -eq "$total" && "$total" -gt 0 ]]; then
     echo "${label} (${dst_base}): OK (${installed}/${total} 全部生效)${rule_suffix}"
@@ -311,6 +468,11 @@ check_status_for_dir() {
     return 0
   fi
 }
+
+if [[ -n "$LINT_DIR" ]]; then
+  lint_project_memory "$LINT_DIR"
+  exit $?
+fi
 
 if [[ "$STATUS_ONLY" -eq 1 ]]; then
   echo "agent-forge 挂载状态检查 (repo=${REPO_ROOT}, home=${TARGET_HOME})"
